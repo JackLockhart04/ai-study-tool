@@ -1,1 +1,35 @@
-# ai-study-tool
+# AI Study Tool
+
+AI Study Tool is a web-based workspace that helps students organize notes, understand what they know, and focus their studying where it matters most. The app combines linked notes, a visual knowledge map, adaptive quizzes, and an AI study agent in one place.
+
+## Project Overview
+
+Students will be able to organize notes by class or keep general notes outside of a course. Notes can link to one another, similar to Obsidian or Notion, so related ideas, sources, and topics form a connected study system instead of a collection of isolated documents.
+
+The app will also maintain a knowledge map representing the topics a student has studied. Each topic can track the student's estimated mastery and the last time that knowledge was reviewed or demonstrated, making it easier to identify weak areas and knowledge that may be becoming outdated.
+
+## Core Features
+
+- Organize notes by class, subject, or general-purpose collections.
+- Create links between related notes and topics.
+- Explore and manage a visual knowledge map.
+- Track estimated mastery and a last-reviewed timestamp for each topic.
+- Generate quizzes using the student's notes and knowledge map.
+- Update mastery estimates based on quiz results.
+- Surface weak, stale, or incomplete areas that deserve more study.
+
+## AI and MCP
+
+The primary interface for intelligent study workflows will be an AI agent connected through an MCP server. With permission to access the student's notes and knowledge map, the agent will be able to create relevant quizzes, evaluate results, and update the knowledge map to reflect demonstrated understanding.
+
+The goal is for the AI to act as an active study partner: it should use the student's own materials, adapt to their current knowledge, and help decide what to review next rather than producing generic questions.
+
+## Ideas and Plan
+
+1. Build note organization and note-to-note linking.
+2. Add the knowledge map with topic mastery and review timestamps.
+3. Create quiz generation, quiz-taking, and result tracking.
+4. Connect the AI agent through an MCP server.
+5. Use quiz performance to update the knowledge map and recommend future study sessions.
+
+This project is currently in the planning stage, so features and terminology may evolve as the application takes shape.
