@@ -41,4 +41,5 @@ This project is currently in the planning stage, so features and terminology may
 ## Documentation
 
 - [Architecture plan](docs/architecture.md)
+- [Development workflow](docs/development-workflow.md)
 - [Technology stack](docs/technology-stack.md)
