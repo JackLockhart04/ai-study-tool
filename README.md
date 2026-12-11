@@ -8,6 +8,10 @@ Students will be able to organize notes by class or keep general notes outside o
 
 The app will also maintain a knowledge map representing the topics a student has studied. Each topic can track the student's estimated mastery and the last time that knowledge was reviewed or demonstrated, making it easier to identify weak areas and knowledge that may be becoming outdated.
 
+## Project Goal
+
+The application should be fully free to run at a small scale. Its architecture and hosting choices should favor open-source software, forever-free service tiers, and free services so that an individual student or small group can use it without ongoing infrastructure costs.
+
 ## Core Features
 
 - Organize notes by class, subject, or general-purpose collections.
@@ -33,3 +37,8 @@ The goal is for the AI to act as an active study partner: it should use the stud
 5. Use quiz performance to update the knowledge map and recommend future study sessions.
 
 This project is currently in the planning stage, so features and terminology may evolve as the application takes shape.
+
+## Documentation
+
+- [Architecture plan](docs/architecture.md)
+- [Technology stack](docs/technology-stack.md)

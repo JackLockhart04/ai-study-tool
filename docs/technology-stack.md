@@ -1,0 +1,61 @@
+# Technology Stack
+
+This document tracks the technologies selected for the project. Specific versions will be chosen when implementation begins.
+
+## Language and Runtime
+
+- **TypeScript** for the frontend, backend, shared types, and tests.
+- **Node.js** as the backend and development runtime.
+- **pnpm workspaces** for managing the frontend, backend, and shared packages in one repository.
+
+Using TypeScript throughout the application will allow the frontend and backend to share schemas and types while keeping the project in a single language ecosystem.
+
+## Frontend
+
+- **React** for the web application.
+- **Vite** for frontend development and production builds.
+- **Tailwind CSS** for styling.
+- **Tiptap** for the note editor and internal note links.
+- **Cytoscape.js** for visualizing and interacting with the knowledge map.
+
+The frontend will be built as a client-side web application that communicates with the backend API.
+
+## Backend
+
+- **Fastify** for the Node.js web server.
+- **REST API** for communication between the web application and backend.
+- **OpenAPI** for documenting the REST API and generating typed clients when useful.
+- **Zod** for validating application data, API requests, and shared schemas.
+
+The REST API and future MCP interface will use the same backend application logic rather than implementing study workflows separately.
+
+## Data
+
+- **PostgreSQL** as the primary database in local and hosted environments.
+- **Drizzle ORM** for database queries, schema definitions, and migrations.
+
+Note links and knowledge-map relationships will initially be stored in PostgreSQL. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
+
+## Testing
+
+- **Vitest** for unit and integration tests.
+- **Playwright** for end-to-end browser tests.
+
+## Containers and Local Development
+
+- **Docker** for packaging the backend into a portable container image.
+- **Docker Compose** for running the backend, PostgreSQL, and any other required local services together.
+- **Multi-stage Docker builds** to keep the production backend image small.
+
+Local development and cloud deployment should use the same backend image and database technology wherever practical.
+
+## Decisions Deferred
+
+The following choices will be made later when their requirements are clearer:
+
+- AI model providers and local model support.
+- Embedding models and semantic search technology.
+- Detailed MCP implementation.
+- Authentication and file-storage providers.
+- Cloud hosting providers.
+- Background job or queue technology.
