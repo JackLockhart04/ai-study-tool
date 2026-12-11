@@ -19,6 +19,12 @@ The local environment will include:
 
 The goal is for the required services to be started together with a small number of commands while preserving data between restarts.
 
+### MCP Development
+
+MCP tools will be developed and tested against the local backend first. Local tests should cover tool behavior, authentication boundaries, and isolation between seeded users.
+
+When testing with a web-based AI client, a secure temporary tunnel may be used to provide an HTTPS address for the local MCP endpoint. Student data must never be exposed through an unauthenticated tunnel.
+
 ## Cloud Readiness
 
 The application will follow these rules from the beginning:
@@ -41,6 +47,8 @@ The first cloud deployment should be created after the project has:
 4. One complete feature, such as creating and retrieving a note.
 
 This is early enough to discover deployment problems before the application becomes large, without making cloud services part of every development cycle.
+
+After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.
 
 ## Ongoing Workflow
 

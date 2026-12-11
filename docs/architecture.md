@@ -28,9 +28,13 @@ The backend will own the application's data rules and coordinate the main study 
 
 ### MCP Server and AI Agent
 
-The MCP server will expose focused tools that allow an AI agent to work with the application. The agent will be able to find relevant notes and topics, generate quizzes, review results, and recommend what the student should study next.
+The MCP server will be part of the existing backend rather than a separate application. It will expose focused tools that allow an AI agent to work with the application. The agent will be able to find relevant notes and topics, generate quizzes, review results, and recommend what the student should study next.
 
-The AI will operate through backend-defined actions rather than receiving unrestricted access to application data. The backend will remain responsible for validating changes and preserving a reliable history of quiz results and knowledge updates.
+Remote MCP clients will connect through Streamable HTTP. The interface will remain provider-neutral so compatible web-based and local AI clients can use the same tools.
+
+The REST API and MCP interface will call the same backend application logic. The AI will operate through backend-defined actions rather than receiving unrestricted access to application data. The backend will remain responsible for validating changes and preserving a reliable history of quiz results and knowledge updates.
+
+Remote MCP access will require authentication. Each request will be scoped to the authenticated user, and the model will not be allowed to choose which user's data an operation accesses. The specific authentication provider and detailed authorization design will be selected later.
 
 ### Data Storage
 

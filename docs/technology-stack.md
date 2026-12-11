@@ -29,6 +29,13 @@ The frontend will be built as a client-side web application that communicates wi
 
 The REST API and future MCP interface will use the same backend application logic rather than implementing study workflows separately.
 
+## MCP
+
+- **Official TypeScript MCP SDK** for implementing the MCP interface.
+- **Streamable HTTP** as the transport for remote MCP clients.
+
+The MCP interface will be hosted by the existing backend and remain compatible with different MCP-capable AI clients. Remote access will require authentication, but the authentication provider, initial tool set, and detailed authorization scopes will be chosen later.
+
 ## Data
 
 - **PostgreSQL** as the primary database in local and hosted environments.
@@ -55,7 +62,7 @@ The following choices will be made later when their requirements are clearer:
 
 - AI model providers and local model support.
 - Embedding models and semantic search technology.
-- Detailed MCP implementation.
+- Initial MCP tools and authorization scopes.
 - Authentication and file-storage providers.
 - Cloud hosting providers.
 - Background job or queue technology.
