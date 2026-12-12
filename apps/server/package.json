@@ -7,14 +7,19 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc --project tsconfig.json",
     "typecheck": "tsc --project tsconfig.json --noEmit",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
+    "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15"
   }
 }

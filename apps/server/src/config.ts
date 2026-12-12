@@ -6,6 +6,7 @@ const configSchema = z.object({
     .default("development"),
   HOST: z.string().min(1).default("0.0.0.0"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  DATABASE_URL: z.string().url(),
 });
 
 export type ServerConfig = z.infer<typeof configSchema>;

@@ -33,10 +33,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 4. Add the local database
 
-- [ ] Add PostgreSQL to Docker Compose with persistent local storage.
-- [ ] Configure the backend database connection.
-- [ ] Configure Drizzle schema definitions and versioned migrations.
-- [ ] Add an initial migration that proves the migration workflow works.
+- [x] Add PostgreSQL to Docker Compose with persistent local storage.
+- [x] Configure the backend database connection.
+- [x] Configure Drizzle schema definitions and versioned migrations.
+- [x] Add an initial migration that proves the migration workflow works.
 
 ### 5. Containerize the backend
 
