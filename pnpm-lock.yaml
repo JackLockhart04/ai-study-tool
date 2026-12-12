@@ -17,6 +17,9 @@ importers:
 
   apps/server:
     dependencies:
+      '@ai-study-tool/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(postgres@4.3.0)
@@ -40,9 +43,17 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
-  apps/web: {}
+  apps/web:
+    dependencies:
+      '@ai-study-tool/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
-  packages/shared: {}
+  packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

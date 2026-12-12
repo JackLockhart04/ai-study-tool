@@ -15,6 +15,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@ai-study-tool/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
     "postgres": "^4.3.0",

@@ -49,11 +49,11 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 6. Create the shared contracts package
 
-- [ ] Configure the shared TypeScript package.
-- [ ] Export the package's public schemas and inferred TypeScript types through a defined entry point.
-- [ ] Add the shared package as an explicit workspace dependency of both the frontend and backend.
-- [ ] Add Zod schemas for health responses and the initial note operations.
-- [ ] Use the shared schemas in both the frontend and backend.
+- [x] Configure the shared TypeScript package.
+- [x] Export the package's public schemas and inferred TypeScript types through a defined entry point.
+- [x] Add the shared package as an explicit workspace dependency of both the frontend and backend.
+- [x] Add Zod schemas for health responses and the initial note operations.
+- [x] Use the shared schemas in both the frontend and backend.
 
 ### 7. Create the frontend application
 
