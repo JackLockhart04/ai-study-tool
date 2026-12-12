@@ -1,0 +1,34 @@
+import { STATUS_CODES } from "node:http";
+import Fastify, {
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyServerOptions,
+} from "fastify";
+
+export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
+  const app = Fastify({ logger: true, ...options });
+
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    const candidateStatusCode = error.statusCode;
+    const statusCode =
+      candidateStatusCode &&
+      candidateStatusCode >= 400 &&
+      candidateStatusCode <= 599
+        ? candidateStatusCode
+        : 500;
+
+    if (statusCode >= 500) {
+      request.log.error({ err: error }, "Request failed");
+    }
+
+    return reply.status(statusCode).send({
+      statusCode,
+      error: STATUS_CODES[statusCode] ?? "Error",
+      message: statusCode >= 500 ? "Internal Server Error" : error.message,
+    });
+  });
+
+  app.get("/health", () => ({ status: "ok" }));
+
+  return app;
+}

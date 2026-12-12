@@ -26,10 +26,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 3. Create the backend application
 
-- [ ] Create the Fastify application and server entry points.
-- [ ] Add validated environment-based configuration.
-- [ ] Add structured logging and consistent error handling.
-- [ ] Add a health endpoint.
+- [x] Create the Fastify application and server entry points.
+- [x] Add validated environment-based configuration.
+- [x] Add structured logging and consistent error handling.
+- [x] Add a health endpoint.
 
 ### 4. Add the local database
 
