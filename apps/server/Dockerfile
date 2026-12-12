@@ -16,7 +16,7 @@ RUN pnpm install --frozen-lockfile
 COPY apps/server apps/server
 COPY packages/shared packages/shared
 
-RUN pnpm --filter @ai-study-tool/server build
+RUN pnpm --filter @ai-study-tool/server... build
 RUN pnpm --filter @ai-study-tool/server deploy --prod /app
 
 FROM node:24-alpine AS runtime

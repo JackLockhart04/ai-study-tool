@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm --recursive --parallel --if-present run dev",
     "build": "pnpm --recursive --if-present run build",
-    "typecheck": "pnpm --recursive --if-present run typecheck",
+    "typecheck": "pnpm --filter @ai-study-tool/shared build && pnpm --recursive --if-present run typecheck",
     "test": "pnpm --recursive --if-present run test",
     "db:generate": "pnpm --filter @ai-study-tool/server run db:generate",
     "db:migrate": "pnpm --filter @ai-study-tool/server run db:migrate",

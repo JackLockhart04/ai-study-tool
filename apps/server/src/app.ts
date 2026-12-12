@@ -1,4 +1,5 @@
 import { STATUS_CODES } from "node:http";
+import { healthResponseSchema } from "@ai-study-tool/shared";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
@@ -28,7 +29,7 @@ export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
     });
   });
 
-  app.get("/health", () => ({ status: "ok" }));
+  app.get("/health", () => healthResponseSchema.parse({ status: "ok" }));
 
   return app;
 }
