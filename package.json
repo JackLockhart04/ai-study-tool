@@ -1,0 +1,16 @@
+{
+  "name": "ai-study-tool",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.4.0",
+  "scripts": {
+    "dev": "pnpm --recursive --parallel --if-present run dev",
+    "build": "pnpm --recursive --if-present run build",
+    "test": "pnpm --recursive --if-present run test",
+    "lint": "pnpm --recursive --if-present run lint",
+    "format": "pnpm --recursive --if-present run format"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

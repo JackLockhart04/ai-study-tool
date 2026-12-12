@@ -14,10 +14,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 1. Create the workspace structure
 
-- [ ] Configure pnpm workspaces.
-- [ ] Create `apps/web`, `apps/server`, and `packages/shared`.
-- [ ] Add root scripts for development, building, testing, linting, and formatting.
-- [ ] Add a shared strict TypeScript configuration.
+- [x] Configure pnpm workspaces.
+- [x] Create `apps/web`, `apps/server`, and `packages/shared`.
+- [x] Add root scripts for development, building, testing, linting, and formatting.
+- [x] Add a shared strict TypeScript configuration.
 
 ### 2. Configure code quality tools
 
