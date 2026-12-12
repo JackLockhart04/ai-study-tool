@@ -64,13 +64,13 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 8. Add initial testing and CI
 
-- [ ] Configure Vitest for the applications and shared package.
-- [ ] Add an initial shared-schema or health-response test that proves the root test command runs real tests.
-- [ ] Add a GitHub Actions workflow that runs on pull requests and pushes to `main`.
-- [ ] Use pinned Node.js and pnpm versions and install dependencies from the lockfile.
-- [ ] Run formatting checks, linting, TypeScript checks, unit tests, and workspace builds.
+- [x] Configure Vitest for the applications and shared package.
+- [x] Add an initial shared-schema or health-response test that proves the root test command runs real tests.
+- [x] Add a GitHub Actions workflow that runs on pull requests and pushes to `main`.
+- [x] Use pinned Node.js and pnpm versions and install dependencies from the lockfile.
+- [x] Run formatting checks, linting, TypeScript checks, unit tests, and workspace builds.
 - [ ] Add a temporary PostgreSQL service and integration tests when the database tests are available.
-- [ ] Keep deployment steps out of the CI workflow.
+- [x] Keep deployment steps out of the CI workflow.
 
 ### 9. Establish development user scoping
 
