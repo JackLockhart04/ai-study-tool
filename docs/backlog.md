@@ -74,8 +74,8 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 9. Establish development user scoping
 
-- [ ] Add an internal user record to the database schema.
-- [ ] Add a repeatable way to seed at least two development users.
+- [x] Add an internal user record to the database schema.
+- [x] Add a repeatable way to seed at least two development users.
 - [ ] Add a development-only mechanism that supplies the current user to backend requests.
 - [ ] Ensure the development identity mechanism is disabled or rejected when `NODE_ENV=production`.
 - [ ] Derive the current user outside request bodies so clients cannot submit an arbitrary user ID.
