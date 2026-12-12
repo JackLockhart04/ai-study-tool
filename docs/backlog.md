@@ -50,6 +50,8 @@ Items within each priority are listed in their recommended implementation order.
 ### 6. Create the shared contracts package
 
 - [ ] Configure the shared TypeScript package.
+- [ ] Export the package's public schemas and inferred TypeScript types through a defined entry point.
+- [ ] Add the shared package as an explicit workspace dependency of both the frontend and backend.
 - [ ] Add Zod schemas for health responses and the initial note operations.
 - [ ] Use the shared schemas in both the frontend and backend.
 
@@ -60,12 +62,13 @@ Items within each priority are listed in their recommended implementation order.
 - [ ] Add a small API client with a configurable backend URL.
 - [ ] Display the backend health status in the application.
 
-### 8. Add the initial CI workflow
+### 8. Add initial testing and CI
 
+- [ ] Configure Vitest for the applications and shared package.
+- [ ] Add an initial shared-schema or health-response test that proves the root test command runs real tests.
 - [ ] Add a GitHub Actions workflow that runs on pull requests and pushes to `main`.
 - [ ] Use pinned Node.js and pnpm versions and install dependencies from the lockfile.
-- [ ] Initially run formatting, linting, TypeScript checks, and workspace builds.
-- [ ] Add unit tests to the workflow when Vitest is configured.
+- [ ] Run formatting checks, linting, TypeScript checks, unit tests, and workspace builds.
 - [ ] Add a temporary PostgreSQL service and integration tests when the database tests are available.
 - [ ] Keep deployment steps out of the CI workflow.
 
@@ -74,6 +77,8 @@ Items within each priority are listed in their recommended implementation order.
 - [ ] Add an internal user record to the database schema.
 - [ ] Add a repeatable way to seed at least two development users.
 - [ ] Add a development-only mechanism that supplies the current user to backend requests.
+- [ ] Ensure the development identity mechanism is disabled or rejected when `NODE_ENV=production`.
+- [ ] Derive the current user outside request bodies so clients cannot submit an arbitrary user ID.
 - [ ] Ensure application services receive the current user explicitly rather than reading global state.
 
 ### 10. Build the initial notes backend
@@ -83,6 +88,8 @@ Items within each priority are listed in their recommended implementation order.
 - [ ] Add REST endpoints that call the note service rather than containing business logic directly.
 - [ ] Validate requests and responses with shared Zod schemas.
 - [ ] Ensure one development user cannot access another user's notes.
+- [ ] Add basic integration coverage for creating and listing notes as each seeded user.
+- [ ] Add a negative isolation test proving one seeded user cannot retrieve another user's notes.
 
 ### 11. Build the initial notes interface
 
@@ -92,12 +99,12 @@ Items within each priority are listed in their recommended implementation order.
 
 ## P2 — Complete the Foundation
 
-### 12. Add unit and integration tests
+### 12. Expand unit and integration test coverage
 
-- [ ] Configure Vitest for the applications and shared package.
 - [ ] Test configuration validation and shared schemas.
-- [ ] Test note service and REST behavior against PostgreSQL.
-- [ ] Add two-user isolation tests proving users cannot access each other's notes.
+- [ ] Cover note service and REST success, validation, empty, and failure behavior against PostgreSQL.
+- [ ] Add any remaining two-user isolation cases across note operations.
+- [ ] Run the PostgreSQL integration suite in CI.
 
 ### 13. Add the end-to-end test
 
