@@ -57,10 +57,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 7. Create the frontend application
 
-- [ ] Create the React and Vite application.
-- [ ] Configure Tailwind CSS.
-- [ ] Add a small API client with a configurable backend URL.
-- [ ] Display the backend health status in the application.
+- [x] Create the React and Vite application.
+- [x] Configure Tailwind CSS.
+- [x] Add a small API client with a configurable backend URL.
+- [x] Display the backend health status in the application.
 
 ### 8. Add initial testing and CI
 
