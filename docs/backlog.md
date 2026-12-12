@@ -21,8 +21,8 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 2. Configure code quality tools
 
-- [ ] Configure formatting and linting for the workspace.
-- [ ] Ensure the root commands check every application and shared package.
+- [x] Configure formatting and linting for the workspace.
+- [x] Ensure the root commands check every application and shared package.
 
 ### 3. Create the backend application
 

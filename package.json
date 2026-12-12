@@ -7,10 +7,12 @@
     "dev": "pnpm --recursive --parallel --if-present run dev",
     "build": "pnpm --recursive --if-present run build",
     "test": "pnpm --recursive --if-present run test",
-    "lint": "pnpm --recursive --if-present run lint",
-    "format": "pnpm --recursive --if-present run format"
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "typescript": "^7.0.2"
   }
 }
