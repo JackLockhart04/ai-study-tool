@@ -40,10 +40,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 5. Containerize the backend
 
-- [ ] Add a multi-stage backend Dockerfile.
-- [ ] Add the backend service to Docker Compose.
-- [ ] Confirm the backend container can connect to PostgreSQL and serve the health endpoint.
-- [ ] Add an `.env.example` containing every required configuration value without secrets.
+- [x] Add a multi-stage backend Dockerfile.
+- [x] Add the backend service to Docker Compose.
+- [x] Confirm the backend container can connect to PostgreSQL and serve the health endpoint.
+- [x] Add an `.env.example` containing every required configuration value without secrets.
 
 ## P1 — Build Next
 
