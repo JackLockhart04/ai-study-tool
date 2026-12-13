@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://ai_study_tool:ai_study_tool@127.0.0.1:5432/ai_study_tool
-      ATTACHMENT_STORAGE_PATH: ${{ runner.temp }}/attachments
       ATTACHMENT_MAX_SIZE_BYTES: 26214400
 
     services:
@@ -64,6 +63,8 @@ jobs:
 
       - name: Test
         run: pnpm test
+        env:
+          ATTACHMENT_STORAGE_PATH: ${{ runner.temp }}/attachments
 
       - name: Build
         run: pnpm build
