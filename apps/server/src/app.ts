@@ -5,8 +5,15 @@ import Fastify, {
   type FastifyInstance,
   type FastifyServerOptions,
 } from "fastify";
+import {
+  type CurrentUserContextOptions,
+  registerCurrentUserContext,
+} from "./current-user.js";
 
-export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
+export function buildApp(
+  currentUserContext: CurrentUserContextOptions,
+  options: FastifyServerOptions = {},
+): FastifyInstance {
   const app = Fastify({ logger: true, ...options });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -30,6 +37,8 @@ export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
   });
 
   app.get("/health", () => healthResponseSchema.parse({ status: "ok" }));
+
+  registerCurrentUserContext(app, currentUserContext);
 
   return app;
 }

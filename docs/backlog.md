@@ -76,10 +76,10 @@ Items within each priority are listed in their recommended implementation order.
 
 - [x] Add an internal user record to the database schema.
 - [x] Add a repeatable way to seed at least two development users.
-- [ ] Add a development-only mechanism that supplies the current user to backend requests.
-- [ ] Ensure the development identity mechanism is disabled or rejected when `NODE_ENV=production`.
-- [ ] Derive the current user outside request bodies so clients cannot submit an arbitrary user ID.
-- [ ] Ensure application services receive the current user explicitly rather than reading global state.
+- [x] Add a development-only mechanism that supplies the current user to backend requests.
+- [x] Ensure the development identity mechanism is disabled or rejected when `NODE_ENV=production`.
+- [x] Derive the current user outside request bodies so clients cannot submit an arbitrary user ID.
+- [x] Ensure application services receive the current user explicitly rather than reading global state.
 
 ### 10. Build the initial notes backend
 

@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: apps/server/Dockerfile
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_URL: postgresql://ai_study_tool:ai_study_tool@postgres:5432/ai_study_tool
