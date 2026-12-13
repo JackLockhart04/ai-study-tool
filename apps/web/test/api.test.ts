@@ -7,6 +7,7 @@ const note = {
   content: "Review chapter one",
   createdAt: "2026-12-12T12:00:00.000Z",
   updatedAt: "2026-12-12T12:00:00.000Z",
+  attachments: [],
 };
 
 afterEach(() => {

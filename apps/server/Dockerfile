@@ -29,6 +29,8 @@ WORKDIR /app
 
 COPY --from=build --chown=node:node /app ./
 
+RUN mkdir -p /data/attachments && chown -R node:node /data
+
 USER node
 
 EXPOSE 3000

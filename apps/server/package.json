@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@ai-study-tool/shared": "workspace:*",
+    "@fastify/multipart": "^10.1.10",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
+    "file-type": "^22.3.0",
     "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },

@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   createNoteResponseSchema,
   listNotesResponseSchema,
@@ -5,6 +8,7 @@ import {
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
+import { createLocalAttachmentStorage } from "../src/attachments/storage.js";
 import { createDatabase } from "../src/db/client.js";
 import { notes, users } from "../src/db/schema.js";
 import { createNoteService } from "../src/notes/service.js";
@@ -27,6 +31,10 @@ const secondUser = {
 describe.skipIf(!databaseUrl)("notes API integration", () => {
   const database = createDatabase(testDatabaseUrl);
   const createdNoteIds: string[] = [];
+  const attachmentStorage = createLocalAttachmentStorage(
+    join(tmpdir(), `ai-study-notes-${randomUUID()}`),
+    1024,
+  );
   const app = buildApp(
     {
       currentUserContext: {
@@ -41,7 +49,7 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
           return user;
         },
       },
-      noteService: createNoteService(database.db),
+      noteService: createNoteService(database.db, attachmentStorage),
     },
     { logger: false },
   );

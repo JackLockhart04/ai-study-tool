@@ -1,10 +1,12 @@
 import { STATUS_CODES } from "node:http";
 import { healthResponseSchema } from "@ai-study-tool/shared";
+import multipart from "@fastify/multipart";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
   type FastifyServerOptions,
 } from "fastify";
+import { defaultAttachmentMaximumSizeBytes } from "./config.js";
 import {
   type CurrentUserContextOptions,
   registerCurrentUserContext,
@@ -15,6 +17,7 @@ import type { NoteService } from "./notes/service.js";
 export interface AppDependencies {
   currentUserContext: CurrentUserContextOptions;
   noteService?: NoteService;
+  attachmentMaximumSizeBytes?: number;
 }
 
 export function buildApp(
@@ -22,6 +25,19 @@ export function buildApp(
   options: FastifyServerOptions = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true, ...options });
+  const attachmentMaximumSizeBytes =
+    dependencies.attachmentMaximumSizeBytes ??
+    defaultAttachmentMaximumSizeBytes;
+
+  app.register(multipart, {
+    limits: {
+      // The storage layer must observe one over-limit byte so it can reject
+      // instead of accepting content truncated by the multipart parser.
+      fileSize: attachmentMaximumSizeBytes + 1,
+      files: 1,
+      parts: 1,
+    },
+  });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const candidateStatusCode = error.statusCode;
