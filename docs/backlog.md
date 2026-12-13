@@ -92,9 +92,9 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 11. Build the initial notes interface
 
-- [ ] Add a simple form for creating a plain-text note.
-- [ ] Display the current user's notes.
-- [ ] Handle loading, validation, empty, and error states.
+- [x] Add a simple form for creating a plain-text note.
+- [x] Display the current user's notes.
+- [x] Handle loading, validation, empty, and error states.
 
 ### 12. Add note attachment storage and upload backend
 
