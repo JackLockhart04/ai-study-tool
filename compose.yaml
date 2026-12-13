@@ -8,8 +8,12 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_URL: postgresql://ai_study_tool:ai_study_tool@postgres:5432/ai_study_tool
+      ATTACHMENT_STORAGE_PATH: /data/attachments
+      ATTACHMENT_MAX_SIZE_BYTES: ${ATTACHMENT_MAX_SIZE_BYTES:-26214400}
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - attachment_data:/data/attachments
     depends_on:
       postgres:
         condition: service_healthy
@@ -45,3 +49,4 @@ services:
 
 volumes:
   postgres_data:
+  attachment_data:
