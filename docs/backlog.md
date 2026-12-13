@@ -98,16 +98,16 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 12. Add note attachment storage and upload backend
 
-- [ ] Define the initial supported file types and maximum upload size, starting with PDF, DOCX, and PPTX.
-- [ ] Add shared attachment metadata and upload-response schemas.
-- [ ] Add an attachment metadata table related to notes through a versioned migration.
-- [ ] Add configurable local file storage outside the backend container.
-- [ ] Add a persistent attachment volume to Docker Compose.
-- [ ] Add user-scoped service operations for storing attachment metadata and file contents.
-- [ ] Add multipart upload and authorized download endpoints that reuse the note service boundary.
-- [ ] Include attachment metadata when listing notes.
-- [ ] Reject unsupported or oversized files and clean up partial files when an upload fails.
-- [ ] Ensure one development user cannot list or download another user's attachments.
+- [x] Define the initial supported file types and maximum upload size, starting with PDF, DOCX, and PPTX.
+- [x] Add shared attachment metadata and upload-response schemas.
+- [x] Add an attachment metadata table related to notes through a versioned migration.
+- [x] Add configurable local file storage outside the backend container.
+- [x] Add a persistent attachment volume to Docker Compose.
+- [x] Add user-scoped service operations for storing attachment metadata and file contents.
+- [x] Add multipart upload and authorized download endpoints that reuse the note service boundary.
+- [x] Include attachment metadata when listing notes.
+- [x] Reject unsupported or oversized files and clean up partial files when an upload fails.
+- [x] Ensure one development user cannot list or download another user's attachments.
 
 ### 13. Add note attachments to the interface
 

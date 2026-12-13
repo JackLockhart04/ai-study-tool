@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, rename, rm } from "node:fs/promises";
+import { access, mkdir, rename, rm } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { type Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -45,7 +45,7 @@ export interface StoredAttachment {
 
 export interface AttachmentStorage {
   store(input: StoreAttachmentInput): Promise<StoredAttachment>;
-  open(storageKey: string): Readable;
+  open(storageKey: string): Promise<Readable>;
   remove(storageKey: string): Promise<void>;
 }
 
@@ -137,8 +137,10 @@ export function createLocalAttachmentStorage(
       }
     },
 
-    open(storageKey) {
-      return createReadStream(join(rootPath, storageKey));
+    async open(storageKey) {
+      const path = join(rootPath, storageKey);
+      await access(path);
+      return createReadStream(path);
     },
 
     async remove(storageKey) {

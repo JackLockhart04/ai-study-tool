@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const defaultAttachmentMaximumSizeBytes = 25 * 1024 * 1024;
+
 const configSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -13,7 +15,7 @@ const configSchema = z.object({
     .int()
     .positive()
     .max(2_147_483_647)
-    .default(25 * 1024 * 1024),
+    .default(defaultAttachmentMaximumSizeBytes),
 });
 
 export type ServerConfig = z.infer<typeof configSchema>;

@@ -3,7 +3,11 @@ import type {
   CreateNoteRequest,
   Note,
 } from "@ai-study-tool/shared";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import type {
+  AttachmentStorage,
+  StoreAttachmentInput,
+} from "../attachments/storage.js";
 import type { createDatabase } from "../db/client.js";
 import { noteAttachments, notes } from "../db/schema.js";
 
@@ -16,6 +20,22 @@ export interface UserScope {
 export interface NoteService {
   create(user: UserScope, input: CreateNoteRequest): Promise<Note>;
   list(user: UserScope): Promise<Note[]>;
+  uploadAttachment(
+    user: UserScope,
+    noteId: string,
+    input: StoreAttachmentInput,
+  ): Promise<Attachment>;
+  downloadAttachment(
+    user: UserScope,
+    noteId: string,
+    attachmentId: string,
+  ): Promise<{ attachment: Attachment; content: NodeJS.ReadableStream }>;
+}
+
+function notFound(): Error & { statusCode: number } {
+  return Object.assign(new Error("Note attachment was not found"), {
+    statusCode: 404,
+  });
 }
 
 function toNote(row: typeof notes.$inferSelect): Note {
@@ -40,7 +60,10 @@ function toAttachment(row: typeof noteAttachments.$inferSelect): Attachment {
   };
 }
 
-export function createNoteService(database: Database): NoteService {
+export function createNoteService(
+  database: Database,
+  attachmentStorage: AttachmentStorage,
+): NoteService {
   return {
     async create(user, input) {
       const [note] = await database
@@ -88,6 +111,60 @@ export function createNoteService(database: Database): NoteService {
         ...toNote(note),
         attachments: attachmentsByNoteId.get(note.id) ?? [],
       }));
+    },
+
+    async uploadAttachment(user, noteId, input) {
+      const [ownedNote] = await database
+        .select({ id: notes.id })
+        .from(notes)
+        .where(and(eq(notes.id, noteId), eq(notes.userId, user.id)))
+        .limit(1);
+
+      if (!ownedNote) {
+        throw notFound();
+      }
+
+      const stored = await attachmentStorage.store(input);
+
+      try {
+        const [attachment] = await database
+          .insert(noteAttachments)
+          .values({ noteId, ...stored })
+          .returning();
+
+        if (!attachment) {
+          throw new Error("Failed to create attachment metadata");
+        }
+
+        return toAttachment(attachment);
+      } catch (error) {
+        await attachmentStorage.remove(stored.storageKey);
+        throw error;
+      }
+    },
+
+    async downloadAttachment(user, noteId, attachmentId) {
+      const [row] = await database
+        .select({ attachment: noteAttachments })
+        .from(noteAttachments)
+        .innerJoin(notes, eq(noteAttachments.noteId, notes.id))
+        .where(
+          and(
+            eq(noteAttachments.id, attachmentId),
+            eq(noteAttachments.noteId, noteId),
+            eq(notes.userId, user.id),
+          ),
+        )
+        .limit(1);
+
+      if (!row) {
+        throw notFound();
+      }
+
+      return {
+        attachment: toAttachment(row.attachment),
+        content: await attachmentStorage.open(row.attachment.storageKey),
+      };
     },
   };
 }

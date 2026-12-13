@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { buildApp } from "./app.js";
+import { createLocalAttachmentStorage } from "./attachments/storage.js";
 import { loadConfig } from "./config.js";
 import { createDatabase } from "./db/client.js";
 import { users } from "./db/schema.js";
@@ -7,6 +8,10 @@ import { createNoteService } from "./notes/service.js";
 
 const config = loadConfig();
 const database = createDatabase(config.DATABASE_URL);
+const attachmentStorage = createLocalAttachmentStorage(
+  config.ATTACHMENT_STORAGE_PATH,
+  config.ATTACHMENT_MAX_SIZE_BYTES,
+);
 const app = buildApp({
   currentUserContext: {
     nodeEnv: config.NODE_ENV,
@@ -20,7 +25,8 @@ const app = buildApp({
       return user;
     },
   },
-  noteService: createNoteService(database.db),
+  noteService: createNoteService(database.db, attachmentStorage),
+  attachmentMaximumSizeBytes: config.ATTACHMENT_MAX_SIZE_BYTES,
 });
 
 try {
