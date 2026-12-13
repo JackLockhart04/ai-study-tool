@@ -20,6 +20,8 @@ Using TypeScript throughout the application will allow the frontend and backend 
 
 The frontend will be built as a client-side web application that communicates with the backend API.
 
+The first notes interface will use plain text. File selection, upload progress, attachment metadata, and authorized download will be added in the following attachment phase. Rich-text editing remains later work.
+
 ## Backend
 
 - **Fastify** for the Node.js web server.
@@ -40,8 +42,9 @@ The MCP interface will be hosted by the existing backend and remain compatible w
 
 - **PostgreSQL** as the primary database in local and hosted environments.
 - **Drizzle ORM** for database queries, schema definitions, and migrations.
+- **Persistent local file storage** for the first attachment implementation, mounted outside the backend container and selected through configuration.
 
-Note links and knowledge-map relationships will initially be stored in PostgreSQL. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
+PostgreSQL will store note and attachment metadata, but not uploaded file contents. Note links and knowledge-map relationships will initially be stored in PostgreSQL. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
 
 ## Testing
 
@@ -63,6 +66,7 @@ The following choices will be made later when their requirements are clearer:
 - AI model providers and local model support.
 - Embedding models and semantic search technology.
 - Initial MCP tools and authorization scopes.
-- Authentication and file-storage providers.
+- Authentication and hosted file-storage providers.
+- Document text-extraction, presentation parsing, and OCR tools.
 - Cloud hosting providers.
 - Background job or queue technology.
