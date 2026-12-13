@@ -9,9 +9,16 @@ import {
   type CurrentUserContextOptions,
   registerCurrentUserContext,
 } from "./current-user.js";
+import { registerNoteRoutes } from "./notes/routes.js";
+import type { NoteService } from "./notes/service.js";
+
+export interface AppDependencies {
+  currentUserContext: CurrentUserContextOptions;
+  noteService?: NoteService;
+}
 
 export function buildApp(
-  currentUserContext: CurrentUserContextOptions,
+  dependencies: AppDependencies,
   options: FastifyServerOptions = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true, ...options });
@@ -38,7 +45,11 @@ export function buildApp(
 
   app.get("/health", () => healthResponseSchema.parse({ status: "ok" }));
 
-  registerCurrentUserContext(app, currentUserContext);
+  registerCurrentUserContext(app, dependencies.currentUserContext);
+
+  if (dependencies.noteService) {
+    registerNoteRoutes(app, dependencies.noteService);
+  }
 
   return app;
 }
