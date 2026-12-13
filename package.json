@@ -10,6 +10,7 @@
     "test": "vitest run",
     "db:generate": "pnpm --filter @ai-study-tool/server run db:generate",
     "db:migrate": "pnpm --filter @ai-study-tool/server run db:migrate",
+    "db:seed": "pnpm --filter @ai-study-tool/server run db:seed",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format ."
