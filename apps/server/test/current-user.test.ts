@@ -16,8 +16,10 @@ function createApp(nodeEnv: "development" | "production" = "development") {
   const users = new Map([firstUser, secondUser].map((user) => [user.id, user]));
   const app = buildApp(
     {
-      nodeEnv,
-      findUserById: async (id) => users.get(id),
+      currentUserContext: {
+        nodeEnv,
+        findUserById: async (id) => users.get(id),
+      },
     },
     { logger: false },
   );

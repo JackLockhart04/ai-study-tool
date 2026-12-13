@@ -83,13 +83,13 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 10. Build the initial notes backend
 
-- [ ] Add the notes database schema and migration.
-- [ ] Create user-scoped note service operations for creating and listing notes.
-- [ ] Add REST endpoints that call the note service rather than containing business logic directly.
-- [ ] Validate requests and responses with shared Zod schemas.
-- [ ] Ensure one development user cannot access another user's notes.
-- [ ] Add basic integration coverage for creating and listing notes as each seeded user.
-- [ ] Add a negative isolation test proving one seeded user cannot retrieve another user's notes.
+- [x] Add the notes database schema and migration.
+- [x] Create user-scoped note service operations for creating and listing notes.
+- [x] Add REST endpoints that call the note service rather than containing business logic directly.
+- [x] Validate requests and responses with shared Zod schemas.
+- [x] Ensure one development user cannot access another user's notes.
+- [x] Add basic integration coverage for creating and listing notes as each seeded user.
+- [x] Add a negative isolation test proving one seeded user cannot retrieve another user's notes.
 
 ### 11. Build the initial notes interface
 

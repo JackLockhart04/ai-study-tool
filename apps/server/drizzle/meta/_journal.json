@@ -15,6 +15,13 @@
       "when": 1797110456061,
       "tag": "0001_add-users",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797128001488,
+      "tag": "0002_steady_mimic",
+      "breakpoints": true
     }
   ]
 }
