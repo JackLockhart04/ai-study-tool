@@ -1,5 +1,5 @@
-import { asc, eq } from "drizzle-orm";
 import type { CreateNoteRequest, Note } from "@ai-study-tool/shared";
+import { asc, eq } from "drizzle-orm";
 import type { createDatabase } from "../db/client.js";
 import { notes } from "../db/schema.js";
 
@@ -21,6 +21,7 @@ function toNote(row: typeof notes.$inferSelect): Note {
     content: row.content,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    attachments: [],
   };
 }
 
