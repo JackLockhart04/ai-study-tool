@@ -19,6 +19,8 @@ The local environment will include:
 
 The goal is for the required services to be started together with a small number of commands while preserving data between restarts.
 
+Plain-text note creation will be completed before attachment support is added. The attachment phase will add a configurable host or Docker volume for uploaded file contents; only attachment metadata will be stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
+
 ### MCP Development
 
 MCP tools will be developed and tested against the local backend first. Local tests should cover tool behavior, authentication boundaries, and isolation between seeded users.

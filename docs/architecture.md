@@ -14,13 +14,13 @@ The backend will be containerized so it can run consistently in local developmen
 
 ### Web Application
 
-The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent.
+The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent. The first complete notes workflow will use plain text. Uploaded study files will follow as attachments in the same notes library rather than as a separate document system.
 
 ### Backend
 
 The backend will own the application's data rules and coordinate the main study workflows. Its responsibilities will include:
 
-- Managing users, classes, notes, and links between notes.
+- Managing users, classes, notes, note attachments, and links between notes.
 - Managing topics, relationships, mastery estimates, and review timestamps.
 - Creating and recording quizzes and quiz attempts.
 - Updating the knowledge map from learning evidence.
@@ -38,18 +38,20 @@ Remote MCP access will require authentication. Each request will be scoped to th
 
 ### Data Storage
 
-The data layer will store notes, links, classes, knowledge topics, topic relationships, quiz history, and evidence of learning. Attachments or other large files may use separate file storage when needed.
+The data layer will store notes, attachment metadata, links, classes, knowledge topics, topic relationships, quiz history, and evidence of learning. A note is the common container for student material: it can contain plain text and, in the attachment phase, one or more uploaded files. PostgreSQL will store note and attachment metadata, while uploaded file contents will use separately configured persistent file storage rather than the backend container or database.
+
+The initial attachment workflow will store, list, and securely download supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature rather than part of the first upload implementation.
 
 The knowledge map will be represented as connected topics with associated mastery and freshness information. Quiz results and other learning activity will provide evidence used to update those values over time.
 
 ### Background Processing
 
-Tasks that do not need to finish during a web request may run in the background. These could include processing notes, generating study material, or updating larger sections of the knowledge map. Background processing should remain optional until the workload requires it so the initial system stays small and inexpensive.
+Tasks that do not need to finish during a web request may run in the background. These could include extracting content from uploaded files, processing notes, generating study material, or updating larger sections of the knowledge map. Background processing should remain optional until the workload requires it so the initial system stays small and inexpensive.
 
 ## High-Level Data Flow
 
-1. A student creates or updates notes and connects related material.
-2. The backend stores the notes and their relationships and associates them with knowledge topics.
+1. A student creates or updates a plain-text note or uploads a supported study file.
+2. The backend stores note data and attachment metadata, stores file contents in configured file storage, and associates the material with its owning student.
 3. The AI agent requests only the notes and knowledge context needed for a study task.
 4. The agent creates a quiz or study recommendation through the MCP tools.
 5. The student completes the quiz in the web application.

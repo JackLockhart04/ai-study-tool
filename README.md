@@ -14,6 +14,8 @@ The application should be fully free to run at a small scale. Its architecture a
 
 ## Core Features
 
+- Create plain-text notes, then add uploaded study files such as PDFs, Word
+  documents, and PowerPoint presentations to the same notes library.
 - Organize notes by class, subject, or general-purpose collections.
 - Create links between related notes and topics.
 - Explore and manage a visual knowledge map.
@@ -30,11 +32,14 @@ The goal is for the AI to act as an active study partner: it should use the stud
 
 ## Ideas and Plan
 
-1. Build note organization and note-to-note linking.
-2. Add the knowledge map with topic mastery and review timestamps.
-3. Create quiz generation, quiz-taking, and result tracking.
-4. Connect the AI agent through an MCP server.
-5. Use quiz performance to update the knowledge map and recommend future study sessions.
+1. Complete the plain-text notes workflow.
+2. Add uploaded study files to the same note model, starting with storage,
+   listing, and download before document-content extraction.
+3. Build note organization and note-to-note linking.
+4. Add the knowledge map with topic mastery and review timestamps.
+5. Create quiz generation, quiz-taking, and result tracking.
+6. Connect the AI agent through an MCP server.
+7. Use quiz performance to update the knowledge map and recommend future study sessions.
 
 This project is in early foundation development. Features and terminology may evolve as the application takes shape; see the foundation backlog for current implementation status.
 
