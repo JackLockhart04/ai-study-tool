@@ -1,0 +1,50 @@
+# Documentation Guide
+
+This directory contains the project's planning and implementation guidance. Use this page to find the minimum context needed for a task.
+
+## Recommended Reading Order
+
+1. [Project README](../README.md) — Product purpose and high-level capabilities.
+2. [Foundation backlog](backlog.md) — Current priorities, completed work, and the next implementation items.
+3. One or more task-specific documents from the table below.
+
+The backlog is the source of truth for current implementation status. The other documents describe durable direction and should not be treated as proof that a feature already exists.
+
+## Documentation Map
+
+| Document                                        | Read it when you need to understand                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Architecture plan](architecture.md)            | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape. |
+| [Foundation backlog](backlog.md)                | What to build next, task order, acceptance details, and completion status.                     |
+| [Development workflow](development-workflow.md) | Local-first development, cloud readiness, MCP testing, and the release workflow.               |
+| [Technology stack](technology-stack.md)         | Selected languages, frameworks, database, testing tools, and deferred technology choices.      |
+
+## Task Routing
+
+- **Planning or prioritization:** Read the backlog, then the relevant architecture section.
+- **Frontend work:** Read the backlog item and the frontend section of the technology stack.
+- **Backend or database work:** Read the backlog item, architecture plan, and backend/data sections of the technology stack.
+- **Docker or deployment work:** Read the development workflow and deployment sections of the architecture plan.
+- **MCP work:** Read the MCP sections of the architecture plan, technology stack, and development workflow. Detailed MCP tools and authentication remain deferred until added to the backlog.
+- **Review or verification:** Read the relevant backlog acceptance items and run the checks listed in the root `AGENTS.md`.
+
+## Current Architecture at a Glance
+
+- A TypeScript workspace contains the frontend, backend, and shared contracts.
+- The React frontend communicates with the Fastify backend through REST.
+- PostgreSQL is the primary database and Drizzle manages schema migrations.
+- The backend is containerized and local services run through Docker Compose.
+- The project is developed locally while remaining portable to a later cloud deployment.
+- Future REST and MCP interfaces will reuse the same backend application logic.
+- AI provider, detailed MCP tool, production authentication, and cloud-provider choices are intentionally deferred.
+
+## Source Layout
+
+```text
+apps/web/          Frontend application
+apps/server/       Backend application and database migrations
+packages/shared/   Shared API schemas and TypeScript types
+docs/              Project documentation
+```
+
+Start with the backlog rather than inferring project status from the presence of files.

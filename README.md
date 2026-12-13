@@ -36,10 +36,11 @@ The goal is for the AI to act as an active study partner: it should use the stud
 4. Connect the AI agent through an MCP server.
 5. Use quiz performance to update the knowledge map and recommend future study sessions.
 
-This project is currently in the planning stage, so features and terminology may evolve as the application takes shape.
+This project is in early foundation development. Features and terminology may evolve as the application takes shape; see the foundation backlog for current implementation status.
 
 ## Documentation
 
+- [Documentation guide](docs/README.md)
 - [Architecture plan](docs/architecture.md)
 - [Foundation backlog](docs/backlog.md)
 - [Development workflow](docs/development-workflow.md)
