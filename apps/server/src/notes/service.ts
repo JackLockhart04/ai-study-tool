@@ -1,7 +1,11 @@
-import type { CreateNoteRequest, Note } from "@ai-study-tool/shared";
-import { asc, eq } from "drizzle-orm";
+import type {
+  Attachment,
+  CreateNoteRequest,
+  Note,
+} from "@ai-study-tool/shared";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { createDatabase } from "../db/client.js";
-import { notes } from "../db/schema.js";
+import { noteAttachments, notes } from "../db/schema.js";
 
 type Database = ReturnType<typeof createDatabase>["db"];
 
@@ -25,6 +29,17 @@ function toNote(row: typeof notes.$inferSelect): Note {
   };
 }
 
+function toAttachment(row: typeof noteAttachments.$inferSelect): Attachment {
+  return {
+    id: row.id,
+    noteId: row.noteId,
+    filename: row.filename,
+    mediaType: row.mediaType as Attachment["mediaType"],
+    sizeBytes: row.sizeBytes,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
 export function createNoteService(database: Database): NoteService {
   return {
     async create(user, input) {
@@ -41,13 +56,38 @@ export function createNoteService(database: Database): NoteService {
     },
 
     async list(user) {
-      const rows = await database
+      const noteRows = await database
         .select()
         .from(notes)
         .where(eq(notes.userId, user.id))
         .orderBy(asc(notes.createdAt), asc(notes.id));
 
-      return rows.map(toNote);
+      if (noteRows.length === 0) {
+        return [];
+      }
+
+      const attachmentRows = await database
+        .select()
+        .from(noteAttachments)
+        .where(
+          inArray(
+            noteAttachments.noteId,
+            noteRows.map((note) => note.id),
+          ),
+        )
+        .orderBy(asc(noteAttachments.createdAt), asc(noteAttachments.id));
+      const attachmentsByNoteId = new Map<string, Attachment[]>();
+
+      for (const attachment of attachmentRows.map(toAttachment)) {
+        const existing = attachmentsByNoteId.get(attachment.noteId) ?? [];
+        existing.push(attachment);
+        attachmentsByNoteId.set(attachment.noteId, existing);
+      }
+
+      return noteRows.map((note) => ({
+        ...toNote(note),
+        attachments: attachmentsByNoteId.get(note.id) ?? [],
+      }));
     },
   };
 }
