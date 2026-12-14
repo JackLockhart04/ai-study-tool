@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 
-const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
+const repositoryRoot = process.cwd();
 const databaseUrl =
   "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:55432/ai_study_tool";
 const composeEnvironment = {
@@ -27,6 +26,19 @@ function compose(args: string[]) {
   run("docker", ["compose", ...args]);
 }
 
+function pnpm(args: string[], environment: NodeJS.ProcessEnv) {
+  if (process.platform === "win32") {
+    run(
+      process.env.ComSpec ?? "cmd.exe",
+      ["/d", "/s", "/c", "pnpm", ...args],
+      environment,
+    );
+    return;
+  }
+
+  run("pnpm", args, environment);
+}
+
 function removeEnvironment() {
   compose(["down", "--volumes", "--remove-orphans"]);
 }
@@ -34,11 +46,11 @@ function removeEnvironment() {
 export default function globalSetup() {
   try {
     compose(["up", "--detach", "--wait", "postgres"]);
-    run(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["db:migrate"], {
+    pnpm(["db:migrate"], {
       ...composeEnvironment,
       DATABASE_URL: databaseUrl,
     });
-    run(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["db:seed"], {
+    pnpm(["db:seed"], {
       ...composeEnvironment,
       DATABASE_URL: databaseUrl,
       NODE_ENV: "test",
