@@ -48,6 +48,6 @@ This project is in early foundation development. Features and terminology may ev
 - [Documentation guide](docs/README.md)
 - [Architecture plan](docs/architecture.md)
 - [Foundation backlog](docs/backlog.md)
-- [Development workflow](docs/development-workflow.md)
+- [Development workflow](docs/development-workflow.md#local-development)
 - [Repository settings](docs/repository-settings.md)
 - [Technology stack](docs/technology-stack.md)

@@ -16,7 +16,7 @@ The backlog is the source of truth for current implementation status. The other 
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [Architecture plan](architecture.md)            | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape. |
 | [Foundation backlog](backlog.md)                | What to build next, task order, acceptance details, and completion status.                     |
-| [Development workflow](development-workflow.md) | Local-first development, cloud readiness, MCP testing, and the release workflow.               |
+| [Development workflow](development-workflow.md) | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.    |
 | [Repository settings](repository-settings.md)   | Expected GitHub rulesets and required checks that are configured outside the repository.       |
 | [Technology stack](technology-stack.md)         | Selected languages, frameworks, database, testing tools, and deferred technology choices.      |
 
