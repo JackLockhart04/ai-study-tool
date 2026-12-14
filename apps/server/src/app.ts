@@ -1,5 +1,9 @@
 import { STATUS_CODES } from "node:http";
-import { healthResponseSchema } from "@ai-study-tool/shared";
+import {
+  attachmentMediaTypes,
+  attachmentUploadPolicySchema,
+  healthResponseSchema,
+} from "@ai-study-tool/shared";
 import multipart from "@fastify/multipart";
 import Fastify, {
   type FastifyError,
@@ -62,6 +66,13 @@ export function buildApp(
   app.get("/health", () => healthResponseSchema.parse({ status: "ok" }));
 
   registerCurrentUserContext(app, dependencies.currentUserContext);
+
+  app.get("/attachments/policy", () =>
+    attachmentUploadPolicySchema.parse({
+      maxSizeBytes: attachmentMaximumSizeBytes,
+      mediaTypes: attachmentMediaTypes,
+    }),
+  );
 
   if (dependencies.noteService) {
     registerNoteRoutes(app, dependencies.noteService);

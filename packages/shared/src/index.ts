@@ -12,6 +12,15 @@ export const attachmentMediaTypes = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ] as const;
 
+export const attachmentUploadPolicySchema = z.object({
+  maxSizeBytes: z.number().int().positive(),
+  mediaTypes: z.array(z.enum(attachmentMediaTypes)),
+});
+
+export type AttachmentUploadPolicy = z.infer<
+  typeof attachmentUploadPolicySchema
+>;
+
 export const attachmentSchema = z.object({
   id: z.uuid(),
   noteId: z.uuid(),
