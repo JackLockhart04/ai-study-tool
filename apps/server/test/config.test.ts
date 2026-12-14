@@ -9,29 +9,57 @@ const requiredEnvironment = {
     "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:5432/ai_study_tool",
 };
 
-describe("attachment configuration", () => {
-  it("uses the 25 MiB default upload limit", () => {
-    expect(loadConfig(requiredEnvironment).ATTACHMENT_MAX_SIZE_BYTES).toBe(
-      defaultAttachmentMaximumSizeBytes,
-    );
+describe("server configuration", () => {
+  it("uses development defaults", () => {
+    expect(loadConfig(requiredEnvironment)).toEqual({
+      NODE_ENV: "development",
+      HOST: "0.0.0.0",
+      PORT: 3000,
+      DATABASE_URL: requiredEnvironment.DATABASE_URL,
+      ATTACHMENT_STORAGE_PATH: "./data/attachments",
+      ATTACHMENT_MAX_SIZE_BYTES: defaultAttachmentMaximumSizeBytes,
+    });
   });
 
-  it("allows the upload limit and storage path to be configured", () => {
+  it("allows every server setting to be configured", () => {
     const config = loadConfig({
       ...requiredEnvironment,
+      NODE_ENV: "test",
+      HOST: "127.0.0.1",
+      PORT: "4000",
       ATTACHMENT_MAX_SIZE_BYTES: "4096",
       ATTACHMENT_STORAGE_PATH: "./custom-attachments",
     });
 
-    expect(config.ATTACHMENT_MAX_SIZE_BYTES).toBe(4096);
-    expect(config.ATTACHMENT_STORAGE_PATH).toBe("./custom-attachments");
+    expect(config).toEqual({
+      NODE_ENV: "test",
+      HOST: "127.0.0.1",
+      PORT: 4000,
+      DATABASE_URL: requiredEnvironment.DATABASE_URL,
+      ATTACHMENT_STORAGE_PATH: "./custom-attachments",
+      ATTACHMENT_MAX_SIZE_BYTES: 4096,
+    });
   });
 
-  it("rejects an invalid upload limit", () => {
+  it.each([
+    ["a missing database URL", { DATABASE_URL: undefined }],
+    ["an invalid database URL", { DATABASE_URL: "not-a-url" }],
+    ["an invalid environment", { NODE_ENV: "staging" }],
+    ["an empty host", { HOST: "" }],
+    ["a zero port", { PORT: "0" }],
+    ["an out-of-range port", { PORT: "65536" }],
+    ["a nonnumeric port", { PORT: "http" }],
+    ["an empty attachment path", { ATTACHMENT_STORAGE_PATH: "" }],
+    ["a zero upload limit", { ATTACHMENT_MAX_SIZE_BYTES: "0" }],
+    [
+      "an out-of-range upload limit",
+      { ATTACHMENT_MAX_SIZE_BYTES: "2147483648" },
+    ],
+  ])("rejects %s", (_case, override) => {
     expect(() =>
       loadConfig({
         ...requiredEnvironment,
-        ATTACHMENT_MAX_SIZE_BYTES: "0",
+        ...override,
       }),
     ).toThrow("Invalid environment configuration");
   });
