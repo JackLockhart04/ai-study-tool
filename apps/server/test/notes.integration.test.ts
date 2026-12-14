@@ -19,12 +19,12 @@ const testDatabaseUrl =
   "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:5432/ai_study_tool";
 
 const firstUser = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "10000000-0000-4000-8000-000000000001",
   displayName: "Development User One",
 };
 
 const secondUser = {
-  id: "00000000-0000-4000-8000-000000000002",
+  id: "10000000-0000-4000-8000-000000000002",
   displayName: "Development User Two",
 };
 
