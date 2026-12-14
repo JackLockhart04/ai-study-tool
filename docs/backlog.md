@@ -111,11 +111,11 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 13. Add note attachments to the interface
 
-- [ ] Add a file picker for uploading supported study files.
-- [ ] Display plain-text notes and uploaded files in the same notes library.
-- [ ] Show attachment filename, type, size, and upload state.
-- [ ] Allow authorized download and browser preview where supported.
-- [ ] Handle upload progress, validation, empty, and error states.
+- [x] Add a file picker for uploading supported study files.
+- [x] Display plain-text notes and uploaded files in the same notes library.
+- [x] Show attachment filename, type, size, and upload state.
+- [x] Allow authorized download and browser preview where supported.
+- [x] Handle upload progress, validation, empty, and error states.
 
 ## P2 — Complete the Foundation
 

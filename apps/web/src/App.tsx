@@ -1,9 +1,21 @@
-import { createNoteRequestSchema, type Note } from "@ai-study-tool/shared";
+import {
+  type Attachment,
+  type AttachmentUploadPolicy,
+  createNoteRequestSchema,
+  type Note,
+} from "@ai-study-tool/shared";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { createNote, getHealth, listNotes } from "./api";
+import {
+  createNote,
+  getAttachmentUploadPolicy,
+  getHealth,
+  listNotes,
+} from "./api";
+import { NoteAttachments } from "./NoteAttachments";
 
 type HealthStatus = "checking" | "available" | "unavailable";
 type NotesStatus = "loading" | "ready" | "error";
+type PolicyStatus = "loading" | "ready" | "error";
 
 const healthLabels: Record<HealthStatus, string> = {
   checking: "Checking backend…",
@@ -25,6 +37,9 @@ const noteDateFormatter = new Intl.DateTimeFormat(undefined, {
 export function App() {
   const [healthStatus, setHealthStatus] = useState<HealthStatus>("checking");
   const [notesStatus, setNotesStatus] = useState<NotesStatus>("loading");
+  const [policyStatus, setPolicyStatus] = useState<PolicyStatus>("loading");
+  const [attachmentPolicy, setAttachmentPolicy] =
+    useState<AttachmentUploadPolicy>();
   const [notes, setNotes] = useState<Note[]>([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -55,10 +70,33 @@ export function App() {
     }
   }, []);
 
+  const loadAttachmentPolicy = useCallback(async () => {
+    setPolicyStatus("loading");
+
+    try {
+      setAttachmentPolicy(await getAttachmentUploadPolicy());
+      setPolicyStatus("ready");
+    } catch {
+      setAttachmentPolicy(undefined);
+      setPolicyStatus("error");
+    }
+  }, []);
+
   useEffect(() => {
     void checkHealth();
     void loadNotes();
-  }, [checkHealth, loadNotes]);
+    void loadAttachmentPolicy();
+  }, [checkHealth, loadAttachmentPolicy, loadNotes]);
+
+  function handleAttachmentUploaded(noteId: string, attachment: Attachment) {
+    setNotes((currentNotes) =>
+      currentNotes.map((note) =>
+        note.id === noteId
+          ? { ...note, attachments: [...note.attachments, attachment] }
+          : note,
+      ),
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -139,6 +177,30 @@ export function App() {
               ) : null}
             </div>
 
+            {policyStatus === "loading" ? (
+              <p className="mt-4 text-sm text-slate-500" role="status">
+                Loading upload options…
+              </p>
+            ) : null}
+
+            {policyStatus === "error" ? (
+              <div
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-900/60 bg-amber-950/30 px-4 py-3"
+                role="alert"
+              >
+                <p className="text-sm text-amber-200">
+                  File uploads are temporarily unavailable.
+                </p>
+                <button
+                  className="text-sm font-semibold text-amber-300 hover:text-amber-200"
+                  type="button"
+                  onClick={() => void loadAttachmentPolicy()}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : null}
+
             {notesStatus === "loading" ? (
               <div
                 className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center text-slate-400"
@@ -202,6 +264,14 @@ export function App() {
                         No content
                       </p>
                     )}
+                    <NoteAttachments
+                      noteId={note.id}
+                      attachments={note.attachments}
+                      policy={attachmentPolicy}
+                      onUploaded={(attachment) =>
+                        handleAttachmentUploaded(note.id, attachment)
+                      }
+                    />
                   </li>
                 ))}
               </ul>

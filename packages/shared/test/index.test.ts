@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  attachmentMediaTypes,
   attachmentSchema,
+  attachmentUploadPolicySchema,
   healthResponseSchema,
   noteSchema,
 } from "../src/index.js";
@@ -36,6 +38,29 @@ describe("attachmentSchema", () => {
   it("rejects unsupported media types", () => {
     expect(() =>
       attachmentSchema.parse({ ...attachment, mediaType: "text/plain" }),
+    ).toThrow();
+  });
+});
+
+describe("attachmentUploadPolicySchema", () => {
+  it("accepts the runtime attachment policy", () => {
+    expect(
+      attachmentUploadPolicySchema.parse({
+        maxSizeBytes: 25 * 1024 * 1024,
+        mediaTypes: attachmentMediaTypes,
+      }),
+    ).toEqual({
+      maxSizeBytes: 25 * 1024 * 1024,
+      mediaTypes: attachmentMediaTypes,
+    });
+  });
+
+  it("rejects an invalid upload limit", () => {
+    expect(() =>
+      attachmentUploadPolicySchema.parse({
+        maxSizeBytes: 0,
+        mediaTypes: attachmentMediaTypes,
+      }),
     ).toThrow();
   });
 });
