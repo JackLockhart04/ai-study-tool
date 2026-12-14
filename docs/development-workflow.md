@@ -133,6 +133,30 @@ Docker must be running. Playwright starts the Vite frontend and creates an isola
 
 The initial Chromium workflow verifies backend health, note creation, attachment upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
 
+### Foundation workflow verification
+
+Backlog item 17 was verified from a clean detached checkout on December 14,
+2026. The checkout used Node.js `24.20.0`, pnpm `9.4.0`, Docker `29.8.0`, and
+Docker Compose `5.5.1`. Configuration began by copying `.env.example`; only the
+isolated verification ports were changed.
+
+The verification used Compose project `ai-study-tool-item17`, backend port
+`3200`, PostgreSQL port `56432`, and project-scoped PostgreSQL and attachment
+volumes. Migrations completed, and the repeatable seed command reported two
+development users on both runs. The health endpoint returned `{"status":"ok"}`.
+
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`
+all passed; Vitest reported 9 passing files and 78 passing tests. The Playwright
+workflow also passed and removed its separate test containers and volumes.
+
+For persistence verification, a note and PDF attachment were created through
+the API. The note and attachment metadata remained after restarting both
+services. The backend image was then rebuilt and its container force-recreated;
+the downloaded attachment's SHA-256 remained
+`A580A4A92EF8D5C28BA07D43410BD8BDD0EA470461593DC7E5FBB354174098B9`.
+Only the isolated verification containers, network, and volumes were removed
+afterward.
+
 ### MCP Development
 
 MCP tools will be developed and tested against the local backend first. Local tests should cover tool behavior, authentication boundaries, and isolation between seeded users.
