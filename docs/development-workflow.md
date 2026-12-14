@@ -19,7 +19,7 @@ The local environment will include:
 
 The goal is for the required services to be started together with a small number of commands while preserving data between restarts.
 
-Plain-text note creation will be completed before attachment support is added. The attachment phase will add a configurable host or Docker volume for uploaded file contents; only attachment metadata will be stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
+The current notes workflow supports plain-text note creation and attachments. Uploaded file contents use configurable local storage or a Docker volume, while only attachment metadata is stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
 
 ### MCP Development
 
