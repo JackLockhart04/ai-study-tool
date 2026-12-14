@@ -11,7 +11,7 @@ services:
       ATTACHMENT_STORAGE_PATH: /data/attachments
       ATTACHMENT_MAX_SIZE_BYTES: ${ATTACHMENT_MAX_SIZE_BYTES:-26214400}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${SERVER_PORT:-3000}:3000"
     volumes:
       - attachment_data:/data/attachments
     depends_on:
@@ -37,7 +37,7 @@ services:
       POSTGRES_USER: ai_study_tool
       POSTGRES_PASSWORD: ai_study_tool
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:

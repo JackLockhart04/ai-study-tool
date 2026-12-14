@@ -21,6 +21,19 @@ The goal is for the required services to be started together with a small number
 
 The current notes workflow supports plain-text note creation and attachments. Uploaded file contents use configurable local storage or a Docker volume, while only attachment metadata is stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
 
+### End-to-End Testing
+
+Run the browser workflow from the repository root:
+
+```text
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Docker must be running. Playwright starts the Vite frontend and creates an isolated Docker Compose project for the backend, PostgreSQL, and attachment storage. The test project uses host ports `3100` and `55432`, applies migrations, seeds the development users, and removes its containers and volumes when the run finishes. It does not use or delete the normal development Compose project's data.
+
+The initial Chromium workflow verifies backend health, note creation, attachment upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
+
 ### MCP Development
 
 MCP tools will be developed and tested against the local backend first. Local tests should cover tool behavior, authentication boundaries, and isolation between seeded users.

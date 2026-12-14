@@ -129,12 +129,12 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 15. Add the end-to-end test
 
-- [ ] Configure Playwright.
-- [ ] Test loading the application and backend health status.
-- [ ] Test creating a note and seeing it in the note list.
-- [ ] Test uploading a supported file and seeing it in the same note list.
-- [ ] Test downloading the uploaded file as the owning development user.
-- [ ] Confirm the workflow runs against the containerized backend and PostgreSQL environment.
+- [x] Configure Playwright.
+- [x] Test loading the application and backend health status.
+- [x] Test creating a note and seeing it in the note list.
+- [x] Test uploading a supported file and seeing it in the same note list.
+- [x] Test downloading the uploaded file as the owning development user.
+- [x] Confirm the workflow runs against the containerized backend and PostgreSQL environment.
 
 ### 16. Configure repository protection
 

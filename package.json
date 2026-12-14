@@ -8,6 +8,7 @@
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --filter @ai-study-tool/shared build && pnpm --recursive --if-present run typecheck",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:generate": "pnpm --filter @ai-study-tool/server run db:generate",
     "db:migrate": "pnpm --filter @ai-study-tool/server run db:migrate",
     "db:seed": "pnpm --filter @ai-study-tool/server run db:seed",
@@ -17,6 +18,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

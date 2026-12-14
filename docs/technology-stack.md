@@ -49,7 +49,7 @@ PostgreSQL will store note and attachment metadata, but not uploaded file conten
 ## Testing
 
 - **Vitest** for unit and integration tests.
-- **Playwright** for end-to-end browser tests.
+- **Playwright with Chromium** for end-to-end browser tests.
 
 ## Containers and Local Development
 
