@@ -138,12 +138,12 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 16. Configure repository protection
 
-- [ ] Add a `main` branch ruleset after the required CI checks are stable.
-- [ ] Require pull requests and passing CI checks before merging.
-- [ ] Require branches to be current before merging.
-- [ ] Block force pushes and deletion of `main`.
-- [ ] Do not require another person's approval while the project has only one developer.
-- [ ] Document the expected repository settings because GitHub rules are not stored in the application code.
+- [x] Add a `main` branch ruleset after the required CI checks are stable.
+- [x] Require pull requests and passing CI checks before merging.
+- [x] Require branches to be current before merging.
+- [x] Block force pushes and deletion of `main`.
+- [x] Do not require another person's approval while the project has only one developer.
+- [x] Document the expected repository settings because GitHub rules are not stored in the application code.
 
 ### 17. Document and verify the local workflow
 
