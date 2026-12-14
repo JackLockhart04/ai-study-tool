@@ -19,12 +19,12 @@ const testDatabaseUrl =
   "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:5432/ai_study_tool";
 
 const firstUser = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "10000000-0000-4000-8000-000000000001",
   displayName: "Development User One",
 };
 
 const secondUser = {
-  id: "00000000-0000-4000-8000-000000000002",
+  id: "10000000-0000-4000-8000-000000000002",
   displayName: "Development User Two",
 };
 
@@ -35,6 +35,7 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
     join(tmpdir(), `ai-study-notes-${randomUUID()}`),
     1024,
   );
+  const noteService = createNoteService(database.db, attachmentStorage);
   const app = buildApp(
     {
       currentUserContext: {
@@ -49,7 +50,7 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
           return user;
         },
       },
-      noteService: createNoteService(database.db, attachmentStorage),
+      noteService,
     },
     { logger: false },
   );
@@ -107,6 +108,78 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
       expect(listed).toContainEqual(created);
     },
   );
+
+  it("creates and lists notes through the service", async () => {
+    const created = await noteService.create(firstUser, {
+      title: "Service note",
+      content: "Created without the REST transport",
+    });
+    createdNoteIds.push(created.id);
+
+    await expect(noteService.list(firstUser)).resolves.toContainEqual(created);
+  });
+
+  it("returns an empty list when the user has no notes", async () => {
+    await expect(listNotesFor(firstUser.id)).resolves.toEqual([]);
+    await expect(noteService.list(firstUser)).resolves.toEqual([]);
+  });
+
+  it.each([
+    ["a missing title", { content: "Content" }],
+    ["a blank title", { title: " ", content: "Content" }],
+    ["an overlong title", { title: "a".repeat(201), content: "Content" }],
+    ["missing content", { title: "Title" }],
+  ])("rejects %s without creating a note", async (_case, payload) => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/notes",
+      headers: { "x-development-user-id": firstUser.id },
+      payload,
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      statusCode: 400,
+      message: "Invalid request body",
+    });
+    await expect(noteService.list(firstUser)).resolves.toEqual([]);
+  });
+
+  it("returns a generic server error when PostgreSQL rejects note creation", async () => {
+    const unpersistedUser = {
+      id: "00000000-0000-4000-8000-000000000099",
+      displayName: "Unpersisted User",
+    };
+    const failingApp = buildApp(
+      {
+        currentUserContext: {
+          nodeEnv: "test",
+          findUserById: async (id) =>
+            id === unpersistedUser.id ? unpersistedUser : undefined,
+        },
+        noteService,
+      },
+      { logger: false },
+    );
+
+    try {
+      const response = await failingApp.inject({
+        method: "POST",
+        url: "/notes",
+        headers: { "x-development-user-id": unpersistedUser.id },
+        payload: { title: "Rejected note", content: "Content" },
+      });
+
+      expect(response.statusCode).toBe(500);
+      expect(response.json()).toEqual({
+        statusCode: 500,
+        error: "Internal Server Error",
+        message: "Internal Server Error",
+      });
+    } finally {
+      await failingApp.close();
+    }
+  });
 
   it("does not return another user's notes", async () => {
     const firstUsersNote = await createNoteFor(firstUser.id, "Private note");

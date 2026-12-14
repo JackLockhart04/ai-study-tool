@@ -14,7 +14,7 @@ The backend will be containerized so it can run consistently in local developmen
 
 ### Web Application
 
-The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent. The first complete notes workflow will use plain text. Uploaded study files will follow as attachments in the same notes library rather than as a separate document system.
+The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent. The foundation notes workflow supports plain text and uploaded study files as attachments in the same notes library rather than as a separate document system.
 
 ### Backend
 
@@ -40,7 +40,7 @@ Remote MCP access will require authentication. Each request will be scoped to th
 
 The data layer will store notes, attachment metadata, links, classes, knowledge topics, topic relationships, quiz history, and evidence of learning. A note is the common container for student material: it can contain plain text and, in the attachment phase, one or more uploaded files. PostgreSQL will store note and attachment metadata, while uploaded file contents will use separately configured persistent file storage rather than the backend container or database.
 
-The initial attachment workflow will store, list, and securely download supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature rather than part of the first upload implementation.
+The initial attachment workflow stores, lists, and securely downloads supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature rather than part of the first upload implementation.
 
 The knowledge map will be represented as connected topics with associated mastery and freshness information. Quiz results and other learning activity will provide evidence used to update those values over time.
 

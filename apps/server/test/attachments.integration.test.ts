@@ -2,15 +2,27 @@ import { randomUUID } from "node:crypto";
 import { readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import {
   createNoteResponseSchema,
   listNotesResponseSchema,
   uploadAttachmentResponseSchema,
 } from "@ai-study-tool/shared";
 import { eq, inArray } from "drizzle-orm";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { buildApp } from "../src/app.js";
-import { createLocalAttachmentStorage } from "../src/attachments/storage.js";
+import {
+  type AttachmentStorage,
+  createLocalAttachmentStorage,
+} from "../src/attachments/storage.js";
 import { createDatabase } from "../src/db/client.js";
 import { notes, users } from "../src/db/schema.js";
 import { createNoteService } from "../src/notes/service.js";
@@ -56,14 +68,17 @@ const supportedFiles = [
   },
 ] as const;
 
-function multipartPayload(file: {
-  filename: string;
-  mediaType: string;
-  content: Buffer;
-}) {
+function multipartPayload(
+  file: {
+    filename: string;
+    mediaType: string;
+    content: Buffer;
+  },
+  fieldname = "file",
+) {
   const boundary = `attachment-${randomUUID()}`;
   const opening = Buffer.from(
-    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${file.filename}"\r\nContent-Type: ${file.mediaType}\r\n\r\n`,
+    `--${boundary}\r\nContent-Disposition: form-data; name="${fieldname}"; filename="${file.filename}"\r\nContent-Type: ${file.mediaType}\r\n\r\n`,
   );
   const closing = Buffer.from(`\r\n--${boundary}--\r\n`);
 
@@ -243,5 +258,90 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
 
     expect(response.statusCode).toBe(413);
     await expect(readdir(storagePath)).resolves.toEqual([]);
+  });
+
+  it("rejects malformed attachment requests", async () => {
+    const note = await createNoteFor(firstUser.id);
+    const notMultipart = await app.inject({
+      method: "POST",
+      url: `/notes/${note.id}/attachments`,
+      headers: { "x-development-user-id": firstUser.id },
+      payload: {},
+    });
+    expect(notMultipart.statusCode).toBe(400);
+
+    const wrongFieldPayload = multipartPayload(supportedFiles[0], "document");
+    const wrongField = await app.inject({
+      method: "POST",
+      url: `/notes/${note.id}/attachments`,
+      headers: {
+        "x-development-user-id": firstUser.id,
+        "content-type": wrongFieldPayload.contentType,
+      },
+      payload: wrongFieldPayload.body,
+    });
+    expect(wrongField.statusCode).toBe(400);
+
+    const invalidIdPayload = multipartPayload(supportedFiles[0]);
+    const invalidNoteId = await app.inject({
+      method: "POST",
+      url: "/notes/not-a-uuid/attachments",
+      headers: {
+        "x-development-user-id": firstUser.id,
+        "content-type": invalidIdPayload.contentType,
+      },
+      payload: invalidIdPayload.body,
+    });
+    expect(invalidNoteId.statusCode).toBe(400);
+  });
+
+  it("rejects invalid and mismatched download identifiers", async () => {
+    const firstNote = await createNoteFor(firstUser.id);
+    const secondNote = await createNoteFor(firstUser.id);
+    const uploadResponse = await upload(firstUser.id, firstNote.id);
+    const attachment = uploadAttachmentResponseSchema.parse(
+      uploadResponse.json(),
+    );
+
+    const invalidIdentifier = await app.inject({
+      method: "GET",
+      url: `/notes/${firstNote.id}/attachments/not-a-uuid`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(invalidIdentifier.statusCode).toBe(400);
+
+    const mismatchedNote = await app.inject({
+      method: "GET",
+      url: `/notes/${secondNote.id}/attachments/${attachment.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(mismatchedNote.statusCode).toBe(404);
+  });
+
+  it("removes stored content when attachment metadata cannot be persisted", async () => {
+    const note = await createNoteFor(firstUser.id);
+    const storageKey = randomUUID();
+    const remove = vi.fn().mockResolvedValue(undefined);
+    const cleanupStorage: AttachmentStorage = {
+      store: vi.fn().mockResolvedValue({
+        storageKey,
+        filename: "lecture.pdf",
+        mediaType: "application/pdf",
+        sizeBytes: 2_147_483_648,
+      }),
+      open: vi.fn(async () => Readable.from([])),
+      remove,
+    };
+    const cleanupService = createNoteService(database.db, cleanupStorage);
+
+    await expect(
+      cleanupService.uploadAttachment(firstUser, note.id, {
+        stream: Readable.from(supportedFiles[0].content),
+        filename: supportedFiles[0].filename,
+        declaredMediaType: supportedFiles[0].mediaType,
+      }),
+    ).rejects.toThrow();
+    expect(remove).toHaveBeenCalledOnce();
+    expect(remove).toHaveBeenCalledWith(storageKey);
   });
 });

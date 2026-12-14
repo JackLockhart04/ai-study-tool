@@ -76,4 +76,45 @@ describe("local attachment storage", () => {
     });
     expect(await readdir(directory)).toEqual([]);
   });
+
+  it.each(["", "   ", "a".repeat(256)])(
+    "rejects the invalid filename %j",
+    async (filename) => {
+      const { directory, storage } = await createStorage();
+
+      await expect(
+        storage.store({
+          stream: Readable.from(pdf),
+          filename,
+          declaredMediaType: "application/pdf",
+        }),
+      ).rejects.toMatchObject<AttachmentStorageError>({
+        code: "invalid_filename",
+      });
+      expect(await readdir(directory)).toEqual([]);
+    },
+  );
+
+  it("opens and removes stored content", async () => {
+    const { directory, storage } = await createStorage();
+    const stored = await storage.store({
+      stream: Readable.from(pdf),
+      filename: "lecture.pdf",
+      declaredMediaType: "application/pdf",
+    });
+    const content = await storage.open(stored.storageKey);
+
+    await expect(
+      (async () => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of content) {
+          chunks.push(Buffer.from(chunk));
+        }
+        return Buffer.concat(chunks);
+      })(),
+    ).resolves.toEqual(pdf);
+
+    await storage.remove(stored.storageKey);
+    expect(await readdir(directory)).toEqual([]);
+  });
 });

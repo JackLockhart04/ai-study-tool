@@ -3,8 +3,12 @@ import {
   attachmentMediaTypes,
   attachmentSchema,
   attachmentUploadPolicySchema,
+  createNoteRequestSchema,
+  createNoteResponseSchema,
   healthResponseSchema,
+  listNotesResponseSchema,
   noteSchema,
+  uploadAttachmentResponseSchema,
 } from "../src/index.js";
 
 describe("healthResponseSchema", () => {
@@ -40,6 +44,25 @@ describe("attachmentSchema", () => {
       attachmentSchema.parse({ ...attachment, mediaType: "text/plain" }),
     ).toThrow();
   });
+
+  it.each([
+    ["an invalid attachment ID", { id: "not-a-uuid" }],
+    ["an invalid note ID", { noteId: "not-a-uuid" }],
+    ["a blank filename", { filename: " " }],
+    ["an overlong filename", { filename: "a".repeat(256) }],
+    ["a negative size", { sizeBytes: -1 }],
+    ["an invalid timestamp", { createdAt: "yesterday" }],
+  ])("rejects %s", (_case, override) => {
+    expect(() =>
+      attachmentSchema.parse({ ...attachment, ...override }),
+    ).toThrow();
+  });
+
+  it("uses the attachment schema for upload responses", () => {
+    expect(uploadAttachmentResponseSchema.parse(attachment)).toEqual(
+      attachment,
+    );
+  });
 });
 
 describe("attachmentUploadPolicySchema", () => {
@@ -63,19 +86,70 @@ describe("attachmentUploadPolicySchema", () => {
       }),
     ).toThrow();
   });
+
+  it("rejects unsupported upload media types", () => {
+    expect(() =>
+      attachmentUploadPolicySchema.parse({
+        maxSizeBytes: 1024,
+        mediaTypes: ["text/plain"],
+      }),
+    ).toThrow();
+  });
 });
 
 describe("noteSchema", () => {
+  const note = {
+    id: attachment.noteId,
+    title: "Lecture",
+    content: "Review the slides",
+    createdAt: attachment.createdAt,
+    updatedAt: attachment.createdAt,
+    attachments: [attachment],
+  };
+
   it("includes attachment metadata", () => {
+    expect(noteSchema.parse(note).attachments).toEqual([attachment]);
+  });
+
+  it.each([
+    ["a blank title", { title: " " }],
+    ["an overlong title", { title: "a".repeat(201) }],
+    ["an invalid created timestamp", { createdAt: "today" }],
+    ["an invalid updated timestamp", { updatedAt: "tomorrow" }],
+    ["missing attachments", { attachments: undefined }],
+  ])("rejects %s", (_case, override) => {
+    expect(() => noteSchema.parse({ ...note, ...override })).toThrow();
+  });
+
+  it("validates create-note requests and responses", () => {
     expect(
-      noteSchema.parse({
-        id: attachment.noteId,
-        title: "Lecture",
-        content: "Review the slides",
-        createdAt: attachment.createdAt,
-        updatedAt: attachment.createdAt,
-        attachments: [attachment],
-      }).attachments,
-    ).toEqual([attachment]);
+      createNoteRequestSchema.parse({
+        title: "  Lecture  ",
+        content: note.content,
+      }),
+    ).toEqual({ title: "Lecture", content: note.content });
+    expect(createNoteResponseSchema.parse(note)).toEqual(note);
+  });
+
+  it("rejects invalid create-note requests", () => {
+    expect(() =>
+      createNoteRequestSchema.parse({ title: "", content: note.content }),
+    ).toThrow();
+    expect(() =>
+      createNoteRequestSchema.parse({ title: note.title }),
+    ).toThrow();
+  });
+
+  it("validates empty and populated note lists", () => {
+    expect(listNotesResponseSchema.parse({ notes: [] })).toEqual({ notes: [] });
+    expect(listNotesResponseSchema.parse({ notes: [note] })).toEqual({
+      notes: [note],
+    });
+  });
+
+  it("rejects malformed note lists", () => {
+    expect(() =>
+      listNotesResponseSchema.parse({ notes: [attachment] }),
+    ).toThrow();
   });
 });

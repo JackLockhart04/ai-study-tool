@@ -1,6 +1,6 @@
 # Technology Stack
 
-This document tracks the technologies selected for the project. Specific versions will be chosen when implementation begins.
+This document tracks the technologies selected for the project. Exact versions are maintained in the workspace manifests and lockfile.
 
 ## Language and Runtime
 
@@ -20,7 +20,7 @@ Using TypeScript throughout the application will allow the frontend and backend 
 
 The frontend will be built as a client-side web application that communicates with the backend API.
 
-The first notes interface will use plain text. File selection, upload progress, attachment metadata, and authorized download will be added in the following attachment phase. Rich-text editing remains later work.
+The notes interface supports plain text along with file selection, upload progress, attachment metadata, authorized download, and browser preview where supported. Rich-text editing remains later work.
 
 ## Backend
 
