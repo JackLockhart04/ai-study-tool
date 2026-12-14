@@ -121,10 +121,10 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 14. Expand unit and integration test coverage
 
-- [ ] Test configuration validation and shared schemas.
-- [ ] Cover note service and REST success, validation, empty, and failure behavior against PostgreSQL.
+- [x] Test configuration validation and shared schemas.
+- [x] Cover note service and REST success, validation, empty, and failure behavior against PostgreSQL.
 - [x] Add any remaining two-user isolation cases across note operations.
-- [ ] Cover valid uploads, unsupported and oversized files, cleanup failures, and attachment isolation.
+- [x] Cover valid uploads, unsupported and oversized files, cleanup failures, and attachment isolation.
 - [x] Add a temporary PostgreSQL service and required attachment storage to CI, then run the integration suite there.
 
 ### 15. Add the end-to-end test
