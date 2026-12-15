@@ -1,16 +1,101 @@
-# Foundation Backlog
+# Project Backlog
 
-This backlog covers only the foundation required to begin building the application and complete the first notes workflows. Plain-text note creation will be completed first. Uploaded study files will then be added to the same notes library, initially for storage, listing, and download without document-content extraction. Later features such as production authentication, MCP tools, AI integration, quizzes, rich-text editing, document extraction, and the knowledge map are intentionally excluded. Continuous deployment is also excluded for now.
+The foundation notes workflow is complete. The active phase reorganizes the note model around flat collections, first-class manual and attachment notes, and simple directional inline links. There is no production application data to migrate, so this phase may replace the current local schema and API shapes without a production compatibility backfill; migrations must still produce a working clean local setup.
 
 ## Priorities
 
-- **P0 — Start here:** Required before feature development can proceed reliably.
-- **P1 — Build next:** Required for the first complete notes workflow.
-- **P2 — Complete the foundation:** Required to verify and document the workflow before expanding the product.
+- **P0 — Active data model:** Required before the new interface can be built.
+- **P1 — Active experience:** Required for the collection and linking workflow.
+- **P2 — Active verification:** Focused tests and documentation for durable behavior.
+- **Future:** Documented direction that is not authorized for the active phase.
 
 Items within each priority are listed in their recommended implementation order.
 
-## P0 — Start Here
+## P0 — Active Data Model
+
+### 18. Add flat collections and note membership
+
+- [ ] Add user-owned, named collections with no nesting.
+- [ ] Require a trimmed, non-empty name that is unique per user without regard to case, and reserve the name General for the system collection.
+- [ ] Add a many-to-many relationship so one note can belong to several collections.
+- [ ] Create one non-deletable General collection per user for otherwise unassigned notes.
+- [ ] Place newly created notes in General unless named collections are selected.
+- [ ] Remove General membership when a note gains a named collection, and restore General when its last named membership is removed.
+- [ ] Order General first and named collections alphabetically by name.
+- [ ] Keep collection and membership operations scoped to the current user.
+- [ ] When deleting a named collection, delete notes exclusive to it and preserve notes that remain in another collection.
+- [ ] Keep descriptions, colors, icons, archived state, and manual ordering deferred rather than adding speculative fields in this phase.
+
+### 19. Make uploaded files first-class attachment notes
+
+- [ ] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
+- [ ] Make each uploaded file an attachment note with no parent manual note.
+- [ ] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
+- [ ] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
+- [ ] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
+- [ ] Allow both note types to participate in collections and serve as link targets.
+- [ ] Update the database schema, migrations, shared contracts, application services, REST endpoints, and frontend assumptions that currently model files as child attachments.
+- [ ] Keep note ownership global to the note rather than deriving it from a collection.
+- [ ] Require a clean local migration path; do not add production-data backfills or compatibility layers for the old attachment relationship.
+
+### 20. Add simple directional inline note links
+
+- [ ] Allow editable manual-note content to link to any note owned by the same user, including attachment notes and notes in other collections.
+- [ ] Insert links through a simple note picker as `[[note:<id>]]` tokens in the manual-note body.
+- [ ] Render each token inline using the target note's current title so renames remain correct.
+- [ ] Render a missing target as `Deleted note`.
+- [ ] Treat links as directional from the containing manual note to the referenced note.
+- [ ] Keep note identity independent of collection membership.
+- [ ] Reject links to notes owned by another user.
+- [ ] Defer backlinks, related-note sections, and rich-text link objects.
+
+## P1 — Active Experience
+
+### 21. Build the collection dashboard and note pages
+
+- [ ] Make the main dashboard a collection-card view without showing note cards directly.
+- [ ] Show the non-deletable General collection as the home for unassigned notes.
+- [ ] Allow users to create, rename, and delete named collections.
+- [ ] Open a selected collection on a page that displays cards for all notes in that collection.
+- [ ] Distinguish manual and attachment note cards without separating them into different libraries.
+- [ ] Open each note on its own page.
+- [ ] Allow manual-note text editing and collection membership changes from the note workflow.
+- [ ] Keep attachment-note contents non-editable while preserving preview and download behavior.
+- [ ] Keep the structure straightforward to change, without adding speculative abstractions.
+- [ ] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
+
+## P2 — Active Verification and Documentation
+
+### 22. Add focused durable tests
+
+- [ ] Test collection ownership, flat membership, General invariants, and deterministic ordering.
+- [ ] Test collection deletion for both exclusive notes and notes shared with another collection.
+- [ ] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
+- [ ] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
+- [ ] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
+- [ ] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.
+
+### 23. Keep developer and agent documentation current
+
+- [ ] Document the final collection, note-type, deletion, and inline-link rules.
+- [ ] Update setup, migration, API, architecture, and technology documentation where implementation changes make it necessary.
+- [ ] Keep `AGENTS.md` sufficient for a developer or agent to identify active scope and avoid deferred work.
+- [ ] Update backlog checkboxes only after implementation and relevant verification complete.
+
+## Future Work — Not in the Active Phase
+
+- Add optional collection descriptions, colors, icons, archived state, and manual ordering if later workflows require them.
+- Add backlinks and related-note views derived from directional inline links.
+- Add search, filtering, bulk organization, mobile-specific layouts, and richer note editing.
+- Add document-content extraction for attachment notes.
+- Add a visual knowledge map with topics, relationships, mastery estimates, and last-reviewed timestamps.
+- Add quiz generation, quiz-taking, result history, and source-note references.
+- Connect a provider-neutral AI study agent through MCP with explicit read/write permissions and confirmation rules.
+- Use quiz evidence and review history to update mastery and recommend weak, stale, or incomplete topics.
+- Select production authentication, hosted file storage, AI providers, and cloud deployment when those phases become active.
+- Keep continuous deployment deferred until deployment requirements are selected.
+
+## Completed Foundation — P0
 
 ### 1. Create the workspace structure
 
@@ -45,7 +130,7 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Confirm the backend container can connect to PostgreSQL and serve the health endpoint.
 - [x] Add an `.env.example` containing every required configuration value without secrets.
 
-## P1 — Build Next
+## Completed Foundation — P1
 
 ### 6. Create the shared contracts package
 
@@ -117,7 +202,7 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Allow authorized download and browser preview where supported.
 - [x] Handle upload progress, validation, empty, and error states.
 
-## P2 — Complete the Foundation
+## Completed Foundation — P2
 
 ### 14. Expand unit and integration test coverage
 

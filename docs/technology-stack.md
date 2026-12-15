@@ -15,12 +15,11 @@ Using TypeScript throughout the application will allow the frontend and backend 
 - **React** for the web application.
 - **Vite** for frontend development and production builds.
 - **Tailwind CSS** for styling.
-- **Tiptap** for the note editor and internal note links.
 - **Cytoscape.js** for visualizing and interacting with the knowledge map.
 
 The frontend will be built as a client-side web application that communicates with the backend API.
 
-The notes interface supports plain text along with file selection, upload progress, attachment metadata, authorized download, and browser preview where supported. Rich-text editing remains later work.
+The active notes interface will use the existing plain-text editing approach. Inline note links will initially be `[[note:<id>]]` tokens inserted through a note picker and resolved for display. Rich-text editing and selection of a rich-text editor remain later work.
 
 ## Backend
 
@@ -42,9 +41,9 @@ The MCP interface will be hosted by the existing backend and remain compatible w
 
 - **PostgreSQL** as the primary database in local and hosted environments.
 - **Drizzle ORM** for database queries, schema definitions, and migrations.
-- **Persistent local file storage** for the first attachment implementation, mounted outside the backend container and selected through configuration.
+- **Persistent local file storage** for attachment-note contents, mounted outside the backend container and selected through configuration.
 
-PostgreSQL will store note and attachment metadata, but not uploaded file contents. Note links and knowledge-map relationships will initially be stored in PostgreSQL. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
+PostgreSQL will store notes, note types, collection memberships, file metadata, and knowledge-map relationships, but not uploaded file contents. Manual note bodies will carry stable note-ID link tokens; links are directional from the containing note to the referenced note. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
 
 ## Testing
 
@@ -68,5 +67,6 @@ The following choices will be made later when their requirements are clearer:
 - Initial MCP tools and authorization scopes.
 - Authentication and hosted file-storage providers.
 - Document text-extraction, presentation parsing, and OCR tools.
+- Rich-text editing and its editor library.
 - Cloud hosting providers.
 - Background job or queue technology.

@@ -5,7 +5,7 @@ This directory contains the project's planning and implementation guidance. Use 
 ## Recommended Reading Order
 
 1. [Project README](../README.md) — Product purpose and high-level capabilities.
-2. [Foundation backlog](backlog.md) — Current priorities, completed work, and the next implementation items.
+2. [Project backlog](backlog.md) — Current priorities, completed work, and the next implementation items.
 3. One or more task-specific documents from the table below.
 
 The backlog is the source of truth for current implementation status. The other documents describe durable direction and should not be treated as proof that a feature already exists.
@@ -15,7 +15,7 @@ The backlog is the source of truth for current implementation status. The other 
 | Document                                        | Read it when you need to understand                                                            |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [Architecture plan](architecture.md)            | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape. |
-| [Foundation backlog](backlog.md)                | What to build next, task order, acceptance details, and completion status.                     |
+| [Project backlog](backlog.md)                   | What to build next, task order, acceptance details, and completion status.                     |
 | [Development workflow](development-workflow.md) | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.    |
 | [Repository settings](repository-settings.md)   | Expected GitHub rulesets and required checks that are configured outside the repository.       |
 | [Technology stack](technology-stack.md)         | Selected languages, frameworks, database, testing tools, and deferred technology choices.      |
@@ -35,6 +35,9 @@ The backlog is the source of truth for current implementation status. The other 
 - The React frontend communicates with the Fastify backend through REST.
 - PostgreSQL is the primary database and Drizzle manages schema migrations.
 - The backend is containerized and local services run through Docker Compose.
+- The active phase will unify editable manual notes and non-editable attachment notes, then organize both through flat, user-owned collections.
+- Every otherwise unassigned note belongs to a non-deletable General collection, and notes may belong to several named collections.
+- Directional inline note links will use stable note IDs and may cross collection boundaries.
 - The project is developed locally while remaining portable to a later cloud deployment.
 - Future REST and MCP interfaces will reuse the same backend application logic.
 - AI provider, detailed MCP tool, production authentication, and cloud-provider choices are intentionally deferred.
