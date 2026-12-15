@@ -5,6 +5,13 @@
   "packageManager": "pnpm@9.4.0",
   "scripts": {
     "dev": "pnpm --recursive --parallel --if-present run dev",
+    "local:setup": "node scripts/local.mjs setup",
+    "local:up": "node scripts/local.mjs up",
+    "local:status": "node scripts/local.mjs status",
+    "local:down": "node scripts/local.mjs down",
+    "local:reset": "node scripts/local.mjs reset",
+    "web:dev": "node scripts/local.mjs web",
+    "verify": "node scripts/local.mjs verify",
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --filter @ai-study-tool/shared build && pnpm --recursive --if-present run typecheck",
     "test": "vitest run",
