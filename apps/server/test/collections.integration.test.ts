@@ -276,6 +276,14 @@ describe.skipIf(!databaseUrl)("collections API integration", () => {
     const exclusive = await createNote("Exclusive", [first.id]);
     const shared = await createNote("Shared", [first.id, second.id]);
     const storageKey = "exclusive-storage-key";
+    await database.db
+      .update(notes)
+      .set({
+        type: "attachment",
+        title: "exclusive.pdf",
+        content: null,
+      })
+      .where(eq(notes.id, exclusive.id));
     await database.db.insert(noteAttachments).values({
       noteId: exclusive.id,
       filename: "exclusive.pdf",

@@ -1,7 +1,10 @@
-import type { Attachment, AttachmentUploadPolicy } from "@ai-study-tool/shared";
+import type {
+  AttachmentNote,
+  AttachmentUploadPolicy,
+} from "@ai-study-tool/shared";
 
 const attachmentTypes: Record<
-  Attachment["mediaType"],
+  AttachmentNote["mediaType"],
   { extension: string; label: string }
 > = {
   "application/pdf": { extension: ".pdf", label: "PDF" },
@@ -20,7 +23,7 @@ export const attachmentAccept = Object.values(attachmentTypes)
   .join(",");
 
 export function attachmentTypeLabel(
-  mediaType: Attachment["mediaType"],
+  mediaType: AttachmentNote["mediaType"],
 ): string {
   return attachmentTypes[mediaType].label;
 }
@@ -66,6 +69,6 @@ export function validateAttachmentFile(
   return undefined;
 }
 
-export function isPreviewableAttachment(attachment: Attachment): boolean {
+export function isPreviewableAttachment(attachment: AttachmentNote): boolean {
   return attachment.mediaType === "application/pdf";
 }

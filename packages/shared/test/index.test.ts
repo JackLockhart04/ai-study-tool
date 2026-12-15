@@ -3,7 +3,7 @@ import {
   collectionSchema,
   createCollectionRequestSchema,
   attachmentMediaTypes,
-  attachmentSchema,
+  attachmentNoteSchema,
   attachmentUploadPolicySchema,
   createNoteRequestSchema,
   createNoteResponseSchema,
@@ -29,34 +29,36 @@ describe("healthResponseSchema", () => {
 
 const attachment = {
   id: "00000000-0000-4000-8000-000000000010",
-  noteId: "00000000-0000-4000-8000-000000000020",
+  type: "attachment" as const,
+  title: "lecture.pdf",
   filename: "lecture.pdf",
   mediaType: "application/pdf",
   sizeBytes: 1024,
   createdAt: "2026-12-13T12:00:00.000Z",
+  updatedAt: "2026-12-13T12:00:00.000Z",
+  collectionIds: ["00000000-0000-4000-8000-000000000030"],
 };
 
-describe("attachmentSchema", () => {
+describe("attachmentNoteSchema", () => {
   it("accepts supported attachment metadata", () => {
-    expect(attachmentSchema.parse(attachment)).toEqual(attachment);
+    expect(attachmentNoteSchema.parse(attachment)).toEqual(attachment);
   });
 
   it("rejects unsupported media types", () => {
     expect(() =>
-      attachmentSchema.parse({ ...attachment, mediaType: "text/plain" }),
+      attachmentNoteSchema.parse({ ...attachment, mediaType: "text/plain" }),
     ).toThrow();
   });
 
   it.each([
     ["an invalid attachment ID", { id: "not-a-uuid" }],
-    ["an invalid note ID", { noteId: "not-a-uuid" }],
     ["a blank filename", { filename: " " }],
     ["an overlong filename", { filename: "a".repeat(256) }],
     ["a negative size", { sizeBytes: -1 }],
     ["an invalid timestamp", { createdAt: "yesterday" }],
   ])("rejects %s", (_case, override) => {
     expect(() =>
-      attachmentSchema.parse({ ...attachment, ...override }),
+      attachmentNoteSchema.parse({ ...attachment, ...override }),
     ).toThrow();
   });
 
@@ -101,17 +103,18 @@ describe("attachmentUploadPolicySchema", () => {
 
 describe("noteSchema", () => {
   const note = {
-    id: attachment.noteId,
+    id: "00000000-0000-4000-8000-000000000020",
+    type: "manual" as const,
     title: "Lecture",
     content: "Review the slides",
     createdAt: attachment.createdAt,
     updatedAt: attachment.createdAt,
-    attachments: [attachment],
     collectionIds: ["00000000-0000-4000-8000-000000000030"],
   };
 
-  it("includes attachment metadata", () => {
-    expect(noteSchema.parse(note).attachments).toEqual([attachment]);
+  it("distinguishes manual and attachment notes", () => {
+    expect(noteSchema.parse(note).type).toBe("manual");
+    expect(noteSchema.parse(attachment).type).toBe("attachment");
   });
 
   it.each([
@@ -119,7 +122,7 @@ describe("noteSchema", () => {
     ["an overlong title", { title: "a".repeat(201) }],
     ["an invalid created timestamp", { createdAt: "today" }],
     ["an invalid updated timestamp", { updatedAt: "tomorrow" }],
-    ["missing attachments", { attachments: undefined }],
+    ["missing type", { type: undefined }],
   ])("rejects %s", (_case, override) => {
     expect(() => noteSchema.parse({ ...note, ...override })).toThrow();
   });
@@ -152,7 +155,9 @@ describe("noteSchema", () => {
 
   it("rejects malformed note lists", () => {
     expect(() =>
-      listNotesResponseSchema.parse({ notes: [attachment] }),
+      listNotesResponseSchema.parse({
+        notes: [{ ...attachment, filename: undefined }],
+      }),
     ).toThrow();
   });
 });

@@ -21,18 +21,30 @@ export type AttachmentUploadPolicy = z.infer<
   typeof attachmentUploadPolicySchema
 >;
 
-export const attachmentSchema = z.object({
+const noteBaseSchema = z.object({
   id: z.uuid(),
-  noteId: z.uuid(),
+  title: z.string().trim().min(1).max(200),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  collectionIds: z.array(z.uuid()),
+});
+
+export const manualNoteSchema = noteBaseSchema.extend({
+  type: z.literal("manual"),
+  content: z.string(),
+});
+
+export const attachmentNoteSchema = noteBaseSchema.extend({
+  type: z.literal("attachment"),
   filename: z.string().trim().min(1).max(255),
   mediaType: z.enum(attachmentMediaTypes),
   sizeBytes: z.number().int().nonnegative(),
-  createdAt: z.iso.datetime(),
 });
 
-export type Attachment = z.infer<typeof attachmentSchema>;
+export type ManualNote = z.infer<typeof manualNoteSchema>;
+export type AttachmentNote = z.infer<typeof attachmentNoteSchema>;
 
-export const uploadAttachmentResponseSchema = attachmentSchema;
+export const uploadAttachmentResponseSchema = attachmentNoteSchema;
 
 export type UploadAttachmentResponse = z.infer<
   typeof uploadAttachmentResponseSchema
@@ -106,23 +118,15 @@ export type NoteCollectionsResponse = z.infer<
   typeof noteCollectionsResponseSchema
 >;
 
-export const noteSchema = z.object({
-  id: z.uuid(),
-  title: z.string().trim().min(1).max(200),
-  content: z.string(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  attachments: z.array(attachmentSchema),
-  collectionIds: z.array(z.uuid()),
-});
+export const noteSchema = z.discriminatedUnion("type", [
+  manualNoteSchema,
+  attachmentNoteSchema,
+]);
 
 export type Note = z.infer<typeof noteSchema>;
 
-export const createNoteRequestSchema = noteSchema
-  .pick({
-    title: true,
-    content: true,
-  })
+export const createNoteRequestSchema = manualNoteSchema
+  .pick({ title: true, content: true })
   .extend({ collectionIds: z.array(z.uuid()).max(100).optional() });
 
 export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
@@ -136,3 +140,18 @@ export const listNotesResponseSchema = z.object({
 });
 
 export type ListNotesResponse = z.infer<typeof listNotesResponseSchema>;
+
+export const getNoteResponseSchema = noteSchema;
+export type GetNoteResponse = z.infer<typeof getNoteResponseSchema>;
+
+export const updateNoteRequestSchema = manualNoteSchema
+  .pick({ title: true, content: true })
+  .partial()
+  .refine((input) => input.title !== undefined || input.content !== undefined, {
+    message: "At least one field is required",
+  });
+
+export type UpdateNoteRequest = z.infer<typeof updateNoteRequestSchema>;
+
+export const updateNoteResponseSchema = manualNoteSchema;
+export type UpdateNoteResponse = z.infer<typeof updateNoteResponseSchema>;

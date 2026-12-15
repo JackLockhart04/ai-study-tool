@@ -56,11 +56,14 @@ describe("attachment utilities", () => {
     expect(
       isPreviewableAttachment({
         id: "00000000-0000-4000-8000-000000000001",
-        noteId: "00000000-0000-4000-8000-000000000002",
+        type: "attachment",
+        title: "lecture.pdf",
         filename: "lecture.pdf",
         mediaType: "application/pdf",
         sizeBytes: 512,
         createdAt: "2026-12-13T12:00:00.000Z",
+        updatedAt: "2026-12-13T12:00:00.000Z",
+        collectionIds: ["00000000-0000-4000-8000-000000000002"],
       }),
     ).toBe(true);
   });

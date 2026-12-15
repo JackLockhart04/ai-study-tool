@@ -1,5 +1,5 @@
 import {
-  type Attachment,
+  type AttachmentNote,
   type AttachmentUploadPolicy,
   createNoteRequestSchema,
   type Note,
@@ -11,7 +11,7 @@ import {
   getHealth,
   listNotes,
 } from "./api";
-import { NoteAttachments } from "./NoteAttachments";
+import { AttachmentActions, AttachmentUpload } from "./NoteAttachments";
 
 type HealthStatus = "checking" | "available" | "unavailable";
 type NotesStatus = "loading" | "ready" | "error";
@@ -88,14 +88,9 @@ export function App() {
     void loadAttachmentPolicy();
   }, [checkHealth, loadAttachmentPolicy, loadNotes]);
 
-  function handleAttachmentUploaded(noteId: string, attachment: Attachment) {
-    setNotes((currentNotes) =>
-      currentNotes.map((note) =>
-        note.id === noteId
-          ? { ...note, attachments: [...note.attachments, attachment] }
-          : note,
-      ),
-    );
+  function handleAttachmentUploaded(note: AttachmentNote) {
+    setNotes((currentNotes) => [...currentNotes, note]);
+    setNotesStatus("ready");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -255,23 +250,17 @@ export function App() {
                         {noteDateFormatter.format(new Date(note.createdAt))}
                       </time>
                     </div>
-                    {note.content ? (
+                    {note.type === "manual" && note.content ? (
                       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-300">
                         {note.content}
                       </p>
-                    ) : (
+                    ) : note.type === "manual" ? (
                       <p className="mt-4 text-sm text-slate-500 italic">
                         No content
                       </p>
+                    ) : (
+                      <AttachmentActions note={note} />
                     )}
-                    <NoteAttachments
-                      noteId={note.id}
-                      attachments={note.attachments}
-                      policy={attachmentPolicy}
-                      onUploaded={(attachment) =>
-                        handleAttachmentUploaded(note.id, attachment)
-                      }
-                    />
                   </li>
                 ))}
               </ul>
@@ -355,6 +344,10 @@ export function App() {
                 {isSaving ? "Saving…" : "Save note"}
               </button>
             </form>
+            <AttachmentUpload
+              policy={attachmentPolicy}
+              onUploaded={handleAttachmentUploaded}
+            />
           </section>
         </div>
       </div>

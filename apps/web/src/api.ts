@@ -73,7 +73,6 @@ export async function createNote(
 }
 
 export function uploadAttachment(
-  noteId: string,
   file: File,
   onProgress: (percentage: number) => void,
 ): Promise<UploadAttachmentResponse> {
@@ -82,7 +81,7 @@ export function uploadAttachment(
     const formData = new FormData();
     formData.append("file", file, file.name);
 
-    xhr.open("POST", `${apiUrl}/notes/${noteId}/attachments`);
+    xhr.open("POST", `${apiUrl}/notes/attachments`);
     xhr.setRequestHeader("x-development-user-id", developmentUserId);
     xhr.responseType = "json";
 
@@ -110,16 +109,10 @@ export function uploadAttachment(
   });
 }
 
-export async function getAttachmentBlob(
-  noteId: string,
-  attachmentId: string,
-): Promise<Blob> {
-  const response = await fetch(
-    `${apiUrl}/notes/${noteId}/attachments/${attachmentId}`,
-    {
-      headers: { "x-development-user-id": developmentUserId },
-    },
-  );
+export async function getAttachmentBlob(noteId: string): Promise<Blob> {
+  const response = await fetch(`${apiUrl}/notes/${noteId}/content`, {
+    headers: { "x-development-user-id": developmentUserId },
+  });
 
   if (!response.ok) {
     throw new ApiError(response.status);

@@ -1,7 +1,10 @@
 import {
   createNoteRequestSchema,
   createNoteResponseSchema,
+  getNoteResponseSchema,
   listNotesResponseSchema,
+  updateNoteRequestSchema,
+  updateNoteResponseSchema,
   uploadAttachmentResponseSchema,
 } from "@ai-study-tool/shared";
 import type { FastifyInstance } from "fastify";
@@ -15,9 +18,6 @@ function invalidRequest() {
 }
 
 const noteParamsSchema = z.object({ noteId: z.uuid() });
-const attachmentParamsSchema = noteParamsSchema.extend({
-  attachmentId: z.uuid(),
-});
 
 function attachmentError(error: AttachmentStorageError) {
   const statusCode =
@@ -26,7 +26,6 @@ function attachmentError(error: AttachmentStorageError) {
       : error.code === "unsupported_file"
         ? 415
         : 400;
-
   return Object.assign(error, { statusCode });
 }
 
@@ -43,89 +42,96 @@ export function registerNoteRoutes(
 ): void {
   app.post("/notes", async (request, reply) => {
     const input = createNoteRequestSchema.safeParse(request.body);
-
-    if (!input.success) {
-      throw invalidRequest();
-    }
-
+    if (!input.success) throw invalidRequest();
     const note = await noteService.create(
       requireCurrentUser(request),
       input.data,
     );
-
     return reply.status(201).send(createNoteResponseSchema.parse(note));
   });
 
-  app.get("/notes", async (request) => {
-    const notes = await noteService.list(requireCurrentUser(request));
+  app.post("/notes/attachments", async (request, reply) => {
+    if (!request.isMultipart()) throw invalidRequest();
+    const file = await request.file();
+    if (file?.fieldname !== "file") throw invalidRequest();
 
-    return listNotesResponseSchema.parse({ notes });
+    try {
+      const note = await noteService.createAttachment(
+        requireCurrentUser(request),
+        {
+          stream: file.file,
+          filename: file.filename,
+          declaredMediaType: file.mimetype,
+        },
+      );
+      return reply.status(201).send(uploadAttachmentResponseSchema.parse(note));
+    } catch (error) {
+      file.file.resume();
+      if (error instanceof AttachmentStorageError) {
+        throw attachmentError(error);
+      }
+      throw error;
+    }
   });
 
-  app.post<{ Params: { noteId: string } }>(
-    "/notes/:noteId/attachments",
-    async (request, reply) => {
+  app.get("/notes", async (request) => {
+    const listed = await noteService.list(requireCurrentUser(request));
+    return listNotesResponseSchema.parse({ notes: listed });
+  });
+
+  app.get<{ Params: { noteId: string } }>("/notes/:noteId", async (request) => {
+    const params = noteParamsSchema.safeParse(request.params);
+    if (!params.success) throw invalidRequest();
+    const note = await noteService.get(
+      requireCurrentUser(request),
+      params.data.noteId,
+    );
+    return getNoteResponseSchema.parse(note);
+  });
+
+  app.patch<{ Params: { noteId: string } }>(
+    "/notes/:noteId",
+    async (request) => {
       const params = noteParamsSchema.safeParse(request.params);
-
-      if (!params.success || !request.isMultipart()) {
-        throw invalidRequest();
-      }
-
-      const file = await request.file();
-
-      if (file?.fieldname !== "file") {
-        throw invalidRequest();
-      }
-
-      try {
-        const attachment = await noteService.uploadAttachment(
-          requireCurrentUser(request),
-          params.data.noteId,
-          {
-            stream: file.file,
-            filename: file.filename,
-            declaredMediaType: file.mimetype,
-          },
-        );
-
-        return reply
-          .status(201)
-          .send(uploadAttachmentResponseSchema.parse(attachment));
-      } catch (error) {
-        file.file.resume();
-
-        if (error instanceof AttachmentStorageError) {
-          throw attachmentError(error);
-        }
-
-        throw error;
-      }
+      const input = updateNoteRequestSchema.safeParse(request.body);
+      if (!params.success || !input.success) throw invalidRequest();
+      const note = await noteService.update(
+        requireCurrentUser(request),
+        params.data.noteId,
+        input.data,
+      );
+      return updateNoteResponseSchema.parse(note);
     },
   );
 
-  app.get<{
-    Params: { noteId: string; attachmentId: string };
-  }>("/notes/:noteId/attachments/:attachmentId", async (request, reply) => {
-    const params = attachmentParamsSchema.safeParse(request.params);
+  app.delete<{ Params: { noteId: string } }>(
+    "/notes/:noteId",
+    async (request, reply) => {
+      const params = noteParamsSchema.safeParse(request.params);
+      if (!params.success) throw invalidRequest();
+      await noteService.delete(requireCurrentUser(request), params.data.noteId);
+      return reply.status(204).send();
+    },
+  );
 
-    if (!params.success) {
-      throw invalidRequest();
-    }
-
-    const download = await noteService.downloadAttachment(
-      requireCurrentUser(request),
-      params.data.noteId,
-      params.data.attachmentId,
-    );
-
-    return reply
-      .header("content-type", download.attachment.mediaType)
-      .header("content-length", download.attachment.sizeBytes)
-      .header(
-        "content-disposition",
-        `attachment; filename*=UTF-8''${encodedFilename(download.attachment.filename)}`,
-      )
-      .header("x-content-type-options", "nosniff")
-      .send(download.content);
-  });
+  app.get<{ Params: { noteId: string } }>(
+    "/notes/:noteId/content",
+    async (request, reply) => {
+      const params = noteParamsSchema.safeParse(request.params);
+      if (!params.success) throw invalidRequest();
+      const download = await noteService.downloadAttachment(
+        requireCurrentUser(request),
+        params.data.noteId,
+      );
+      return reply
+        .header("content-type", download.attachment.mediaType)
+        .header("content-length", download.attachment.sizeBytes)
+        .header(
+          "content-disposition",
+          `attachment; filename*=UTF-8''${encodedFilename(download.attachment.filename)}`,
+        )
+        .header("x-content-type-options", "nosniff")
+        .send(download.content);
+    },
+  );
 }

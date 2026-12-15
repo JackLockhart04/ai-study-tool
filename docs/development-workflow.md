@@ -19,7 +19,7 @@ The local environment will include:
 
 The goal is for the required services to be started together with a small number of commands while preserving data between restarts.
 
-The current notes workflow supports plain-text note creation and attachments. Uploaded file contents use configurable local storage or a Docker volume, while only attachment metadata is stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
+The current notes workflow supports editable manual notes and read-only attachment notes. Each uploaded file is a standalone note rather than a child of a manual note. Uploaded contents use configurable local storage or a Docker volume, while note and file metadata are stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
 
 ### Prerequisites
 
@@ -144,7 +144,7 @@ the run finishes. It does not use or delete the normal development Compose
 project's data. `E2E_RUN_ID`, `E2E_WEB_PORT`, `E2E_SERVER_PORT`, and
 `E2E_POSTGRES_PORT` can override the derived values when needed.
 
-The initial Chromium workflow verifies backend health, note creation, attachment upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
+The initial Chromium workflow verifies backend health, manual-note creation, standalone attachment-note upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
 
 ### Foundation workflow verification
 
