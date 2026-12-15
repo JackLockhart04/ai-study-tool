@@ -21,6 +21,105 @@ The goal is for the required services to be started together with a small number
 
 The current notes workflow supports plain-text note creation and attachments. Uploaded file contents use configurable local storage or a Docker volume, while only attachment metadata is stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
 
+### Prerequisites
+
+- Git.
+- Node.js `24.20.0`, as recorded in `.node-version`.
+- pnpm `9.4.0`, as recorded in `package.json`.
+- Docker Desktop or another Docker installation with Docker Compose v2.
+
+Confirm that `node --version`, `pnpm --version`, `docker --version`, and
+`docker compose version` are available before continuing. On a new machine,
+Corepack can install the pinned pnpm version:
+
+```text
+corepack enable
+corepack prepare pnpm@9.4.0 --activate
+```
+
+### First-time setup
+
+From a new checkout at the repository root, install exactly the dependencies in
+the lockfile and create the local environment file:
+
+```text
+pnpm install --frozen-lockfile
+Copy-Item .env.example .env
+```
+
+On macOS or Linux, use `cp .env.example .env` for the second command. The
+checked-in example is ready for the default local ports and contains no secrets.
+Change values in `.env` if a default port is already occupied or if local file
+storage should use a different path. Do not commit `.env`.
+
+Docker Compose reads `.env` automatically. The migration, seed, and integration
+test commands run on the host, so load the same file into the current PowerShell
+session before running them:
+
+```powershell
+Get-Content .env |
+  Where-Object { $_ -match '^[^#][^=]*=' } |
+  ForEach-Object {
+    $name, $value = $_ -split '=', 2
+    [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+  }
+```
+
+For a POSIX shell, use `set -a; . ./.env; set +a` instead.
+
+### Start the application
+
+Start PostgreSQL first, then apply every versioned migration and seed the two
+development users before starting the backend:
+
+```text
+docker compose up --detach --wait postgres
+pnpm db:migrate
+pnpm db:seed
+docker compose up --detach --build --wait server
+pnpm --filter @ai-study-tool/web dev
+```
+
+The web application is available at `http://127.0.0.1:5173`, and the backend
+health endpoint is at `http://127.0.0.1:3000/health`. The frontend uses the first
+seeded development user by default. `pnpm db:seed` is repeatable and can be run
+again without duplicating users.
+
+Stop the frontend with Ctrl+C. Stop the containers without deleting application
+data or uploaded files:
+
+```text
+docker compose down
+```
+
+Running `docker compose up --detach --build --wait` again reuses the named
+PostgreSQL and attachment volumes. Use `docker compose down --volumes` only when
+you intentionally want to delete all local application data and uploaded files.
+
+### Migrations and seeding
+
+After pulling a change that adds a migration, load `.env`, start PostgreSQL, and
+run `pnpm db:migrate`. Create new migrations with `pnpm db:generate` only after
+changing the Drizzle schema; review generated SQL before committing it. Use
+`pnpm db:seed` to ensure the development identities exist.
+
+### Checks and tests
+
+With `.env` loaded and the local PostgreSQL service running with current
+migrations, run the same workspace checks used by CI:
+
+```text
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+The test suite uses a temporary attachment directory and cleans it up. It uses
+the configured PostgreSQL database, while individual integration cases isolate
+their records.
+
 ### End-to-End Testing
 
 Run the browser workflow from the repository root:
@@ -33,6 +132,30 @@ pnpm test:e2e
 Docker must be running. Playwright starts the Vite frontend and creates an isolated Docker Compose project for the backend, PostgreSQL, and attachment storage. The test project uses host ports `3100` and `55432`, applies migrations, seeds the development users, and removes its containers and volumes when the run finishes. It does not use or delete the normal development Compose project's data.
 
 The initial Chromium workflow verifies backend health, note creation, attachment upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
+
+### Foundation workflow verification
+
+Backlog item 17 was verified from a clean detached checkout on December 14,
+2026. The checkout used Node.js `24.20.0`, pnpm `9.4.0`, Docker `29.8.0`, and
+Docker Compose `5.5.1`. Configuration began by copying `.env.example`; only the
+isolated verification ports were changed.
+
+The verification used Compose project `ai-study-tool-item17`, backend port
+`3200`, PostgreSQL port `56432`, and project-scoped PostgreSQL and attachment
+volumes. Migrations completed, and the repeatable seed command reported two
+development users on both runs. The health endpoint returned `{"status":"ok"}`.
+
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`
+all passed; Vitest reported 9 passing files and 78 passing tests. The Playwright
+workflow also passed and removed its separate test containers and volumes.
+
+For persistence verification, a note and PDF attachment were created through
+the API. The note and attachment metadata remained after restarting both
+services. The backend image was then rebuilt and its container force-recreated;
+the downloaded attachment's SHA-256 remained
+`A580A4A92EF8D5C28BA07D43410BD8BDD0EA470461593DC7E5FBB354174098B9`.
+Only the isolated verification containers, network, and volumes were removed
+afterward.
 
 ### MCP Development
 

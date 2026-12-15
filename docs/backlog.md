@@ -147,8 +147,8 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 17. Document and verify the local workflow
 
-- [ ] Document prerequisites, environment setup, startup commands, migrations, seeding, and tests.
-- [ ] Confirm a new local checkout can be configured from `.env.example`.
-- [ ] Confirm the full workspace builds, lints, formats, and passes all tests.
-- [ ] Confirm application data persists after the local containers restart.
-- [ ] Confirm uploaded files persist after the backend container is rebuilt or restarted.
+- [x] Document prerequisites, environment setup, startup commands, migrations, seeding, and tests.
+- [x] Confirm a new local checkout can be configured from `.env.example`.
+- [x] Confirm the full workspace builds, lints, formats, and passes all tests.
+- [x] Confirm application data persists after the local containers restart.
+- [x] Confirm uploaded files persist after the backend container is rebuilt or restarted.
