@@ -4,7 +4,7 @@ AI Study Tool is a web-based workspace that helps students organize notes, under
 
 ## Project Overview
 
-Students will be able to organize notes in named collections or keep them in a non-deletable General collection. A note may belong to several collections. Notes can link to one another, similar to Obsidian or Notion, so related ideas, sources, and topics form a connected study system instead of a collection of isolated documents.
+Students will be able to organize notes in named collections or keep them in a non-deletable General collection. An All notes view shows every note without acting as a stored collection. A note may belong to several collections. Notes can link to one another, similar to Obsidian or Notion, so related ideas, sources, and topics form a connected study system instead of a collection of isolated documents.
 
 The app will also maintain a knowledge map representing the topics a student has studied. Each topic can track the student's estimated mastery and the last time that knowledge was reviewed or demonstrated, making it easier to identify weak areas and knowledge that may be becoming outdated.
 
@@ -15,7 +15,7 @@ The application should be fully free to run at a small scale. Its architecture a
 ## Core Features
 
 - Create editable manual notes and non-editable attachment notes backed by uploaded PDFs, Word documents, or PowerPoint presentations.
-- Organize notes in flat, named collections, with a General collection for otherwise unassigned notes.
+- Organize notes in flat, named collections, with a General collection for otherwise unassigned notes and an All notes view across every collection.
 - Place a note in several collections without duplicating it.
 - Create directional inline links between notes using stable note identities.
 - Explore and manage a visual knowledge map.

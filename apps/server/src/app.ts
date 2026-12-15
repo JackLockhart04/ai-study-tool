@@ -11,6 +11,8 @@ import Fastify, {
   type FastifyServerOptions,
 } from "fastify";
 import { defaultAttachmentMaximumSizeBytes } from "./config.js";
+import { registerCollectionRoutes } from "./collections/routes.js";
+import type { CollectionService } from "./collections/service.js";
 import {
   type CurrentUserContextOptions,
   registerCurrentUserContext,
@@ -21,6 +23,7 @@ import type { NoteService } from "./notes/service.js";
 export interface AppDependencies {
   currentUserContext: CurrentUserContextOptions;
   noteService?: NoteService;
+  collectionService?: CollectionService;
   attachmentMaximumSizeBytes?: number;
 }
 
@@ -76,6 +79,14 @@ export function buildApp(
 
   if (dependencies.noteService) {
     registerNoteRoutes(app, dependencies.noteService);
+  }
+
+  if (dependencies.noteService && dependencies.collectionService) {
+    registerCollectionRoutes(
+      app,
+      dependencies.collectionService,
+      dependencies.noteService,
+    );
   }
 
   return app;

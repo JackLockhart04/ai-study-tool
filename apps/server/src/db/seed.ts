@@ -1,6 +1,6 @@
 import { loadConfig } from "../config.js";
 import { createDatabase } from "./client.js";
-import { users } from "./schema.js";
+import { collections, users } from "./schema.js";
 
 const developmentUsers = [
   {
@@ -25,6 +25,17 @@ try {
   await database.db
     .insert(users)
     .values([...developmentUsers])
+    .onConflictDoNothing();
+
+  await database.db
+    .insert(collections)
+    .values(
+      developmentUsers.map((user) => ({
+        userId: user.id,
+        name: "General",
+        isGeneral: true,
+      })),
+    )
     .onConflictDoNothing();
 
   console.log(`Ensured ${developmentUsers.length} development users exist.`);

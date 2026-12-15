@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  collectionSchema,
+  createCollectionRequestSchema,
   attachmentMediaTypes,
   attachmentSchema,
   attachmentUploadPolicySchema,
@@ -105,6 +107,7 @@ describe("noteSchema", () => {
     createdAt: attachment.createdAt,
     updatedAt: attachment.createdAt,
     attachments: [attachment],
+    collectionIds: ["00000000-0000-4000-8000-000000000030"],
   };
 
   it("includes attachment metadata", () => {
@@ -150,6 +153,31 @@ describe("noteSchema", () => {
   it("rejects malformed note lists", () => {
     expect(() =>
       listNotesResponseSchema.parse({ notes: [attachment] }),
+    ).toThrow();
+  });
+});
+
+describe("collection schemas", () => {
+  it("distinguishes All notes from persisted collections", () => {
+    expect(collectionSchema.parse({ kind: "all", name: "All notes" })).toEqual({
+      kind: "all",
+      name: "All notes",
+    });
+    expect(
+      collectionSchema.parse({
+        id: "00000000-0000-4000-8000-000000000030",
+        kind: "general",
+        name: "General",
+      }),
+    ).toMatchObject({ kind: "general", name: "General" });
+  });
+
+  it("trims names and reserves General", () => {
+    expect(
+      createCollectionRequestSchema.parse({ name: "  Biology  " }),
+    ).toEqual({ name: "Biology" });
+    expect(() =>
+      createCollectionRequestSchema.parse({ name: "general" }),
     ).toThrow();
   });
 });
