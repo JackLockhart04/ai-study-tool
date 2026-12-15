@@ -36,7 +36,7 @@ The backlog is the source of truth for current implementation status. The other 
 - PostgreSQL is the primary database and Drizzle manages schema migrations.
 - The backend is containerized and local services run through Docker Compose.
 - The active phase will unify editable manual notes and non-editable attachment notes, then organize both through flat, user-owned collections.
-- Every otherwise unassigned note belongs to a non-deletable General collection, and notes may belong to several named collections.
+- Every otherwise unassigned note belongs to a non-deletable General collection, notes may belong to several named collections, and a non-persisted All notes view includes every user-owned note.
 - Directional inline note links will use stable note IDs and may cross collection boundaries.
 - The project is developed locally while remaining portable to a later cloud deployment.
 - Future REST and MCP interfaces will reuse the same backend application logic.

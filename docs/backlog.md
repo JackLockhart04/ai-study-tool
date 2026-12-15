@@ -15,16 +15,17 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 18. Add flat collections and note membership
 
-- [ ] Add user-owned, named collections with no nesting.
-- [ ] Require a trimmed, non-empty name that is unique per user without regard to case, and reserve the name General for the system collection.
-- [ ] Add a many-to-many relationship so one note can belong to several collections.
-- [ ] Create one non-deletable General collection per user for otherwise unassigned notes.
-- [ ] Place newly created notes in General unless named collections are selected.
-- [ ] Remove General membership when a note gains a named collection, and restore General when its last named membership is removed.
-- [ ] Order General first and named collections alphabetically by name.
-- [ ] Keep collection and membership operations scoped to the current user.
-- [ ] When deleting a named collection, delete notes exclusive to it and preserve notes that remain in another collection.
-- [ ] Keep descriptions, colors, icons, archived state, and manual ordering deferred rather than adding speculative fields in this phase.
+- [x] Add user-owned, named collections with no nesting.
+- [x] Require a trimmed, non-empty name that is unique per user without regard to case, and reserve the name General for the system collection.
+- [x] Add a many-to-many relationship so one note can belong to several collections.
+- [x] Create one non-deletable General collection per user for otherwise unassigned notes.
+- [x] Add an All notes pseudo-collection that is not persisted as a collection and shows every note owned by the current user regardless of collection membership.
+- [x] Place newly created notes in General unless named collections are selected.
+- [x] Remove General membership when a note gains a named collection, and restore General when its last named membership is removed.
+- [x] Order All notes first, General second, and named collections alphabetically by name.
+- [x] Keep collection and membership operations scoped to the current user.
+- [x] When deleting a named collection, delete notes exclusive to it and preserve notes that remain in another collection.
+- [x] Keep descriptions, colors, icons, archived state, and manual ordering deferred rather than adding speculative fields in this phase.
 
 ### 19. Make uploaded files first-class attachment notes
 
