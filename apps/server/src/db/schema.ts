@@ -1,4 +1,16 @@
-import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -22,6 +34,51 @@ export const notes = pgTable("notes", {
     .defaultNow()
     .notNull(),
 });
+
+export const collections = pgTable(
+  "collections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    isGeneral: boolean("is_general").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("collections_user_name_unique").on(
+      table.userId,
+      sql`lower(${table.name})`,
+    ),
+    uniqueIndex("collections_one_general_per_user")
+      .on(table.userId)
+      .where(sql`${table.isGeneral} = true`),
+    check("collections_name_not_blank", sql`length(btrim(${table.name})) > 0`),
+    check(
+      "collections_general_name",
+      sql`(${table.isGeneral} = true AND ${table.name} = 'General') OR (${table.isGeneral} = false AND lower(${table.name}) <> 'general')`,
+    ),
+  ],
+);
+
+export const noteCollections = pgTable(
+  "note_collections",
+  {
+    noteId: uuid("note_id")
+      .notNull()
+      .references(() => notes.id, { onDelete: "cascade" }),
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.noteId, table.collectionId] }),
+    index("note_collections_collection_id_index").on(table.collectionId),
+  ],
+);
 
 export const noteAttachments = pgTable("note_attachments", {
   id: uuid("id").primaryKey().defaultRandom(),

@@ -38,6 +38,74 @@ export type UploadAttachmentResponse = z.infer<
   typeof uploadAttachmentResponseSchema
 >;
 
+export const allNotesCollectionSchema = z.object({
+  kind: z.literal("all"),
+  name: z.literal("All notes"),
+});
+
+export const persistedCollectionSchema = z.object({
+  id: z.uuid(),
+  kind: z.enum(["general", "named"]),
+  name: z.string().trim().min(1).max(100),
+});
+
+export const collectionSchema = z.discriminatedUnion("kind", [
+  allNotesCollectionSchema,
+  persistedCollectionSchema,
+]);
+
+export type Collection = z.infer<typeof collectionSchema>;
+
+export const listCollectionsResponseSchema = z.object({
+  collections: z.array(collectionSchema),
+});
+
+export type ListCollectionsResponse = z.infer<
+  typeof listCollectionsResponseSchema
+>;
+
+const collectionNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .refine((name) => name.toLowerCase() !== "general", {
+    message: "General is reserved",
+  });
+
+export const createCollectionRequestSchema = z.object({
+  name: collectionNameSchema,
+});
+
+export type CreateCollectionRequest = z.infer<
+  typeof createCollectionRequestSchema
+>;
+
+export const updateCollectionRequestSchema = createCollectionRequestSchema;
+
+export type UpdateCollectionRequest = z.infer<
+  typeof updateCollectionRequestSchema
+>;
+
+export const collectionResponseSchema = persistedCollectionSchema;
+
+export type CollectionResponse = z.infer<typeof collectionResponseSchema>;
+
+export const replaceNoteCollectionsRequestSchema = z.object({
+  collectionIds: z.array(z.uuid()).max(100),
+});
+
+export type ReplaceNoteCollectionsRequest = z.infer<
+  typeof replaceNoteCollectionsRequestSchema
+>;
+
+export const noteCollectionsResponseSchema =
+  replaceNoteCollectionsRequestSchema;
+
+export type NoteCollectionsResponse = z.infer<
+  typeof noteCollectionsResponseSchema
+>;
+
 export const noteSchema = z.object({
   id: z.uuid(),
   title: z.string().trim().min(1).max(200),
@@ -45,14 +113,17 @@ export const noteSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   attachments: z.array(attachmentSchema),
+  collectionIds: z.array(z.uuid()),
 });
 
 export type Note = z.infer<typeof noteSchema>;
 
-export const createNoteRequestSchema = noteSchema.pick({
-  title: true,
-  content: true,
-});
+export const createNoteRequestSchema = noteSchema
+  .pick({
+    title: true,
+    content: true,
+  })
+  .extend({ collectionIds: z.array(z.uuid()).max(100).optional() });
 
 export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
 

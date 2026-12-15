@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { buildApp } from "./app.js";
 import { createLocalAttachmentStorage } from "./attachments/storage.js";
 import { loadConfig } from "./config.js";
+import { createCollectionService } from "./collections/service.js";
 import { createDatabase } from "./db/client.js";
 import { users } from "./db/schema.js";
 import { createNoteService } from "./notes/service.js";
@@ -26,6 +27,7 @@ const app = buildApp({
     },
   },
   noteService: createNoteService(database.db, attachmentStorage),
+  collectionService: createCollectionService(database.db, attachmentStorage),
   attachmentMaximumSizeBytes: config.ATTACHMENT_MAX_SIZE_BYTES,
 });
 
