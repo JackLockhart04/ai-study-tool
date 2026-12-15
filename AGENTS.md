@@ -35,6 +35,11 @@ Do not scan the entire repository when the documentation and directly relevant f
 Run commands from the repository root:
 
 ```text
+pnpm local:up
+pnpm web:dev
+pnpm local:status
+pnpm verify
+pnpm local:down
 pnpm format:check
 pnpm lint
 pnpm typecheck

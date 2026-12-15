@@ -43,6 +43,27 @@ The goal is for the AI to act as an active study partner: it should use the stud
 
 This project is in early foundation development. Features and terminology may evolve as the application takes shape; see the foundation backlog for current implementation status.
 
+## Agent Quick Start
+
+From the repository root, an agent or developer can prepare and start the local
+backend with two commands:
+
+```text
+pnpm install --frozen-lockfile
+pnpm local:up
+```
+
+Then start the frontend in a long-running terminal:
+
+```text
+pnpm web:dev
+```
+
+`local:up` creates `.env` when needed, starts PostgreSQL, applies migrations,
+seeds development users, builds the backend container, and waits for it to be
+healthy. See the [development workflow](docs/development-workflow.md#agent-workflow)
+for status, verification, shutdown, and recovery commands.
+
 ## Documentation
 
 - [Documentation guide](docs/README.md)

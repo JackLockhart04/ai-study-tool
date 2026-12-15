@@ -52,22 +52,10 @@ jobs:
       - name: Apply database migrations
         run: pnpm db:migrate
 
-      - name: Check formatting
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Type-check
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
+      - name: Verify workspace
+        run: pnpm verify
         env:
           ATTACHMENT_STORAGE_PATH: ${{ runner.temp }}/attachments
-
-      - name: Build
-        run: pnpm build
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium

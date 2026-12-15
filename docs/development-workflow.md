@@ -40,44 +40,52 @@ corepack prepare pnpm@9.4.0 --activate
 ### First-time setup
 
 From a new checkout at the repository root, install exactly the dependencies in
-the lockfile and create the local environment file:
+the lockfile:
 
 ```text
 pnpm install --frozen-lockfile
-Copy-Item .env.example .env
 ```
 
-On macOS or Linux, use `cp .env.example .env` for the second command. The
-checked-in example is ready for the default local ports and contains no secrets.
-Change values in `.env` if a default port is already occupied or if local file
-storage should use a different path. Do not commit `.env`.
+The local commands create `.env` from `.env.example` if it does not exist. They
+never overwrite an existing file and load it for every child process, so no
+shell-specific environment import is required. The example contains no secrets.
+Change `SERVER_PORT` or `POSTGRES_PORT` if a default port is occupied; dependent
+URLs use those values automatically. Do not commit `.env`.
 
-Docker Compose reads `.env` automatically. The migration, seed, and integration
-test commands run on the host, so load the same file into the current PowerShell
-session before running them:
+### Agent workflow
 
-```powershell
-Get-Content .env |
-  Where-Object { $_ -match '^[^#][^=]*=' } |
-  ForEach-Object {
-    $name, $value = $_ -split '=', 2
-    [Environment]::SetEnvironmentVariable($name, $value, 'Process')
-  }
+The supported agent path is intentionally short and idempotent. Prepare the
+database and backend, then start the frontend in a long-running terminal:
+
+```text
+pnpm local:up
+pnpm web:dev
 ```
 
-For a POSIX shell, use `set -a; . ./.env; set +a` instead.
+`pnpm local:up` performs these steps in order:
+
+1. Verifies the pinned Node.js and pnpm versions and that Docker Compose works.
+2. Creates `.env` if it is missing.
+3. Starts PostgreSQL and waits for it to be healthy.
+4. Applies all migrations and repeatably seeds the development users.
+5. Builds and starts the backend, then waits for its health check.
+
+Rerunning the command is safe. Agents should inspect the current state with:
+
+```text
+pnpm local:status
+```
+
+The status command returns JSON containing the PostgreSQL and backend states,
+the backend health result, and the health URL.
 
 ### Start the application
 
-Start PostgreSQL first, then apply every versioned migration and seed the two
-development users before starting the backend:
+The normal startup commands are:
 
 ```text
-docker compose up --detach --wait postgres
-pnpm db:migrate
-pnpm db:seed
-docker compose up --detach --build --wait server
-pnpm --filter @ai-study-tool/web dev
+pnpm local:up
+pnpm web:dev
 ```
 
 The web application is available at `http://127.0.0.1:5173`, and the backend
@@ -89,36 +97,34 @@ Stop the frontend with Ctrl+C. Stop the containers without deleting application
 data or uploaded files:
 
 ```text
-docker compose down
+pnpm local:down
 ```
 
-Running `docker compose up --detach --build --wait` again reuses the named
-PostgreSQL and attachment volumes. Use `docker compose down --volumes` only when
-you intentionally want to delete all local application data and uploaded files.
+Running `pnpm local:up` again reuses the named PostgreSQL and attachment volumes.
+Use `pnpm local:reset` only when you intentionally want to delete all local
+application data and uploaded files. The reset command is destructive and does
+not run as part of setup, startup, testing, or verification.
 
 ### Migrations and seeding
 
-After pulling a change that adds a migration, load `.env`, start PostgreSQL, and
-run `pnpm db:migrate`. Create new migrations with `pnpm db:generate` only after
-changing the Drizzle schema; review generated SQL before committing it. Use
-`pnpm db:seed` to ensure the development identities exist.
+After pulling a change that adds a migration, run `pnpm local:setup`. It starts
+PostgreSQL, applies migrations, and ensures the development identities exist.
+Create new migrations with `pnpm db:generate` only after changing the Drizzle
+schema, and review generated SQL before committing it.
 
 ### Checks and tests
 
-With `.env` loaded and the local PostgreSQL service running with current
-migrations, run the same workspace checks used by CI:
+With the local database prepared by `pnpm local:setup`, run the same workspace
+checks used by CI:
 
 ```text
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm verify
 ```
 
-The test suite uses a temporary attachment directory and cleans it up. It uses
-the configured PostgreSQL database, while individual integration cases isolate
-their records.
+This runs formatting, linting, type checking, unit and integration tests, and
+the build in order. It loads `.env` automatically. The test suite uses a
+temporary attachment directory and cleans it up. It uses the configured
+PostgreSQL database, while individual integration cases isolate their records.
 
 ### End-to-End Testing
 
@@ -129,7 +135,14 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Docker must be running. Playwright starts the Vite frontend and creates an isolated Docker Compose project for the backend, PostgreSQL, and attachment storage. The test project uses host ports `3100` and `55432`, applies migrations, seeds the development users, and removes its containers and volumes when the run finishes. It does not use or delete the normal development Compose project's data.
+Docker must be running. Playwright starts the Vite frontend and creates an
+isolated Docker Compose project for the backend, PostgreSQL, and attachment
+storage. Its project name and ports are derived from the checkout path, allowing
+agents in different worktrees to run E2E tests concurrently. The test applies
+migrations, seeds development users, and removes its containers and volumes when
+the run finishes. It does not use or delete the normal development Compose
+project's data. `E2E_RUN_ID`, `E2E_WEB_PORT`, `E2E_SERVER_PORT`, and
+`E2E_POSTGRES_PORT` can override the derived values when needed.
 
 The initial Chromium workflow verifies backend health, note creation, attachment upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
 

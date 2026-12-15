@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
+import { e2eEnvironment } from "./environment";
 
 const repositoryRoot = process.cwd();
-const databaseUrl =
-  "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:55432/ai_study_tool";
+const databaseUrl = `postgresql://ai_study_tool:ai_study_tool@127.0.0.1:${e2eEnvironment.postgresPort}/ai_study_tool`;
 const composeEnvironment = {
   ...process.env,
-  COMPOSE_PROJECT_NAME: "ai-study-tool-e2e",
-  POSTGRES_PORT: "55432",
-  SERVER_PORT: "3100",
+  COMPOSE_PROJECT_NAME: e2eEnvironment.composeProjectName,
+  POSTGRES_PORT: String(e2eEnvironment.postgresPort),
+  SERVER_PORT: String(e2eEnvironment.serverPort),
 };
 
 function run(
