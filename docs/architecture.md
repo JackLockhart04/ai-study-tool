@@ -14,13 +14,13 @@ The backend will be containerized so it can run consistently in local developmen
 
 ### Web Application
 
-The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent. The foundation notes workflow supports plain text and uploaded study files as attachments in the same notes library rather than as a separate document system.
+The web application will provide the student-facing experience for creating and organizing notes, linking related ideas, viewing the knowledge map, taking quizzes, and interacting with the AI study agent. The note model has two material types: editable manual notes and non-editable attachment notes backed by uploaded study files. Both types are first-class notes rather than attachments being children of manual notes.
 
 ### Backend
 
 The backend will own the application's data rules and coordinate the main study workflows. Its responsibilities will include:
 
-- Managing users, classes, notes, note attachments, and links between notes.
+- Managing users, collections, notes, uploaded file storage, and links between notes.
 - Managing topics, relationships, mastery estimates, and review timestamps.
 - Creating and recording quizzes and quiz attempts.
 - Updating the knowledge map from learning evidence.
@@ -38,9 +38,13 @@ Remote MCP access will require authentication. Each request will be scoped to th
 
 ### Data Storage
 
-The data layer will store notes, attachment metadata, links, classes, knowledge topics, topic relationships, quiz history, and evidence of learning. A note is the common container for student material: it can contain plain text and, in the attachment phase, one or more uploaded files. PostgreSQL will store note and attachment metadata, while uploaded file contents will use separately configured persistent file storage rather than the backend container or database.
+The data layer will store notes, collection memberships, uploaded-file metadata, links, knowledge topics, topic relationships, quiz history, and evidence of learning. Notes have globally unique identities within the application and a type that distinguishes editable manual notes from non-editable attachment notes. An attachment note represents one uploaded file and has no parent note. PostgreSQL stores note and file metadata, while uploaded contents use separately configured persistent file storage rather than the backend container or database.
 
-The initial attachment workflow stores, lists, and securely downloads supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature rather than part of the first upload implementation.
+Collections are flat, named, user-owned groupings with a many-to-many relationship to notes. Each user has a non-deletable General collection for notes that are not assigned to a named collection. General appears first and named collections are ordered alphabetically by name. Assigning a General note to a named collection removes its General membership; removing its last named membership returns it to General. Deleting a named collection deletes notes exclusive to it and preserves notes that remain in another collection. Collection descriptions, colors, and similar presentation metadata are planned but deferred.
+
+Manual notes may contain directional inline links to any other note owned by the same user, including attachment notes and notes in other collections. The initial editor inserts a `[[note:<id>]]` token through a note picker, and display rendering resolves the target's current title. Renaming a target therefore needs no source-note rewrite. A missing target renders as `Deleted note`. Related-note lists and backlinks are deferred.
+
+Attachment notes store, list, preview where supported, and securely download supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature.
 
 The knowledge map will be represented as connected topics with associated mastery and freshness information. Quiz results and other learning activity will provide evidence used to update those values over time.
 
@@ -50,8 +54,8 @@ Tasks that do not need to finish during a web request may run in the background.
 
 ## High-Level Data Flow
 
-1. A student creates or updates a plain-text note or uploads a supported study file.
-2. The backend stores note data and attachment metadata, stores file contents in configured file storage, and associates the material with its owning student.
+1. A student creates or updates a manual note or uploads a supported study file as an attachment note.
+2. The backend stores the note and its collection memberships, stores attachment-note contents in configured file storage, and associates all material with its owning student.
 3. The AI agent requests only the notes and knowledge context needed for a study task.
 4. The agent creates a quiz or study recommendation through the MCP tools.
 5. The student completes the quiz in the web application.

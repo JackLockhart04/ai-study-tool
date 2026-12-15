@@ -4,7 +4,7 @@ AI Study Tool is a web-based workspace that helps students organize notes, under
 
 ## Project Overview
 
-Students will be able to organize notes by class or keep general notes outside of a course. Notes can link to one another, similar to Obsidian or Notion, so related ideas, sources, and topics form a connected study system instead of a collection of isolated documents.
+Students will be able to organize notes in named collections or keep them in a non-deletable General collection. A note may belong to several collections. Notes can link to one another, similar to Obsidian or Notion, so related ideas, sources, and topics form a connected study system instead of a collection of isolated documents.
 
 The app will also maintain a knowledge map representing the topics a student has studied. Each topic can track the student's estimated mastery and the last time that knowledge was reviewed or demonstrated, making it easier to identify weak areas and knowledge that may be becoming outdated.
 
@@ -14,10 +14,10 @@ The application should be fully free to run at a small scale. Its architecture a
 
 ## Core Features
 
-- Create plain-text notes, then add uploaded study files such as PDFs, Word
-  documents, and PowerPoint presentations to the same notes library.
-- Organize notes by class, subject, or general-purpose collections.
-- Create links between related notes and topics.
+- Create editable manual notes and non-editable attachment notes backed by uploaded PDFs, Word documents, or PowerPoint presentations.
+- Organize notes in flat, named collections, with a General collection for otherwise unassigned notes.
+- Place a note in several collections without duplicating it.
+- Create directional inline links between notes using stable note identities.
 - Explore and manage a visual knowledge map.
 - Track estimated mastery and a last-reviewed timestamp for each topic.
 - Generate quizzes using the student's notes and knowledge map.
@@ -32,16 +32,15 @@ The goal is for the AI to act as an active study partner: it should use the stud
 
 ## Ideas and Plan
 
-1. Complete the plain-text notes workflow.
-2. Add uploaded study files to the same note model, starting with storage,
-   listing, and download before document-content extraction.
-3. Build note organization and note-to-note linking.
+1. Complete the foundation notes and uploaded-file workflow.
+2. Make manual content and uploaded files distinct note types in one note model.
+3. Add flat collections, many-to-many collection membership, and directional inline note links.
 4. Add the knowledge map with topic mastery and review timestamps.
 5. Create quiz generation, quiz-taking, and result tracking.
 6. Connect the AI agent through an MCP server.
 7. Use quiz performance to update the knowledge map and recommend future study sessions.
 
-This project is in early foundation development. Features and terminology may evolve as the application takes shape; see the foundation backlog for current implementation status.
+The foundation is complete and collection-based note organization is the active phase. See the project backlog for current implementation status and acceptance criteria.
 
 ## Agent Quick Start
 
@@ -68,7 +67,7 @@ for status, verification, shutdown, and recovery commands.
 
 - [Documentation guide](docs/README.md)
 - [Architecture plan](docs/architecture.md)
-- [Foundation backlog](docs/backlog.md)
+- [Project backlog](docs/backlog.md)
 - [Development workflow](docs/development-workflow.md#local-development)
 - [Repository settings](docs/repository-settings.md)
 - [Technology stack](docs/technology-stack.md)
