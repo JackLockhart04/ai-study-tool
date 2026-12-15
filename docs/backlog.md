@@ -29,15 +29,15 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 19. Make uploaded files first-class attachment notes
 
-- [ ] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
-- [ ] Make each uploaded file an attachment note with no parent manual note.
-- [ ] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
-- [ ] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
-- [ ] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
-- [ ] Allow both note types to participate in collections and serve as link targets.
-- [ ] Update the database schema, migrations, shared contracts, application services, REST endpoints, and frontend assumptions that currently model files as child attachments.
-- [ ] Keep note ownership global to the note rather than deriving it from a collection.
-- [ ] Require a clean local migration path; do not add production-data backfills or compatibility layers for the old attachment relationship.
+- [x] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
+- [x] Make each uploaded file an attachment note with no parent manual note.
+- [x] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
+- [x] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
+- [x] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
+- [x] Allow both note types to participate in collections and serve as link targets.
+- [x] Update the database schema, migrations, shared contracts, application services, REST endpoints, and frontend assumptions that currently model files as child attachments.
+- [x] Keep note ownership global to the note rather than deriving it from a collection.
+- [x] Require a clean local migration path; do not add production-data backfills or compatibility layers for the old attachment relationship.
 
 ### 20. Add simple directional inline note links
 

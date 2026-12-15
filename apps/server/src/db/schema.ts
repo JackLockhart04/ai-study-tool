@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -11,6 +12,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+export const noteType = pgEnum("note_type", ["manual", "attachment"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -26,7 +29,8 @@ export const notes = pgTable("notes", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
-  content: text("content").notNull(),
+  type: noteType("type").notNull(),
+  content: text("content"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
@@ -81,8 +85,8 @@ export const noteCollections = pgTable(
 );
 
 export const noteAttachments = pgTable("note_attachments", {
-  id: uuid("id").primaryKey().defaultRandom(),
   noteId: uuid("note_id")
+    .primaryKey()
     .notNull()
     .references(() => notes.id, { onDelete: "cascade" }),
   filename: text("filename").notNull(),

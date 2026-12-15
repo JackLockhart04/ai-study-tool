@@ -4,10 +4,13 @@ import { access, mkdir, rename, rm } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { type Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { type Attachment, attachmentMediaTypes } from "@ai-study-tool/shared";
+import {
+  type AttachmentNote,
+  attachmentMediaTypes,
+} from "@ai-study-tool/shared";
 import { fileTypeFromFile } from "file-type";
 
-type AttachmentMediaType = Attachment["mediaType"];
+type AttachmentMediaType = AttachmentNote["mediaType"];
 
 const extensionsByMediaType: Record<AttachmentMediaType, string> = {
   "application/pdf": ".pdf",

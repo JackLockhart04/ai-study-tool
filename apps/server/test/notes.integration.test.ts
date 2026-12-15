@@ -189,4 +189,66 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
       firstUsersNote.id,
     );
   });
+
+  it("retrieves, updates, and deletes an owned manual note", async () => {
+    const created = await createNoteFor(firstUser.id, "Original title");
+
+    const retrieved = await app.inject({
+      method: "GET",
+      url: `/notes/${created.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(retrieved.statusCode).toBe(200);
+    expect(retrieved.json()).toEqual(created);
+
+    const updated = await app.inject({
+      method: "PATCH",
+      url: `/notes/${created.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+      payload: { title: "Updated title", content: "Updated content" },
+    });
+    expect(updated.statusCode).toBe(200);
+    expect(updated.json()).toMatchObject({
+      id: created.id,
+      type: "manual",
+      title: "Updated title",
+      content: "Updated content",
+    });
+
+    const deleted = await app.inject({
+      method: "DELETE",
+      url: `/notes/${created.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(deleted.statusCode).toBe(204);
+    await expect(listNotesFor(firstUser.id)).resolves.toEqual([]);
+  });
+
+  it("prevents another user from retrieving, updating, or deleting a note", async () => {
+    const created = await createNoteFor(firstUser.id, "Private note");
+    const headers = { "x-development-user-id": secondUser.id };
+
+    const retrieved = await app.inject({
+      method: "GET",
+      url: `/notes/${created.id}`,
+      headers,
+    });
+    expect(retrieved.statusCode).toBe(404);
+
+    const updated = await app.inject({
+      method: "PATCH",
+      url: `/notes/${created.id}`,
+      headers,
+      payload: { title: "Stolen" },
+    });
+    expect(updated.statusCode).toBe(404);
+
+    const deleted = await app.inject({
+      method: "DELETE",
+      url: `/notes/${created.id}`,
+      headers,
+    });
+    expect(deleted.statusCode).toBe(404);
+    await expect(listNotesFor(firstUser.id)).resolves.toContainEqual(created);
+  });
 });

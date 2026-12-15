@@ -23,7 +23,7 @@ test("creates a note, uploads a study file, and downloads it", async ({
   await expect(note.getByRole("heading", { name: title })).toBeVisible();
   await expect(note.getByText(content)).toBeVisible();
 
-  const fileInput = note.locator('input[type="file"]');
+  const fileInput = page.locator('input[type="file"]');
   await expect(fileInput).toBeEnabled();
   await fileInput.setInputFiles({
     name: filename,
@@ -31,12 +31,14 @@ test("creates a note, uploads a study file, and downloads it", async ({
     buffer: pdf,
   });
 
-  await expect(note.getByText(`${filename} uploaded.`)).toBeVisible();
-  await expect(note.getByText(filename, { exact: true })).toBeVisible();
-  await expect(note.getByText("PDF · 34 B")).toBeVisible();
+  await expect(page.getByText(`${filename} uploaded.`)).toBeVisible();
+  const attachmentNote = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: filename }) });
+  await expect(attachmentNote.getByText("PDF · 34 B")).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
-  await note.getByRole("button", { name: "Download" }).click();
+  await attachmentNote.getByRole("button", { name: "Download" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe(filename);

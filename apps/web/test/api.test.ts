@@ -9,21 +9,24 @@ import {
 
 const note = {
   id: "00000000-0000-4000-8000-000000000010",
+  type: "manual" as const,
   title: "Study plan",
   content: "Review chapter one",
   createdAt: "2026-12-12T12:00:00.000Z",
   updatedAt: "2026-12-12T12:00:00.000Z",
-  attachments: [],
   collectionIds: ["00000000-0000-4000-8000-000000000030"],
 };
 
 const attachment = {
   id: "00000000-0000-4000-8000-000000000011",
-  noteId: note.id,
+  type: "attachment" as const,
+  title: "lecture.pdf",
   filename: "lecture.pdf",
   mediaType: "application/pdf",
   sizeBytes: 128,
   createdAt: "2026-12-13T12:00:00.000Z",
+  updatedAt: "2026-12-13T12:00:00.000Z",
+  collectionIds: ["00000000-0000-4000-8000-000000000030"],
 };
 
 class FakeXMLHttpRequest {
@@ -149,7 +152,7 @@ describe("notes API client", () => {
       type: attachment.mediaType,
     });
 
-    const result = uploadAttachment(note.id, file, onProgress);
+    const result = uploadAttachment(file, onProgress);
     const xhr = FakeXMLHttpRequest.instances[0];
 
     if (!xhr) {
@@ -163,7 +166,7 @@ describe("notes API client", () => {
     expect(onProgress).toHaveBeenCalledWith(50);
     expect(xhr).toMatchObject({
       method: "POST",
-      url: `/api/notes/${note.id}/attachments`,
+      url: "/api/notes/attachments",
     });
     expect(xhr.requestHeaders.get("x-development-user-id")).toBe(
       "00000000-0000-4000-8000-000000000001",
@@ -176,11 +179,9 @@ describe("notes API client", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(blob));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(getAttachmentBlob(note.id, attachment.id)).resolves.toEqual(
-      blob,
-    );
+    await expect(getAttachmentBlob(attachment.id)).resolves.toEqual(blob);
     expect(fetchMock).toHaveBeenCalledWith(
-      `/api/notes/${note.id}/attachments/${attachment.id}`,
+      `/api/notes/${attachment.id}/content`,
       {
         headers: {
           "x-development-user-id": "00000000-0000-4000-8000-000000000001",

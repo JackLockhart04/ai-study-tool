@@ -1,7 +1,9 @@
 import type {
-  Attachment,
+  AttachmentNote,
   CreateNoteRequest,
+  ManualNote,
   Note,
+  UpdateNoteRequest,
 } from "@ai-study-tool/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type {
@@ -23,40 +25,28 @@ export interface UserScope {
 }
 
 export interface NoteService {
-  create(user: UserScope, input: CreateNoteRequest): Promise<Note>;
+  create(user: UserScope, input: CreateNoteRequest): Promise<ManualNote>;
+  createAttachment(
+    user: UserScope,
+    input: StoreAttachmentInput,
+  ): Promise<AttachmentNote>;
+  get(user: UserScope, noteId: string): Promise<Note>;
   list(user: UserScope): Promise<Note[]>;
   listForCollection(user: UserScope, collectionId: string): Promise<Note[]>;
-  uploadAttachment(
+  update(
     user: UserScope,
     noteId: string,
-    input: StoreAttachmentInput,
-  ): Promise<Attachment>;
+    input: UpdateNoteRequest,
+  ): Promise<ManualNote>;
+  delete(user: UserScope, noteId: string): Promise<void>;
   downloadAttachment(
     user: UserScope,
     noteId: string,
-    attachmentId: string,
-  ): Promise<{ attachment: Attachment; content: NodeJS.ReadableStream }>;
+  ): Promise<{ attachment: AttachmentNote; content: NodeJS.ReadableStream }>;
 }
 
-function notFound(): Error & { statusCode: number } {
-  return Object.assign(new Error("Note attachment was not found"), {
-    statusCode: 404,
-  });
-}
-
-function toNote(
-  row: typeof notes.$inferSelect,
-  collectionIds: string[] = [],
-): Note {
-  return {
-    id: row.id,
-    title: row.title,
-    content: row.content,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-    attachments: [],
-    collectionIds,
-  };
+function httpError(statusCode: number, message: string) {
+  return Object.assign(new Error(message), { statusCode });
 }
 
 export async function ensureGeneralCollection(
@@ -76,22 +66,39 @@ export async function ensureGeneralCollection(
     )
     .limit(1);
 
-  if (!general) {
-    throw new Error("Failed to ensure General collection");
-  }
-
+  if (!general) throw new Error("Failed to ensure General collection");
   return general;
 }
 
-function toAttachment(row: typeof noteAttachments.$inferSelect): Attachment {
-  return {
+type NoteRow = typeof notes.$inferSelect;
+type AttachmentRow = typeof noteAttachments.$inferSelect;
+
+function toNote(
+  row: NoteRow,
+  collectionIds: string[],
+  attachment?: AttachmentRow,
+): Note {
+  const base = {
     id: row.id,
-    noteId: row.noteId,
-    filename: row.filename,
-    mediaType: row.mediaType as Attachment["mediaType"],
-    sizeBytes: row.sizeBytes,
+    title: row.title,
     createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    collectionIds,
   };
+
+  if (row.type === "attachment") {
+    if (!attachment) throw new Error("Attachment note metadata is missing");
+    return {
+      ...base,
+      type: "attachment",
+      filename: attachment.filename,
+      mediaType: attachment.mediaType as AttachmentNote["mediaType"],
+      sizeBytes: attachment.sizeBytes,
+    };
+  }
+
+  if (row.content === null) throw new Error("Manual note content is missing");
+  return { ...base, type: "manual", content: row.content };
 }
 
 export function createNoteService(
@@ -103,10 +110,7 @@ export function createNoteService(
     collectionIds: string[],
   ): Promise<string[]> {
     const uniqueIds = [...new Set(collectionIds)];
-
-    if (uniqueIds.length === 0) {
-      return [];
-    }
+    if (uniqueIds.length === 0) return [];
 
     const ownedCollections = await database
       .select({ id: collections.id })
@@ -120,20 +124,58 @@ export function createNoteService(
       );
 
     if (ownedCollections.length !== uniqueIds.length) {
-      throw Object.assign(new Error("Invalid collection selection"), {
-        statusCode: 400,
-      });
+      throw httpError(400, "Invalid collection selection");
     }
-
     return uniqueIds;
+  }
+
+  async function membershipsFor(noteIds: string[]) {
+    const rows = await database
+      .select()
+      .from(noteCollections)
+      .where(inArray(noteCollections.noteId, noteIds));
+    const byNoteId = new Map<string, string[]>();
+    for (const row of rows) {
+      const existing = byNoteId.get(row.noteId) ?? [];
+      existing.push(row.collectionId);
+      byNoteId.set(row.noteId, existing);
+    }
+    return byNoteId;
+  }
+
+  async function hydrate(noteRows: NoteRow[]): Promise<Note[]> {
+    if (noteRows.length === 0) return [];
+    const noteIds = noteRows.map((note) => note.id);
+    const [attachmentRows, memberships] = await Promise.all([
+      database
+        .select()
+        .from(noteAttachments)
+        .where(inArray(noteAttachments.noteId, noteIds)),
+      membershipsFor(noteIds),
+    ]);
+    const attachments = new Map(
+      attachmentRows.map((attachment) => [attachment.noteId, attachment]),
+    );
+    return noteRows.map((note) =>
+      toNote(note, memberships.get(note.id) ?? [], attachments.get(note.id)),
+    );
+  }
+
+  async function ownedNote(user: UserScope, noteId: string): Promise<NoteRow> {
+    const [note] = await database
+      .select()
+      .from(notes)
+      .where(and(eq(notes.id, noteId), eq(notes.userId, user.id)))
+      .limit(1);
+    if (!note) throw httpError(404, "Note was not found");
+    return note;
   }
 
   async function listNotes(
     user: UserScope,
     collectionId?: string,
   ): Promise<Note[]> {
-    let noteRows: (typeof notes.$inferSelect)[];
-
+    let rows: NoteRow[];
     if (collectionId) {
       const [ownedCollection] = await database
         .select({ id: collections.id })
@@ -145,14 +187,9 @@ export function createNoteService(
           ),
         )
         .limit(1);
+      if (!ownedCollection) throw httpError(404, "Collection was not found");
 
-      if (!ownedCollection) {
-        throw Object.assign(new Error("Collection was not found"), {
-          statusCode: 404,
-        });
-      }
-
-      const rows = await database
+      const joined = await database
         .select({ note: notes })
         .from(notes)
         .innerJoin(noteCollections, eq(noteCollections.noteId, notes.id))
@@ -163,50 +200,15 @@ export function createNoteService(
           ),
         )
         .orderBy(asc(notes.createdAt), asc(notes.id));
-      noteRows = rows.map((row) => row.note);
+      rows = joined.map((row) => row.note);
     } else {
-      noteRows = await database
+      rows = await database
         .select()
         .from(notes)
         .where(eq(notes.userId, user.id))
         .orderBy(asc(notes.createdAt), asc(notes.id));
     }
-
-    if (noteRows.length === 0) {
-      return [];
-    }
-
-    const noteIds = noteRows.map((note) => note.id);
-    const [attachmentRows, membershipRows] = await Promise.all([
-      database
-        .select()
-        .from(noteAttachments)
-        .where(inArray(noteAttachments.noteId, noteIds))
-        .orderBy(asc(noteAttachments.createdAt), asc(noteAttachments.id)),
-      database
-        .select()
-        .from(noteCollections)
-        .where(inArray(noteCollections.noteId, noteIds)),
-    ]);
-    const attachmentsByNoteId = new Map<string, Attachment[]>();
-    const collectionsByNoteId = new Map<string, string[]>();
-
-    for (const attachment of attachmentRows.map(toAttachment)) {
-      const existing = attachmentsByNoteId.get(attachment.noteId) ?? [];
-      existing.push(attachment);
-      attachmentsByNoteId.set(attachment.noteId, existing);
-    }
-
-    for (const membership of membershipRows) {
-      const existing = collectionsByNoteId.get(membership.noteId) ?? [];
-      existing.push(membership.collectionId);
-      collectionsByNoteId.set(membership.noteId, existing);
-    }
-
-    return noteRows.map((note) => ({
-      ...toNote(note, collectionsByNoteId.get(note.id) ?? []),
-      attachments: attachmentsByNoteId.get(note.id) ?? [],
-    }));
+    return hydrate(rows);
   }
 
   return {
@@ -218,35 +220,69 @@ export function createNoteService(
       const general = await ensureGeneralCollection(database, user);
       const assignedCollectionIds =
         namedCollectionIds.length > 0 ? namedCollectionIds : [general.id];
-      const note = await database.transaction(async (transaction) => {
-        const [createdNote] = await transaction
+      const created = await database.transaction(async (transaction) => {
+        const [note] = await transaction
           .insert(notes)
           .values({
             userId: user.id,
+            type: "manual",
             title: input.title,
             content: input.content,
           })
           .returning();
-
-        if (!createdNote) {
-          throw new Error("Failed to create note");
-        }
-
+        if (!note) throw new Error("Failed to create note");
         await transaction.insert(noteCollections).values(
           assignedCollectionIds.map((collectionId) => ({
-            noteId: createdNote.id,
+            noteId: note.id,
             collectionId,
           })),
         );
-
-        return createdNote;
+        return note;
       });
+      return toNote(created, assignedCollectionIds) as ManualNote;
+    },
 
-      if (!note) {
-        throw new Error("Failed to create note");
+    async createAttachment(user, input) {
+      const general = await ensureGeneralCollection(database, user);
+      const stored = await attachmentStorage.store(input);
+      try {
+        const created = await database.transaction(async (transaction) => {
+          const [note] = await transaction
+            .insert(notes)
+            .values({
+              userId: user.id,
+              type: "attachment",
+              title: stored.filename,
+              content: null,
+            })
+            .returning();
+          if (!note) throw new Error("Failed to create attachment note");
+          const [attachment] = await transaction
+            .insert(noteAttachments)
+            .values({ noteId: note.id, ...stored })
+            .returning();
+          if (!attachment) throw new Error("Failed to create file metadata");
+          await transaction
+            .insert(noteCollections)
+            .values({ noteId: note.id, collectionId: general.id });
+          return { note, attachment };
+        });
+        return toNote(
+          created.note,
+          [general.id],
+          created.attachment,
+        ) as AttachmentNote;
+      } catch (error) {
+        await attachmentStorage.remove(stored.storageKey);
+        throw error;
       }
+    },
 
-      return toNote(note, assignedCollectionIds);
+    async get(user, noteId) {
+      const note = await ownedNote(user, noteId);
+      const [hydrated] = await hydrate([note]);
+      if (!hydrated) throw new Error("Failed to hydrate note");
+      return hydrated;
     },
 
     async list(user) {
@@ -257,57 +293,54 @@ export function createNoteService(
       return listNotes(user, collectionId);
     },
 
-    async uploadAttachment(user, noteId, input) {
-      const [ownedNote] = await database
-        .select({ id: notes.id })
-        .from(notes)
-        .where(and(eq(notes.id, noteId), eq(notes.userId, user.id)))
-        .limit(1);
-
-      if (!ownedNote) {
-        throw notFound();
+    async update(user, noteId, input) {
+      const note = await ownedNote(user, noteId);
+      if (note.type !== "manual") {
+        throw httpError(400, "Attachment notes cannot be edited");
       }
-
-      const stored = await attachmentStorage.store(input);
-
-      try {
-        const [attachment] = await database
-          .insert(noteAttachments)
-          .values({ noteId, ...stored })
-          .returning();
-
-        if (!attachment) {
-          throw new Error("Failed to create attachment metadata");
-        }
-
-        return toAttachment(attachment);
-      } catch (error) {
-        await attachmentStorage.remove(stored.storageKey);
-        throw error;
+      const [updated] = await database
+        .update(notes)
+        .set({ ...input, updatedAt: new Date() })
+        .where(and(eq(notes.id, note.id), eq(notes.userId, user.id)))
+        .returning();
+      if (!updated) throw new Error("Failed to update note");
+      const [hydrated] = await hydrate([updated]);
+      if (hydrated?.type !== "manual") {
+        throw new Error("Failed to hydrate manual note");
       }
+      return hydrated;
     },
 
-    async downloadAttachment(user, noteId, attachmentId) {
-      const [row] = await database
-        .select({ attachment: noteAttachments })
-        .from(noteAttachments)
-        .innerJoin(notes, eq(noteAttachments.noteId, notes.id))
-        .where(
-          and(
-            eq(noteAttachments.id, attachmentId),
-            eq(noteAttachments.noteId, noteId),
-            eq(notes.userId, user.id),
-          ),
-        )
-        .limit(1);
+    async delete(user, noteId) {
+      const note = await ownedNote(user, noteId);
+      const [attachment] =
+        note.type === "attachment"
+          ? await database
+              .select()
+              .from(noteAttachments)
+              .where(eq(noteAttachments.noteId, note.id))
+              .limit(1)
+          : [];
+      await database
+        .delete(notes)
+        .where(and(eq(notes.id, note.id), eq(notes.userId, user.id)));
+      if (attachment) await attachmentStorage.remove(attachment.storageKey);
+    },
 
-      if (!row) {
-        throw notFound();
+    async downloadAttachment(user, noteId) {
+      const note = await ownedNote(user, noteId);
+      if (note.type !== "attachment") {
+        throw httpError(404, "Note was not found");
       }
-
+      const [attachment] = await database
+        .select()
+        .from(noteAttachments)
+        .where(eq(noteAttachments.noteId, note.id))
+        .limit(1);
+      if (!attachment) throw httpError(404, "Note was not found");
       return {
-        attachment: toAttachment(row.attachment),
-        content: await attachmentStorage.open(row.attachment.storageKey),
+        attachment: toNote(note, [], attachment) as AttachmentNote,
+        content: await attachmentStorage.open(attachment.storageKey),
       };
     },
   };

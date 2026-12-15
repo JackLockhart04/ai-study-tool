@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import {
-  createNoteResponseSchema,
   listNotesResponseSchema,
   uploadAttachmentResponseSchema,
 } from "@ai-study-tool/shared";
@@ -36,7 +35,6 @@ const firstUser = {
   id: "00000000-0000-4000-8000-000000000001",
   displayName: "Development User One",
 };
-
 const secondUser = {
   id: "00000000-0000-4000-8000-000000000002",
   displayName: "Development User Two",
@@ -69,30 +67,27 @@ const supportedFiles = [
 ] as const;
 
 function multipartPayload(
-  file: {
-    filename: string;
-    mediaType: string;
-    content: Buffer;
-  },
+  file: { filename: string; mediaType: string; content: Buffer },
   fieldname = "file",
 ) {
   const boundary = `attachment-${randomUUID()}`;
-  const opening = Buffer.from(
-    `--${boundary}\r\nContent-Disposition: form-data; name="${fieldname}"; filename="${file.filename}"\r\nContent-Type: ${file.mediaType}\r\n\r\n`,
-  );
-  const closing = Buffer.from(`\r\n--${boundary}--\r\n`);
-
   return {
-    body: Buffer.concat([opening, file.content, closing]),
+    body: Buffer.concat([
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="${fieldname}"; filename="${file.filename}"\r\nContent-Type: ${file.mediaType}\r\n\r\n`,
+      ),
+      file.content,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]),
     contentType: `multipart/form-data; boundary=${boundary}`,
   };
 }
 
-describe.skipIf(!databaseUrl)("attachment API integration", () => {
+describe.skipIf(!databaseUrl)("attachment note API integration", () => {
   const database = createDatabase(testDatabaseUrl);
   const storagePath = join(tmpdir(), `ai-study-attachments-${randomUUID()}`);
   const attachmentStorage = createLocalAttachmentStorage(storagePath, 1024);
-  const createdNoteIds: string[] = [];
+  const service = createNoteService(database.db, attachmentStorage);
   const app = buildApp(
     {
       currentUserContext: {
@@ -103,11 +98,10 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
             .from(users)
             .where(eq(users.id, id))
             .limit(1);
-
           return user;
         },
       },
-      noteService: createNoteService(database.db, attachmentStorage),
+      noteService: service,
       attachmentMaximumSizeBytes: 1024,
     },
     { logger: false },
@@ -121,11 +115,9 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
   });
 
   afterEach(async () => {
-    if (createdNoteIds.length > 0) {
-      await database.db.delete(notes).where(inArray(notes.id, createdNoteIds));
-      createdNoteIds.length = 0;
-    }
-
+    await database.db
+      .delete(notes)
+      .where(inArray(notes.userId, [firstUser.id, secondUser.id]));
     await rm(storagePath, { recursive: true, force: true });
   });
 
@@ -134,28 +126,11 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
     await database.close();
   });
 
-  async function createNoteFor(userId: string) {
-    const response = await app.inject({
-      method: "POST",
-      url: "/notes",
-      headers: { "x-development-user-id": userId },
-      payload: { title: "Course material", content: "" },
-    });
-    const note = createNoteResponseSchema.parse(response.json());
-    createdNoteIds.push(note.id);
-    return note;
-  }
-
-  async function upload(
-    userId: string,
-    noteId: string,
-    file = supportedFiles[0],
-  ) {
+  async function upload(userId: string, file = supportedFiles[0]) {
     const payload = multipartPayload(file);
-
     return app.inject({
       method: "POST",
-      url: `/notes/${noteId}/attachments`,
+      url: "/notes/attachments",
       headers: {
         "x-development-user-id": userId,
         "content-type": payload.contentType,
@@ -165,161 +140,154 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
   }
 
   it.each(supportedFiles)(
-    "uploads, lists, and downloads $filename",
+    "creates, lists, retrieves, and downloads $filename",
     async (file) => {
-      const note = await createNoteFor(firstUser.id);
-      const uploadResponse = await upload(firstUser.id, note.id, file);
-
-      expect(uploadResponse.statusCode).toBe(201);
-      const attachment = uploadAttachmentResponseSchema.parse(
-        uploadResponse.json(),
-      );
-      expect(attachment).toMatchObject({
-        noteId: note.id,
+      const response = await upload(firstUser.id, file);
+      expect(response.statusCode).toBe(201);
+      const note = uploadAttachmentResponseSchema.parse(response.json());
+      expect(note).toMatchObject({
+        type: "attachment",
+        title: file.filename,
         filename: file.filename,
         mediaType: file.mediaType,
         sizeBytes: file.content.length,
       });
+      expect(note.collectionIds).toHaveLength(1);
 
       const listResponse = await app.inject({
         method: "GET",
         url: "/notes",
         headers: { "x-development-user-id": firstUser.id },
       });
-      const listed = listNotesResponseSchema.parse(listResponse.json());
-      expect(listed.notes[0]?.attachments).toContainEqual(attachment);
+      expect(
+        listNotesResponseSchema.parse(listResponse.json()).notes,
+      ).toContainEqual(note);
 
-      const downloadResponse = await app.inject({
+      const getResponse = await app.inject({
         method: "GET",
-        url: `/notes/${note.id}/attachments/${attachment.id}`,
+        url: `/notes/${note.id}`,
         headers: { "x-development-user-id": firstUser.id },
       });
-      expect(downloadResponse.statusCode).toBe(200);
-      expect(downloadResponse.headers["content-type"]).toBe(file.mediaType);
-      expect(downloadResponse.headers["content-disposition"]).toContain(
+      expect(getResponse.json()).toEqual(note);
+
+      const download = await app.inject({
+        method: "GET",
+        url: `/notes/${note.id}/content`,
+        headers: { "x-development-user-id": firstUser.id },
+      });
+      expect(download.statusCode).toBe(200);
+      expect(download.headers["content-type"]).toBe(file.mediaType);
+      expect(download.headers["content-disposition"]).toContain(
         encodeURIComponent(file.filename),
       );
-      expect(downloadResponse.rawPayload).toEqual(file.content);
+      expect(download.rawPayload).toEqual(file.content);
     },
   );
 
-  it("prevents another user from uploading to or downloading from a note", async () => {
-    const note = await createNoteFor(firstUser.id);
-
-    const unauthorizedUpload = await upload(secondUser.id, note.id);
-    expect(unauthorizedUpload.statusCode).toBe(404);
-
-    const uploadResponse = await upload(firstUser.id, note.id);
-    const attachment = uploadAttachmentResponseSchema.parse(
-      uploadResponse.json(),
+  it("scopes attachment notes and content to their owner", async () => {
+    const note = uploadAttachmentResponseSchema.parse(
+      (await upload(firstUser.id)).json(),
     );
-    const secondUsersListResponse = await app.inject({
+    const secondUsersList = await app.inject({
       method: "GET",
       url: "/notes",
       headers: { "x-development-user-id": secondUser.id },
     });
-    const secondUsersNotes = listNotesResponseSchema.parse(
-      secondUsersListResponse.json(),
+    expect(listNotesResponseSchema.parse(secondUsersList.json()).notes).toEqual(
+      [],
     );
-    expect(
-      secondUsersNotes.notes.flatMap((listedNote) => listedNote.attachments),
-    ).not.toContainEqual(attachment);
-
-    const unauthorizedDownload = await app.inject({
-      method: "GET",
-      url: `/notes/${note.id}/attachments/${attachment.id}`,
+    for (const url of [`/notes/${note.id}`, `/notes/${note.id}/content`]) {
+      const response = await app.inject({
+        method: "GET",
+        url,
+        headers: { "x-development-user-id": secondUser.id },
+      });
+      expect(response.statusCode).toBe(404);
+    }
+    const deletion = await app.inject({
+      method: "DELETE",
+      url: `/notes/${note.id}`,
       headers: { "x-development-user-id": secondUser.id },
     });
-    expect(unauthorizedDownload.statusCode).toBe(404);
+    expect(deletion.statusCode).toBe(404);
   });
 
-  it("rejects unsupported files without retaining partial contents", async () => {
-    const note = await createNoteFor(firstUser.id);
-    const response = await upload(firstUser.id, note.id, {
-      filename: "notes.txt",
-      mediaType: "text/plain",
-      content: Buffer.from("plain text"),
+  it("keeps attachment contents read-only", async () => {
+    const note = uploadAttachmentResponseSchema.parse(
+      (await upload(firstUser.id)).json(),
+    );
+    const response = await app.inject({
+      method: "PATCH",
+      url: `/notes/${note.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+      payload: { title: "Renamed" },
     });
+    expect(response.statusCode).toBe(400);
+  });
 
-    expect(response.statusCode).toBe(415);
+  it("deletes the note and its stored file", async () => {
+    const note = uploadAttachmentResponseSchema.parse(
+      (await upload(firstUser.id)).json(),
+    );
+    await expect(readdir(storagePath)).resolves.toHaveLength(1);
+    const response = await app.inject({
+      method: "DELETE",
+      url: `/notes/${note.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(response.statusCode).toBe(204);
     await expect(readdir(storagePath)).resolves.toEqual([]);
   });
 
-  it("rejects oversized files without retaining partial contents", async () => {
-    const note = await createNoteFor(firstUser.id);
-    const response = await upload(firstUser.id, note.id, {
-      filename: "large.pdf",
-      mediaType: "application/pdf",
-      content: Buffer.concat([
-        Buffer.from("%PDF-1.4\n"),
-        Buffer.alloc(2048, "a"),
-      ]),
-    });
+  it.each([
+    {
+      expected: 415,
+      file: {
+        filename: "notes.txt",
+        mediaType: "text/plain",
+        content: Buffer.from("plain text"),
+      },
+    },
+    {
+      expected: 413,
+      file: {
+        filename: "large.pdf",
+        mediaType: "application/pdf",
+        content: Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(2048)]),
+      },
+    },
+  ])(
+    "rejects invalid uploads with $expected and cleans partial files",
+    async ({ expected, file }) => {
+      const response = await upload(firstUser.id, file);
+      expect(response.statusCode).toBe(expected);
+      await expect(readdir(storagePath)).resolves.toEqual([]);
+    },
+  );
 
-    expect(response.statusCode).toBe(413);
-    await expect(readdir(storagePath)).resolves.toEqual([]);
-  });
-
-  it("rejects malformed attachment requests", async () => {
-    const note = await createNoteFor(firstUser.id);
-    const notMultipart = await app.inject({
+  it("rejects malformed upload requests", async () => {
+    const plain = await app.inject({
       method: "POST",
-      url: `/notes/${note.id}/attachments`,
+      url: "/notes/attachments",
       headers: { "x-development-user-id": firstUser.id },
       payload: {},
     });
-    expect(notMultipart.statusCode).toBe(400);
+    expect(plain.statusCode).toBe(400);
 
-    const wrongFieldPayload = multipartPayload(supportedFiles[0], "document");
+    const payload = multipartPayload(supportedFiles[0], "document");
     const wrongField = await app.inject({
       method: "POST",
-      url: `/notes/${note.id}/attachments`,
+      url: "/notes/attachments",
       headers: {
         "x-development-user-id": firstUser.id,
-        "content-type": wrongFieldPayload.contentType,
+        "content-type": payload.contentType,
       },
-      payload: wrongFieldPayload.body,
+      payload: payload.body,
     });
     expect(wrongField.statusCode).toBe(400);
-
-    const invalidIdPayload = multipartPayload(supportedFiles[0]);
-    const invalidNoteId = await app.inject({
-      method: "POST",
-      url: "/notes/not-a-uuid/attachments",
-      headers: {
-        "x-development-user-id": firstUser.id,
-        "content-type": invalidIdPayload.contentType,
-      },
-      payload: invalidIdPayload.body,
-    });
-    expect(invalidNoteId.statusCode).toBe(400);
   });
 
-  it("rejects invalid and mismatched download identifiers", async () => {
-    const firstNote = await createNoteFor(firstUser.id);
-    const secondNote = await createNoteFor(firstUser.id);
-    const uploadResponse = await upload(firstUser.id, firstNote.id);
-    const attachment = uploadAttachmentResponseSchema.parse(
-      uploadResponse.json(),
-    );
-
-    const invalidIdentifier = await app.inject({
-      method: "GET",
-      url: `/notes/${firstNote.id}/attachments/not-a-uuid`,
-      headers: { "x-development-user-id": firstUser.id },
-    });
-    expect(invalidIdentifier.statusCode).toBe(400);
-
-    const mismatchedNote = await app.inject({
-      method: "GET",
-      url: `/notes/${secondNote.id}/attachments/${attachment.id}`,
-      headers: { "x-development-user-id": firstUser.id },
-    });
-    expect(mismatchedNote.statusCode).toBe(404);
-  });
-
-  it("removes stored content when attachment metadata cannot be persisted", async () => {
-    const note = await createNoteFor(firstUser.id);
+  it("removes stored content when metadata cannot be persisted", async () => {
     const storageKey = randomUUID();
     const remove = vi.fn().mockResolvedValue(undefined);
     const cleanupStorage: AttachmentStorage = {
@@ -333,15 +301,13 @@ describe.skipIf(!databaseUrl)("attachment API integration", () => {
       remove,
     };
     const cleanupService = createNoteService(database.db, cleanupStorage);
-
     await expect(
-      cleanupService.uploadAttachment(firstUser, note.id, {
+      cleanupService.createAttachment(firstUser, {
         stream: Readable.from(supportedFiles[0].content),
         filename: supportedFiles[0].filename,
         declaredMediaType: supportedFiles[0].mediaType,
       }),
     ).rejects.toThrow();
-    expect(remove).toHaveBeenCalledOnce();
     expect(remove).toHaveBeenCalledWith(storageKey);
   });
 });
