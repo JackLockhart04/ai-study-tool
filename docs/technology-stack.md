@@ -19,7 +19,7 @@ Using TypeScript throughout the application will allow the frontend and backend 
 
 The frontend will be built as a client-side web application that communicates with the backend API.
 
-The active notes interface will use the existing plain-text editing approach. Inline note links will initially be `[[note:<id>]]` tokens inserted through a note picker and resolved for display. Rich-text editing and selection of a rich-text editor remain later work.
+The notes interface uses the existing plain-text editing approach. Inline note links are `[[note:<id>]]` tokens inserted through a note picker and resolved for display. Rich-text editing and selection of a rich-text editor remain later work.
 
 ## Backend
 
