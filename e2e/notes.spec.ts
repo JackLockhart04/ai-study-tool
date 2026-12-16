@@ -12,6 +12,8 @@ test("creates a note, uploads a study file, and downloads it", async ({
 
   await page.goto("/");
   await expect(page.getByText("Backend available")).toBeVisible();
+  await page.getByRole("link", { name: "General" }).click();
+  await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
 
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Note", { exact: true }).fill(content);
@@ -22,6 +24,12 @@ test("creates a note, uploads a study file, and downloads it", async ({
     .filter({ has: page.getByRole("heading", { name: title }) });
   await expect(note.getByRole("heading", { name: title })).toBeVisible();
   await expect(note.getByText(content)).toBeVisible();
+  await note.getByRole("link", { name: title }).click();
+  await expect(page.getByLabel("Title")).toHaveValue(title);
+  await expect(page.getByLabel("Note", { exact: true })).toHaveValue(content);
+
+  await page.getByRole("link", { name: "AI Study Tool" }).click();
+  await page.getByRole("link", { name: "General" }).click();
 
   const fileInput = page.locator('input[type="file"]');
   await expect(fileInput).toBeEnabled();
@@ -36,9 +44,13 @@ test("creates a note, uploads a study file, and downloads it", async ({
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { name: filename }) });
   await expect(attachmentNote.getByText("PDF · 34 B")).toBeVisible();
+  await attachmentNote.getByRole("link", { name: filename }).click();
+  await expect(
+    page.getByText("Attachment contents are read-only."),
+  ).toBeVisible();
 
   const downloadPromise = page.waitForEvent("download");
-  await attachmentNote.getByRole("button", { name: "Download" }).click();
+  await page.getByRole("button", { name: "Download" }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe(filename);

@@ -39,7 +39,7 @@ export function AttachmentUpload({
   onUploaded,
 }: {
   policy: AttachmentUploadPolicy | undefined;
-  onUploaded: (note: AttachmentNote) => void;
+  onUploaded: (note: AttachmentNote) => void | Promise<void>;
 }) {
   const [state, setState] = useState<UploadState>({ status: "idle" });
   const isUploading = state.status === "uploading";
@@ -56,7 +56,7 @@ export function AttachmentUpload({
       const note = await uploadAttachment(file, (progress) =>
         setState({ status: "uploading", filename: file.name, progress }),
       );
-      onUploaded(note);
+      await onUploaded(note);
       setState({ status: "success", message: `${note.filename} uploaded.` });
     } catch (error) {
       setState({ status: "error", message: uploadErrorMessage(error, policy) });
