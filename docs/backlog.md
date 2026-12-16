@@ -41,14 +41,14 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 20. Add simple directional inline note links
 
-- [ ] Allow editable manual-note content to link to any note owned by the same user, including attachment notes and notes in other collections.
-- [ ] Insert links through a simple note picker as `[[note:<id>]]` tokens in the manual-note body.
-- [ ] Render each token inline using the target note's current title so renames remain correct.
-- [ ] Render a missing target as `Deleted note`.
-- [ ] Treat links as directional from the containing manual note to the referenced note.
-- [ ] Keep note identity independent of collection membership.
-- [ ] Reject links to notes owned by another user.
-- [ ] Defer backlinks, related-note sections, and rich-text link objects.
+- [x] Allow editable manual-note content to link to any note owned by the same user, including attachment notes and notes in other collections.
+- [x] Insert links through a simple note picker as `[[note:<id>]]` tokens in the manual-note body.
+- [x] Render each token inline using the target note's current title so renames remain correct.
+- [x] Render a missing target as `Deleted note`.
+- [x] Treat links as directional from the containing manual note to the referenced note.
+- [x] Keep note identity independent of collection membership.
+- [x] Reject links to notes owned by another user.
+- [x] Defer backlinks, related-note sections, and rich-text link objects.
 
 ## P1 — Active Experience
 
