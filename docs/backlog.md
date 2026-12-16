@@ -69,12 +69,12 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 22. Add focused durable tests
 
-- [ ] Test collection ownership, flat membership, General invariants, and deterministic ordering.
-- [ ] Test collection deletion for both exclusive notes and notes shared with another collection.
-- [ ] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
-- [ ] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
-- [ ] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
-- [ ] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.
+- [x] Test collection ownership, flat membership, General invariants, and deterministic ordering.
+- [x] Test collection deletion for both exclusive notes and notes shared with another collection.
+- [x] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
+- [x] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
+- [x] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
+- [x] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.
 
 ### 23. Keep developer and agent documentation current
 
