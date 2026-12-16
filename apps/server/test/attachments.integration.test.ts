@@ -180,6 +180,7 @@ describe.skipIf(!databaseUrl)("attachment note API integration", () => {
       expect(download.headers["content-disposition"]).toContain(
         encodeURIComponent(file.filename),
       );
+      expect(download.headers["x-content-type-options"]).toBe("nosniff");
       expect(download.rawPayload).toEqual(file.content);
     },
   );
@@ -223,6 +224,19 @@ describe.skipIf(!databaseUrl)("attachment note API integration", () => {
       payload: { title: "Renamed" },
     });
     expect(response.statusCode).toBe(400);
+  });
+
+  it("does not expose manual notes through the attachment content route", async () => {
+    const note = await service.create(firstUser, {
+      title: "Manual note",
+      content: "Manual content",
+    });
+    const response = await app.inject({
+      method: "GET",
+      url: `/notes/${note.id}/content`,
+      headers: { "x-development-user-id": firstUser.id },
+    });
+    expect(response.statusCode).toBe(404);
   });
 
   it("deletes the note and its stored file", async () => {
