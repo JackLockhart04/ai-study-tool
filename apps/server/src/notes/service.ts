@@ -1,3 +1,4 @@
+import { extractNoteLinkIds } from "@ai-study-tool/shared";
 import type {
   AttachmentNote,
   CreateNoteRequest,
@@ -105,6 +106,23 @@ export function createNoteService(
   database: Database,
   attachmentStorage: AttachmentStorage,
 ): NoteService {
+  async function validateLinkTargets(
+    user: UserScope,
+    content: string,
+  ): Promise<void> {
+    const linkIds = extractNoteLinkIds(content);
+    if (linkIds.length === 0) return;
+
+    const targets = await database
+      .select({ userId: notes.userId })
+      .from(notes)
+      .where(inArray(notes.id, linkIds));
+
+    if (targets.some((target) => target.userId !== user.id)) {
+      throw httpError(400, "Invalid note link");
+    }
+  }
+
   async function validateNamedCollectionIds(
     user: UserScope,
     collectionIds: string[],
@@ -213,6 +231,7 @@ export function createNoteService(
 
   return {
     async create(user, input) {
+      await validateLinkTargets(user, input.content);
       const namedCollectionIds = await validateNamedCollectionIds(
         user,
         input.collectionIds ?? [],
@@ -297,6 +316,9 @@ export function createNoteService(
       const note = await ownedNote(user, noteId);
       if (note.type !== "manual") {
         throw httpError(400, "Attachment notes cannot be edited");
+      }
+      if (input.content !== undefined) {
+        await validateLinkTargets(user, input.content);
       }
       const [updated] = await database
         .update(notes)

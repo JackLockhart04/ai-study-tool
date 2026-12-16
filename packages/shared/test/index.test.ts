@@ -7,9 +7,11 @@ import {
   attachmentUploadPolicySchema,
   createNoteRequestSchema,
   createNoteResponseSchema,
+  extractNoteLinkIds,
   healthResponseSchema,
   listNotesResponseSchema,
   noteSchema,
+  parseNoteContent,
   uploadAttachmentResponseSchema,
 } from "../src/index.js";
 
@@ -24,6 +26,45 @@ describe("healthResponseSchema", () => {
     expect(() =>
       healthResponseSchema.parse({ status: "unavailable" }),
     ).toThrow();
+  });
+});
+
+describe("note link tokens", () => {
+  const firstId = "00000000-0000-4000-8000-000000000010";
+  const secondId = "00000000-0000-4000-8000-000000000011";
+
+  it("parses inline links while preserving surrounding text", () => {
+    expect(
+      parseNoteContent(
+        `Before [[note:${firstId}]]\nafter [[note:${secondId}]].`,
+      ),
+    ).toEqual([
+      { type: "text", text: "Before " },
+      { type: "link", noteId: firstId },
+      { type: "text", text: "\nafter " },
+      { type: "link", noteId: secondId },
+      { type: "text", text: "." },
+    ]);
+  });
+
+  it("supports adjacent links and returns unique referenced IDs", () => {
+    const content = `[[note:${firstId}]][[note:${secondId}]][[note:${firstId}]]`;
+
+    expect(parseNoteContent(content)).toEqual([
+      { type: "link", noteId: firstId },
+      { type: "link", noteId: secondId },
+      { type: "link", noteId: firstId },
+    ]);
+    expect(extractNoteLinkIds(content)).toEqual([firstId, secondId]);
+  });
+
+  it("leaves malformed tokens as plain text", () => {
+    const content = "Keep [[note:not-a-uuid]] and [[note:00000000-0000]].";
+
+    expect(parseNoteContent(content)).toEqual([
+      { type: "text", text: content },
+    ]);
+    expect(extractNoteLinkIds(content)).toEqual([]);
   });
 });
 
