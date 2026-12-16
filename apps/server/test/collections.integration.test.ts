@@ -248,10 +248,38 @@ describe.skipIf(!databaseUrl)("collections API integration", () => {
     });
   });
 
+  it("keeps General non-deletable and non-renamable", async () => {
+    const general = (await listCollections()).find(
+      (collection) => collection.kind === "general",
+    );
+    if (general?.kind !== "general") throw new Error("Missing General");
+
+    const rename = await app.inject({
+      method: "PATCH",
+      url: `/collections/${general.id}`,
+      headers: headers(),
+      payload: { name: "Renamed" },
+    });
+    expect(rename.statusCode).toBe(400);
+
+    const deletion = await app.inject({
+      method: "DELETE",
+      url: `/collections/${general.id}`,
+      headers: headers(),
+    });
+    expect(deletion.statusCode).toBe(400);
+    await expect(listCollections()).resolves.toContainEqual(general);
+  });
+
   it("scopes collection and membership operations to the current user", async () => {
     const firstCollection = await createCollection("Private");
     const secondCollection = await createCollection("Other", secondUser.id);
     const firstNote = await createNote("First note");
+
+    expect(await listCollections(secondUser.id)).not.toContainEqual(
+      firstCollection,
+    );
+    expect(await listCollections()).not.toContainEqual(secondCollection);
 
     const foreignMembership = await app.inject({
       method: "PUT",
@@ -268,6 +296,21 @@ describe.skipIf(!databaseUrl)("collections API integration", () => {
       payload: { name: "Stolen" },
     });
     expect(foreignRename.statusCode).toBe(404);
+
+    const foreignNotes = await app.inject({
+      method: "GET",
+      url: `/collections/${firstCollection.id}/notes`,
+      headers: headers(secondUser.id),
+    });
+    expect(foreignNotes.statusCode).toBe(404);
+
+    const foreignDeletion = await app.inject({
+      method: "DELETE",
+      url: `/collections/${firstCollection.id}`,
+      headers: headers(secondUser.id),
+    });
+    expect(foreignDeletion.statusCode).toBe(404);
+    await expect(listCollections()).resolves.toContainEqual(firstCollection);
   });
 
   it("deletes exclusive notes and preserves notes shared with another collection", async () => {
