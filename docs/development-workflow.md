@@ -21,6 +21,8 @@ The goal is for the required services to be started together with a small number
 
 The current notes workflow supports editable manual notes and read-only attachment notes. Each uploaded file is a standalone note rather than a child of a manual note. Uploaded contents use configurable local storage or a Docker volume, while note and file metadata are stored in PostgreSQL. File contents must survive backend container rebuilds and restarts.
 
+Manual-note bodies store directional links as `[[note:<id>]]` plain-text tokens. The note picker may target any manual or attachment note owned by the current user, including notes in another collection. The backend rejects references to another user's existing notes. Display rendering resolves each current target title at read time, so renames do not rewrite source notes, and shows `Deleted note` when the target no longer exists. Backlinks and rich-text link objects are not part of the current workflow.
+
 ### Prerequisites
 
 - Git.

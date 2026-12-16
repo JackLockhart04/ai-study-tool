@@ -6,6 +6,48 @@ export const healthResponseSchema = z.object({
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
+export type NoteContentSegment =
+  { type: "text"; text: string } | { type: "link"; noteId: string };
+
+const noteLinkTokenPattern =
+  /\[\[note:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]\]/gi;
+
+export function parseNoteContent(content: string): NoteContentSegment[] {
+  const segments: NoteContentSegment[] = [];
+  let textStart = 0;
+
+  for (const match of content.matchAll(noteLinkTokenPattern)) {
+    const matchIndex = match.index;
+    const noteId = match[1];
+    if (matchIndex === undefined || noteId === undefined) continue;
+
+    if (matchIndex > textStart) {
+      segments.push({
+        type: "text",
+        text: content.slice(textStart, matchIndex),
+      });
+    }
+    segments.push({ type: "link", noteId: noteId.toLowerCase() });
+    textStart = matchIndex + match[0].length;
+  }
+
+  if (textStart < content.length) {
+    segments.push({ type: "text", text: content.slice(textStart) });
+  }
+
+  return segments;
+}
+
+export function extractNoteLinkIds(content: string): string[] {
+  return [
+    ...new Set(
+      parseNoteContent(content)
+        .filter((segment) => segment.type === "link")
+        .map((segment) => segment.noteId),
+    ),
+  ];
+}
+
 export const attachmentMediaTypes = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

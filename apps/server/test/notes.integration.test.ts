@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import {
   createNoteResponseSchema,
   listNotesResponseSchema,
@@ -10,7 +11,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 import { createLocalAttachmentStorage } from "../src/attachments/storage.js";
 import { createDatabase } from "../src/db/client.js";
-import { notes, users } from "../src/db/schema.js";
+import { collections, notes, users } from "../src/db/schema.js";
 import { createNoteService } from "../src/notes/service.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -31,6 +32,7 @@ const secondUser = {
 describe.skipIf(!databaseUrl)("notes API integration", () => {
   const database = createDatabase(testDatabaseUrl);
   const createdNoteIds: string[] = [];
+  const createdCollectionIds: string[] = [];
   const attachmentStorage = createLocalAttachmentStorage(
     join(tmpdir(), `ai-study-notes-${randomUUID()}`),
     1024,
@@ -66,6 +68,12 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
     if (createdNoteIds.length > 0) {
       await database.db.delete(notes).where(inArray(notes.id, createdNoteIds));
       createdNoteIds.length = 0;
+    }
+    if (createdCollectionIds.length > 0) {
+      await database.db
+        .delete(collections)
+        .where(inArray(collections.id, createdCollectionIds));
+      createdCollectionIds.length = 0;
     }
   });
 
@@ -250,5 +258,110 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
     });
     expect(deleted.statusCode).toBe(404);
     await expect(listNotesFor(firstUser.id)).resolves.toContainEqual(created);
+  });
+
+  it("links directionally to owned manual and attachment notes", async () => {
+    const manualTarget = await createNoteFor(firstUser.id, "Manual target");
+    const attachmentTarget = await noteService.createAttachment(firstUser, {
+      stream: Readable.from([Buffer.from("%PDF-1.7\n")]),
+      filename: "target.pdf",
+      declaredMediaType: "application/pdf",
+    });
+    createdNoteIds.push(attachmentTarget.id);
+
+    const source = await noteService.create(firstUser, {
+      title: "Source",
+      content: `See [[note:${manualTarget.id}]] and [[note:${attachmentTarget.id}]].`,
+    });
+    createdNoteIds.push(source.id);
+
+    await expect(noteService.get(firstUser, source.id)).resolves.toMatchObject({
+      content: source.content,
+    });
+    await expect(
+      noteService.get(firstUser, manualTarget.id),
+    ).resolves.toMatchObject({
+      content: "Manual target content",
+    });
+  });
+
+  it("allows links across collections", async () => {
+    const [sourceCollection, targetCollection] = await database.db
+      .insert(collections)
+      .values([
+        { userId: firstUser.id, name: `Source ${randomUUID()}` },
+        { userId: firstUser.id, name: `Target ${randomUUID()}` },
+      ])
+      .returning();
+    if (!sourceCollection || !targetCollection) {
+      throw new Error("Failed to create test collections");
+    }
+    createdCollectionIds.push(sourceCollection.id, targetCollection.id);
+
+    const target = await noteService.create(firstUser, {
+      title: "Other collection",
+      content: "Target content",
+      collectionIds: [targetCollection.id],
+    });
+    createdNoteIds.push(target.id);
+    const source = await noteService.create(firstUser, {
+      title: "Source collection",
+      content: `Cross collection [[note:${target.id}]]`,
+      collectionIds: [sourceCollection.id],
+    });
+    createdNoteIds.push(source.id);
+
+    await expect(noteService.get(firstUser, source.id)).resolves.toMatchObject({
+      content: `Cross collection [[note:${target.id}]]`,
+    });
+  });
+
+  it("rejects links to another user's note on create and update", async () => {
+    const privateTarget = await createNoteFor(secondUser.id, "Private target");
+    const source = await createNoteFor(firstUser.id, "Owned source");
+
+    const createResponse = await app.inject({
+      method: "POST",
+      url: "/notes",
+      headers: { "x-development-user-id": firstUser.id },
+      payload: {
+        title: "Invalid source",
+        content: `Do not expose [[note:${privateTarget.id}]]`,
+      },
+    });
+    expect(createResponse.statusCode).toBe(400);
+    expect(createResponse.json()).toMatchObject({
+      message: "Invalid note link",
+    });
+
+    const updateResponse = await app.inject({
+      method: "PATCH",
+      url: `/notes/${source.id}`,
+      headers: { "x-development-user-id": firstUser.id },
+      payload: { content: `Do not expose [[note:${privateTarget.id}]]` },
+    });
+    expect(updateResponse.statusCode).toBe(400);
+    expect(updateResponse.json()).toMatchObject({
+      message: "Invalid note link",
+    });
+  });
+
+  it("keeps tokens stable when a target is renamed or deleted", async () => {
+    const target = await createNoteFor(firstUser.id, "Original target");
+    const source = await noteService.create(firstUser, {
+      title: "Stable source",
+      content: `Reference [[note:${target.id}]]`,
+    });
+    createdNoteIds.push(source.id);
+
+    await noteService.update(firstUser, target.id, { title: "Renamed target" });
+    await expect(noteService.get(firstUser, source.id)).resolves.toMatchObject({
+      content: `Reference [[note:${target.id}]]`,
+    });
+
+    await noteService.delete(firstUser, target.id);
+    await expect(noteService.get(firstUser, source.id)).resolves.toMatchObject({
+      content: `Reference [[note:${target.id}]]`,
+    });
   });
 });
