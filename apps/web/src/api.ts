@@ -1,16 +1,30 @@
 import type {
   AttachmentUploadPolicy,
+  CollectionResponse,
+  CreateCollectionRequest,
   CreateNoteRequest,
   CreateNoteResponse,
+  GetNoteResponse,
   HealthResponse,
+  ListCollectionsResponse,
   ListNotesResponse,
+  NoteCollectionsResponse,
+  ReplaceNoteCollectionsRequest,
+  UpdateCollectionRequest,
+  UpdateNoteRequest,
+  UpdateNoteResponse,
   UploadAttachmentResponse,
 } from "@ai-study-tool/shared";
 import {
   parseAttachmentUploadPolicy,
+  parseCollectionResponse,
   parseCreateNoteResponse,
+  parseGetNoteResponse,
   parseHealthResponse,
+  parseListCollectionsResponse,
   parseListNotesResponse,
+  parseNoteCollectionsResponse,
+  parseUpdateNoteResponse,
   parseUploadAttachmentResponse,
 } from "./contracts";
 
@@ -42,6 +56,21 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
   return response.json();
 }
 
+async function requestWithoutResponse(
+  path: string,
+  init?: RequestInit,
+): Promise<void> {
+  const response = await fetch(`${apiUrl}${path}`, {
+    ...init,
+    headers: {
+      "x-development-user-id": developmentUserId,
+      ...init?.headers,
+    },
+  });
+
+  if (!response.ok) throw new ApiError(response.status);
+}
+
 export async function getHealth(): Promise<HealthResponse> {
   const response = await fetch(`${apiUrl}/health`);
 
@@ -56,6 +85,57 @@ export async function listNotes(): Promise<ListNotesResponse> {
   return parseListNotesResponse(await request("/notes"));
 }
 
+export async function listCollections(): Promise<ListCollectionsResponse> {
+  return parseListCollectionsResponse(await request("/collections"));
+}
+
+export async function createCollection(
+  input: CreateCollectionRequest,
+): Promise<CollectionResponse> {
+  return parseCollectionResponse(
+    await request("/collections", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function renameCollection(
+  collectionId: string,
+  input: UpdateCollectionRequest,
+): Promise<CollectionResponse> {
+  return parseCollectionResponse(
+    await request(`/collections/${collectionId}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function deleteCollection(collectionId: string): Promise<void> {
+  await requestWithoutResponse(`/collections/${collectionId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function listCollectionNotes(
+  collectionId: string | "all",
+): Promise<ListNotesResponse> {
+  return parseListNotesResponse(
+    await request(
+      collectionId === "all"
+        ? "/collections/all/notes"
+        : `/collections/${collectionId}/notes`,
+    ),
+  );
+}
+
+export async function getNote(noteId: string): Promise<GetNoteResponse> {
+  return parseGetNoteResponse(await request(`/notes/${noteId}`));
+}
+
 export async function getAttachmentUploadPolicy(): Promise<AttachmentUploadPolicy> {
   return parseAttachmentUploadPolicy(await request("/attachments/policy"));
 }
@@ -66,6 +146,32 @@ export async function createNote(
   return parseCreateNoteResponse(
     await request("/notes", {
       method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function updateNote(
+  noteId: string,
+  input: UpdateNoteRequest,
+): Promise<UpdateNoteResponse> {
+  return parseUpdateNoteResponse(
+    await request(`/notes/${noteId}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function replaceNoteCollections(
+  noteId: string,
+  input: ReplaceNoteCollectionsRequest,
+): Promise<NoteCollectionsResponse> {
+  return parseNoteCollectionsResponse(
+    await request(`/notes/${noteId}/collections`, {
+      method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),
     }),

@@ -54,16 +54,16 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 21. Build the collection dashboard and note pages
 
-- [ ] Make the main dashboard a collection-card view without showing note cards directly.
-- [ ] Show the non-deletable General collection as the home for unassigned notes.
-- [ ] Allow users to create, rename, and delete named collections.
-- [ ] Open a selected collection on a page that displays cards for all notes in that collection.
-- [ ] Distinguish manual and attachment note cards without separating them into different libraries.
-- [ ] Open each note on its own page.
-- [ ] Allow manual-note text editing and collection membership changes from the note workflow.
-- [ ] Keep attachment-note contents non-editable while preserving preview and download behavior.
-- [ ] Keep the structure straightforward to change, without adding speculative abstractions.
-- [ ] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
+- [x] Make the main dashboard a collection-card view without showing note cards directly.
+- [x] Show the non-deletable General collection as the home for unassigned notes.
+- [x] Allow users to create, rename, and delete named collections.
+- [x] Open a selected collection on a page that displays cards for all notes in that collection.
+- [x] Distinguish manual and attachment note cards without separating them into different libraries.
+- [x] Open each note on its own page.
+- [x] Allow manual-note text editing and collection membership changes from the note workflow.
+- [x] Keep attachment-note contents non-editable while preserving preview and download behavior.
+- [x] Keep the structure straightforward to change, without adding speculative abstractions.
+- [x] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
 
 ## P2 — Active Verification and Documentation
 
