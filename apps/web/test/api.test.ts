@@ -1,9 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  createCollection,
   createNote,
+  deleteCollection,
   getAttachmentBlob,
   getAttachmentUploadPolicy,
+  getNote,
+  listCollectionNotes,
+  listCollections,
   listNotes,
+  renameCollection,
+  replaceNoteCollections,
+  updateNote,
   uploadAttachment,
 } from "../src/api";
 
@@ -86,6 +94,47 @@ afterEach(() => {
 });
 
 describe("notes API client", () => {
+  it("manages collections", async () => {
+    const collection = {
+      id: "00000000-0000-4000-8000-000000000030",
+      kind: "named",
+      name: "Biology",
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            collections: [{ kind: "all", name: "All notes" }, collection],
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(collection)))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ...collection, name: "Chemistry" })),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listCollections()).resolves.toHaveProperty(
+      "collections[1].name",
+      "Biology",
+    );
+    await expect(createCollection({ name: "Biology" })).resolves.toEqual(
+      collection,
+    );
+    await expect(
+      renameCollection(collection.id, { name: "Chemistry" }),
+    ).resolves.toHaveProperty("name", "Chemistry");
+    await expect(deleteCollection(collection.id)).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      4,
+      `/api/collections/${collection.id}`,
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
   it("lists notes for the configured development user", async () => {
     const fetchMock = vi
       .fn()
@@ -120,6 +169,41 @@ describe("notes API client", () => {
         method: "POST",
         body: JSON.stringify({ title: note.title, content: note.content }),
       }),
+    );
+  });
+
+  it("loads and updates notes and collection memberships", async () => {
+    const updated = { ...note, title: "Updated study plan" };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ notes: [note] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify(note)))
+      .mockResolvedValueOnce(new Response(JSON.stringify(updated)))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ collectionIds: note.collectionIds })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listCollectionNotes("all")).resolves.toEqual({
+      notes: [note],
+    });
+    await expect(getNote(note.id)).resolves.toEqual(note);
+    await expect(
+      updateNote(note.id, { title: updated.title }),
+    ).resolves.toEqual(updated);
+    await expect(
+      replaceNoteCollections(note.id, { collectionIds: note.collectionIds }),
+    ).resolves.toEqual({ collectionIds: note.collectionIds });
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/collections/all/notes",
+      expect.any(Object),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      4,
+      `/api/notes/${note.id}/collections`,
+      expect.objectContaining({ method: "PUT" }),
     );
   });
 
