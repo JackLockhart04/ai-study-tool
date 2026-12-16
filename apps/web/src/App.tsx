@@ -4,7 +4,13 @@ import {
   createNoteRequestSchema,
   type Note,
 } from "@ai-study-tool/shared";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   createNote,
   getAttachmentUploadPolicy,
@@ -12,6 +18,7 @@ import {
   listNotes,
 } from "./api";
 import { AttachmentActions, AttachmentUpload } from "./NoteAttachments";
+import { resolveNoteContent } from "./note-links";
 
 type HealthStatus = "checking" | "available" | "unavailable";
 type NotesStatus = "loading" | "ready" | "error";
@@ -34,6 +41,40 @@ const noteDateFormatter = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 
+function ManualNoteContent({
+  content,
+  notes,
+}: {
+  content: string;
+  notes: Note[];
+}) {
+  const linkOccurrences = new Map<string, number>();
+
+  return (
+    <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+      {resolveNoteContent(content, notes).map((segment) => {
+        if (segment.type === "text") return segment.text;
+        const occurrence = (linkOccurrences.get(segment.noteId) ?? 0) + 1;
+        linkOccurrences.set(segment.noteId, occurrence);
+
+        return (
+          <span
+            className={
+              segment.missing
+                ? "font-medium text-slate-500 italic"
+                : "rounded bg-sky-950 px-1.5 py-0.5 font-medium text-sky-300"
+            }
+            data-note-id={segment.noteId}
+            key={`${segment.noteId}-${occurrence}`}
+          >
+            {segment.title}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 export function App() {
   const [healthStatus, setHealthStatus] = useState<HealthStatus>("checking");
   const [notesStatus, setNotesStatus] = useState<NotesStatus>("loading");
@@ -43,9 +84,11 @@ export function App() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [linkTargetId, setLinkTargetId] = useState("");
   const [validationError, setValidationError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const contentInput = useRef<HTMLTextAreaElement>(null);
 
   const checkHealth = useCallback(async () => {
     setHealthStatus("checking");
@@ -118,6 +161,24 @@ export function App() {
     } finally {
       setIsSaving(false);
     }
+  }
+
+  function insertNoteLink() {
+    if (!linkTargetId) return;
+    const input = contentInput.current;
+    const selectionStart = input?.selectionStart ?? content.length;
+    const selectionEnd = input?.selectionEnd ?? selectionStart;
+    const token = `[[note:${linkTargetId}]]`;
+    setContent(
+      `${content.slice(0, selectionStart)}${token}${content.slice(selectionEnd)}`,
+    );
+    setLinkTargetId("");
+
+    requestAnimationFrame(() => {
+      input?.focus();
+      const caret = selectionStart + token.length;
+      input?.setSelectionRange(caret, caret);
+    });
   }
 
   return (
@@ -251,9 +312,7 @@ export function App() {
                       </time>
                     </div>
                     {note.type === "manual" && note.content ? (
-                      <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-300">
-                        {note.content}
-                      </p>
+                      <ManualNoteContent content={note.content} notes={notes} />
                     ) : note.type === "manual" ? (
                       <p className="mt-4 text-sm text-slate-500 italic">
                         No content
@@ -323,11 +382,43 @@ export function App() {
                 </label>
                 <textarea
                   id="note-content"
+                  ref={contentInput}
                   className="mt-2 min-h-48 w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-600 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
                   value={content}
                   onChange={(event) => setContent(event.target.value)}
                   placeholder="Write your study notes here…"
                 />
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <label className="sr-only" htmlFor="note-link-target">
+                    Note to link
+                  </label>
+                  <select
+                    id="note-link-target"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                    value={linkTargetId}
+                    disabled={notes.length === 0}
+                    onChange={(event) => setLinkTargetId(event.target.value)}
+                  >
+                    <option value="">
+                      {notes.length === 0
+                        ? "No notes available"
+                        : "Choose a note to link"}
+                    </option>
+                    {notes.map((note) => (
+                      <option key={note.id} value={note.id}>
+                        {note.title} ({note.type})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-300 transition hover:border-sky-500 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    type="button"
+                    disabled={!linkTargetId}
+                    onClick={insertNoteLink}
+                  >
+                    Insert link
+                  </button>
+                </div>
               </div>
 
               {submitError ? (
