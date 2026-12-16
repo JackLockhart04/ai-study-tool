@@ -114,6 +114,13 @@ PostgreSQL, applies migrations, and ensures the development identities exist.
 Create new migrations with `pnpm db:generate` only after changing the Drizzle
 schema, and review generated SQL before committing it.
 
+Migration `0005_lame_blackheart.sql` replaces the earlier child-attachment
+model with first-class manual and attachment notes and adds collections. It is
+intended for a clean local database and does not backfill existing development
+notes. If a local database contains data from the earlier model, run
+`pnpm local:reset` and then `pnpm local:up`; the reset permanently removes the
+local database and uploaded files. A fresh checkout needs only `pnpm local:up`.
+
 ### Checks and tests
 
 With the local database prepared by `pnpm local:setup`, run the same workspace

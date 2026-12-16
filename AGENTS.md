@@ -30,15 +30,15 @@ Do not scan the entire repository when the documentation and directly relevant f
 - Do not implement deferred AI, MCP tool, cloud-provider, or production-authentication decisions unless the task explicitly brings them into scope.
 - Update backlog checkboxes only after the implementation has been verified.
 
-## Active Notes and Collections Direction
+## Current Notes and Collections Rules
 
 - Treat manual notes and attachment notes as the two note types. Manual-note text is editable; attachment-note contents are not. An attachment note has no parent note.
 - Keep notes globally identifiable and user-owned. A note may belong to several flat, user-owned collections.
 - Maintain one non-deletable General collection per user for otherwise unassigned notes. General is not a permanent extra membership for notes assigned to named collections.
 - When deleting a named collection, delete notes exclusive to that collection and preserve notes that still belong to another collection.
 - Keep initial links directional and inline. Insert `[[note:<id>]]` tokens through a picker, resolve the current target title when rendering, and render missing targets as `Deleted note`.
-- Do not add nested collections, search, filtering, backlinks, related-note panels, bulk moves, rich-text editing, or collection metadata beyond the name during the active phase.
-- The application has no production data to preserve during the active data-model change. Migrations must support a clean local setup, but compatibility backfills for a deployed database are not required.
+- Do not add nested collections, search, filtering, backlinks, related-note panels, bulk moves, rich-text editing, or collection metadata beyond the name unless a later backlog item brings them into scope.
+- The collection and note-type migration targets a clean local setup. The application has no production data requiring a compatibility backfill.
 - Add focused tests for stable data and authorization rules. Do not expand end-to-end coverage unless the existing end-to-end workflow breaks.
 
 ## Common Commands

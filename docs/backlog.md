@@ -1,17 +1,17 @@
 # Project Backlog
 
-The foundation notes workflow is complete. The active phase reorganizes the note model around flat collections, first-class manual and attachment notes, and simple directional inline links. There is no production application data to migrate, so this phase may replace the current local schema and API shapes without a production compatibility backfill; migrations must still produce a working clean local setup.
+The foundation and collection-based notes phase are complete. That phase reorganized the note model around flat collections, first-class manual and attachment notes, and simple directional inline links. There was no production application data to migrate, so the phase replaced the local schema and API shapes without a production compatibility backfill; migrations still produce a working clean local setup.
 
 ## Priorities
 
-- **P0 — Active data model:** Required before the new interface can be built.
-- **P1 — Active experience:** Required for the collection and linking workflow.
-- **P2 — Active verification:** Focused tests and documentation for durable behavior.
-- **Future:** Documented direction that is not authorized for the active phase.
+- **P0 — Completed data model:** Required before the new interface could be built.
+- **P1 — Completed experience:** Required for the collection and linking workflow.
+- **P2 — Completed verification:** Focused tests and documentation for durable behavior.
+- **Future:** Documented direction that is not yet authorized for implementation.
 
 Items within each priority are listed in their recommended implementation order.
 
-## P0 — Active Data Model
+## P0 — Completed Data Model
 
 ### 18. Add flat collections and note membership
 
@@ -50,7 +50,7 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Reject links to notes owned by another user.
 - [x] Defer backlinks, related-note sections, and rich-text link objects.
 
-## P1 — Active Experience
+## P1 — Completed Experience
 
 ### 21. Build the collection dashboard and note pages
 
@@ -65,7 +65,7 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Keep the structure straightforward to change, without adding speculative abstractions.
 - [x] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
 
-## P2 — Active Verification and Documentation
+## P2 — Completed Verification and Documentation
 
 ### 22. Add focused durable tests
 
@@ -78,12 +78,12 @@ Items within each priority are listed in their recommended implementation order.
 
 ### 23. Keep developer and agent documentation current
 
-- [ ] Document the final collection, note-type, deletion, and inline-link rules.
-- [ ] Update setup, migration, API, architecture, and technology documentation where implementation changes make it necessary.
-- [ ] Keep `AGENTS.md` sufficient for a developer or agent to identify active scope and avoid deferred work.
-- [ ] Update backlog checkboxes only after implementation and relevant verification complete.
+- [x] Document the final collection, note-type, deletion, and inline-link rules.
+- [x] Update setup, migration, API, architecture, and technology documentation where implementation changes make it necessary.
+- [x] Keep `AGENTS.md` sufficient for a developer or agent to identify active scope and avoid deferred work.
+- [x] Update backlog checkboxes only after implementation and relevant verification complete.
 
-## Future Work — Not in the Active Phase
+## Future Work — Not Yet Authorized
 
 - Add optional collection descriptions, colors, icons, archived state, and manual ordering if later workflows require them.
 - Add backlinks and related-note views derived from directional inline links.

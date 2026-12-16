@@ -15,6 +15,7 @@ The backlog is the source of truth for current implementation status. The other 
 | Document                                        | Read it when you need to understand                                                            |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [Architecture plan](architecture.md)            | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape. |
+| [REST API](api.md)                              | Current development identity, collection routes, note routes, and stable API rules.            |
 | [Project backlog](backlog.md)                   | What to build next, task order, acceptance details, and completion status.                     |
 | [Development workflow](development-workflow.md) | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.    |
 | [Repository settings](repository-settings.md)   | Expected GitHub rulesets and required checks that are configured outside the repository.       |
@@ -35,11 +36,11 @@ The backlog is the source of truth for current implementation status. The other 
 - The React frontend communicates with the Fastify backend through REST.
 - PostgreSQL is the primary database and Drizzle manages schema migrations.
 - The backend is containerized and local services run through Docker Compose.
-- The active phase will unify editable manual notes and non-editable attachment notes, then organize both through flat, user-owned collections.
+- Editable manual notes and non-editable attachment notes are organized through flat, user-owned collections.
 - Every otherwise unassigned note belongs to a non-deletable General collection, notes may belong to several named collections, and a non-persisted All notes view includes every user-owned note.
-- Directional inline note links will use stable note IDs and may cross collection boundaries.
+- Directional inline note links use stable note IDs and may cross collection boundaries.
 - The project is developed locally while remaining portable to a later cloud deployment.
-- Future REST and MCP interfaces will reuse the same backend application logic.
+- The REST API and future MCP interface reuse the same backend application logic.
 - AI provider, detailed MCP tool, production authentication, and cloud-provider choices are intentionally deferred.
 
 ## Source Layout
