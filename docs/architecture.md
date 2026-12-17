@@ -65,3 +65,29 @@ Tasks that do not need to finish during a web request may run in the background.
 ## Deployment Direction
 
 The initial deployment should use the fewest independently hosted parts possible. The containerized backend, web frontend, database, and optional file storage should be deployable locally and through free service tiers. Paid infrastructure should not be required for development or small-scale use, although free-tier capacity limits may restrict how many users or AI requests the hosted application can support.
+
+### First Hosted Release
+
+The first hosted release will be a private preview for the project owner and a
+small number of invited friends. It is not a public or production launch, and
+it has no uptime commitment. Services should run in a US East region when the
+selected free providers offer one.
+
+The entire hosted system, including its public URL, must cost $0 per month
+without relying on an expiring trial. A provider-assigned subdomain is
+acceptable, so the first release does not require a purchased domain or
+separately managed DNS. Provider selection must still confirm that free-tier
+storage, traffic, sleep behavior, and transfer limits are reasonable for a
+lightly used personal project; the release does not need a formal capacity
+forecast.
+
+Initial hosted data does not require backups, formal retention guarantees, or
+automated removal workflows. Preview users will be told informally that data
+may be lost and that deletion requests will be handled manually. The selected
+services and storage design should leave a practical path to add backups,
+exports, and formal retention or deletion procedures before any broader
+release.
+
+The private preview must support sign-in and sign-out, collection management,
+manual-note creation and editing, attachment-note upload, preview, download,
+and deletion, and following inline note links.
