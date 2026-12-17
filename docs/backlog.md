@@ -4,84 +4,99 @@ The foundation and collection-based notes phase are complete. That phase reorgan
 
 ## Priorities
 
-- **P0 — Completed data model:** Required before the new interface could be built.
-- **P1 — Completed experience:** Required for the collection and linking workflow.
-- **P2 — Completed verification:** Focused tests and documentation for durable behavior.
+- **Deployment — Planned:** Ordered decisions, implementation, and verification required for the first hosted release.
 - **Future:** Documented direction that is not yet authorized for implementation.
 
-Items within each priority are listed in their recommended implementation order.
+## Deployment — Planned
 
-## P0 — Completed Data Model
+This checklist defines the work required for the first hosted release. Adding it to the backlog authorizes planning only; implementation begins when the relevant item is explicitly selected. Complete the items in order because the provider and topology decisions constrain the implementation that follows.
 
-### 18. Add flat collections and note membership
+### 24. Define the first hosted release
 
-- [x] Add user-owned, named collections with no nesting.
-- [x] Require a trimmed, non-empty name that is unique per user without regard to case, and reserve the name General for the system collection.
-- [x] Add a many-to-many relationship so one note can belong to several collections.
-- [x] Create one non-deletable General collection per user for otherwise unassigned notes.
-- [x] Add an All notes pseudo-collection that is not persisted as a collection and shows every note owned by the current user regardless of collection membership.
-- [x] Place newly created notes in General unless named collections are selected.
-- [x] Remove General membership when a note gains a named collection, and restore General when its last named membership is removed.
-- [x] Order All notes first, General second, and named collections alphabetically by name.
-- [x] Keep collection and membership operations scoped to the current user.
-- [x] When deleting a named collection, delete notes exclusive to it and preserve notes that remain in another collection.
-- [x] Keep descriptions, colors, icons, archived state, and manual ordering deferred rather than adding speculative fields in this phase.
+- [ ] Decide whether the first release is a private staging deployment, a limited-user production deployment, or both.
+- [ ] Define the intended users, expected storage and traffic, acceptable downtime, and target region.
+- [ ] Set the monthly budget and determine whether every selected service must have a forever-free tier.
+- [ ] Choose the staging and production domains and identify who controls their DNS.
+- [ ] Decide what user and attachment data must be retained, backed up, or removable on request.
+- [ ] Record the release's required workflows: sign in, manage collections, manage manual notes, upload and retrieve attachment notes, and follow inline links.
 
-### 19. Make uploaded files first-class attachment notes
+### 25. Select the hosting topology and providers
 
-- [x] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
-- [x] Make each uploaded file an attachment note with no parent manual note.
-- [x] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
-- [x] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
-- [x] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
-- [x] Allow both note types to participate in collections and serve as link targets.
-- [x] Update the database schema, migrations, shared contracts, application services, REST endpoints, and frontend assumptions that currently model files as child attachments.
-- [x] Keep note ownership global to the note rather than deriving it from a collection.
-- [x] Require a clean local migration path; do not add production-data backfills or compatibility layers for the old attachment relationship.
+- [ ] Choose a host for the static frontend production build.
+- [ ] Choose a host that can run the existing backend container and its health check.
+- [ ] Choose a managed PostgreSQL provider that supports encrypted connections, backups, and the required region.
+- [ ] Choose durable attachment storage: a persistent mounted volume for the smallest initial change or object storage for stronger portability.
+- [ ] Decide whether the frontend and API will share an origin through an `/api` route or use separate origins with an explicit CORS policy.
+- [ ] Confirm service limits, sleep behavior, outbound networking, volume persistence, and data-transfer limits against the expected usage.
+- [ ] Document the selected topology, provider responsibilities, estimated cost, and known free-tier limitations in the architecture documentation.
 
-### 20. Add simple directional inline note links
+### 26. Add production authentication
 
-- [x] Allow editable manual-note content to link to any note owned by the same user, including attachment notes and notes in other collections.
-- [x] Insert links through a simple note picker as `[[note:<id>]]` tokens in the manual-note body.
-- [x] Render each token inline using the target note's current title so renames remain correct.
-- [x] Render a missing target as `Deleted note`.
-- [x] Treat links as directional from the containing manual note to the referenced note.
-- [x] Keep note identity independent of collection membership.
-- [x] Reject links to notes owned by another user.
-- [x] Defer backlinks, related-note sections, and rich-text link objects.
+- [ ] Select the production identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
+- [ ] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
+- [ ] Replace the frontend's development-user header with the selected production sign-in and authentication flow.
+- [ ] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.
+- [ ] Keep the existing development identity available only outside production.
+- [ ] Define sign-out, session expiration, account-disabled, and unauthenticated behavior.
+- [ ] Add focused tests for authentication failures, identity mapping, and isolation between two production-authenticated users.
 
-## P1 — Completed Experience
+### 27. Make attachment storage production-safe
 
-### 21. Build the collection dashboard and note pages
+- [ ] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
+- [ ] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
+- [ ] Configure storage credentials as deployment secrets and grant only the required permissions.
+- [ ] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
+- [ ] Define attachment backup, restore, retention, and orphan-cleanup procedures.
+- [ ] Verify that uploaded files remain available after a backend restart, replacement, and rollback.
 
-- [x] Make the main dashboard a collection-card view without showing note cards directly.
-- [x] Show the non-deletable General collection as the home for unassigned notes.
-- [x] Allow users to create, rename, and delete named collections.
-- [x] Open a selected collection on a page that displays cards for all notes in that collection.
-- [x] Distinguish manual and attachment note cards without separating them into different libraries.
-- [x] Open each note on its own page.
-- [x] Allow manual-note text editing and collection membership changes from the note workflow.
-- [x] Keep attachment-note contents non-editable while preserving preview and download behavior.
-- [x] Keep the structure straightforward to change, without adding speculative abstractions.
-- [x] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
+### 28. Prepare production configuration and packaging
 
-## P2 — Completed Verification and Documentation
+- [ ] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
+- [ ] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
+- [ ] Ensure no development user ID, seed data, local database credentials, or secrets are included in production artifacts.
+- [ ] Define how the frontend production build is created and published.
+- [ ] Build and publish the existing backend image from an immutable commit or release identifier.
+- [ ] Confirm the platform supplies the expected port and that the backend health endpoint works through the public routing layer.
+- [ ] Document secret creation, rotation, and recovery without recording secret values in the repository.
 
-### 22. Add focused durable tests
+### 29. Define database migration and release safety
 
-- [x] Test collection ownership, flat membership, General invariants, and deterministic ordering.
-- [x] Test collection deletion for both exclusive notes and notes shared with another collection.
-- [x] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
-- [x] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
-- [x] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
-- [x] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.
+- [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the provider supports them.
+- [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
+- [ ] Ensure the development seed command cannot run in staging or production.
+- [ ] Take or confirm a recoverable database backup before migrations that alter stored production data.
+- [ ] Document rollback behavior for the application image and the recovery procedure for a failed migration.
+- [ ] Test the migration process against a fresh hosted database before the first production release.
 
-### 23. Keep developer and agent documentation current
+### 30. Add staged deployment automation
 
-- [x] Document the final collection, note-type, deletion, and inline-link rules.
-- [x] Update setup, migration, API, architecture, and technology documentation where implementation changes make it necessary.
-- [x] Keep `AGENTS.md` sufficient for a developer or agent to identify active scope and avoid deferred work.
-- [x] Update backlog checkboxes only after implementation and relevant verification complete.
+- [ ] Keep the existing verification workflow as a required gate before deployment.
+- [ ] Add an automated staging deployment from approved changes to `main`.
+- [ ] Add a production deployment with an explicit approval or release trigger.
+- [ ] Store provider credentials in protected environment secrets and limit workflow permissions.
+- [ ] Prevent overlapping production deployments and retain the prior deployable image for rollback.
+- [ ] Report migration, deployment, and post-deployment smoke-check failures clearly without exposing secrets.
+
+### 31. Verify the staging deployment
+
+- [ ] Confirm HTTPS, DNS, frontend routing, API routing, and the backend health endpoint from outside the hosting platform.
+- [ ] Verify sign-in, sign-out, session expiration, and unauthenticated behavior.
+- [ ] Verify collection creation, rename, deletion, and General collection invariants.
+- [ ] Verify manual-note creation and editing, inline links, attachment upload, preview, download, and deletion.
+- [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
+- [ ] Replace or restart the backend and confirm that database records and attachment contents persist.
+- [ ] Confirm application logs are useful, secrets and sensitive request data are not logged, and expected failures can be diagnosed.
+- [ ] Record staging verification results and resolve every production-blocking issue.
+
+### 32. Launch and operate production
+
+- [ ] Confirm database and attachment backups are enabled and perform a restore rehearsal before launch.
+- [ ] Define basic monitoring or alerts for backend health, deployment failures, storage capacity, and database availability.
+- [ ] Document the deployment, rollback, backup, restore, secret-rotation, and incident-response runbooks.
+- [ ] Complete the production deployment through the approved release path.
+- [ ] Run the staging smoke checklist against production using non-sensitive test data.
+- [ ] Confirm free-tier usage and capacity after launch and define the threshold for moving to paid infrastructure.
+- [ ] Update the architecture, workflow, and backlog documentation with the final production configuration and verified release date.
 
 ## Future Work — Not Yet Authorized
 
@@ -93,10 +108,9 @@ Items within each priority are listed in their recommended implementation order.
 - Add quiz generation, quiz-taking, result history, and source-note references.
 - Connect a provider-neutral AI study agent through MCP with explicit read/write permissions and confirmation rules.
 - Use quiz evidence and review history to update mastery and recommend weak, stale, or incomplete topics.
-- Select production authentication, hosted file storage, AI providers, and cloud deployment when those phases become active.
-- Keep continuous deployment deferred until deployment requirements are selected.
+- Select AI providers when that phase becomes active.
 
-## Completed Foundation — P0
+## Completed Foundation
 
 ### 1. Create the workspace structure
 
@@ -130,8 +144,6 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Add the backend service to Docker Compose.
 - [x] Confirm the backend container can connect to PostgreSQL and serve the health endpoint.
 - [x] Add an `.env.example` containing every required configuration value without secrets.
-
-## Completed Foundation — P1
 
 ### 6. Create the shared contracts package
 
@@ -203,8 +215,6 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Allow authorized download and browser preview where supported.
 - [x] Handle upload progress, validation, empty, and error states.
 
-## Completed Foundation — P2
-
 ### 14. Expand unit and integration test coverage
 
 - [x] Test configuration validation and shared schemas.
@@ -238,3 +248,75 @@ Items within each priority are listed in their recommended implementation order.
 - [x] Confirm the full workspace builds, lints, formats, and passes all tests.
 - [x] Confirm application data persists after the local containers restart.
 - [x] Confirm uploaded files persist after the backend container is rebuilt or restarted.
+
+## Completed Data Model
+
+### 18. Add flat collections and note membership
+
+- [x] Add user-owned, named collections with no nesting.
+- [x] Require a trimmed, non-empty name that is unique per user without regard to case, and reserve the name General for the system collection.
+- [x] Add a many-to-many relationship so one note can belong to several collections.
+- [x] Create one non-deletable General collection per user for otherwise unassigned notes.
+- [x] Add an All notes pseudo-collection that is not persisted as a collection and shows every note owned by the current user regardless of collection membership.
+- [x] Place newly created notes in General unless named collections are selected.
+- [x] Remove General membership when a note gains a named collection, and restore General when its last named membership is removed.
+- [x] Order All notes first, General second, and named collections alphabetically by name.
+- [x] Keep collection and membership operations scoped to the current user.
+- [x] When deleting a named collection, delete notes exclusive to it and preserve notes that remain in another collection.
+- [x] Keep descriptions, colors, icons, archived state, and manual ordering deferred rather than adding speculative fields in this phase.
+
+### 19. Make uploaded files first-class attachment notes
+
+- [x] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
+- [x] Make each uploaded file an attachment note with no parent manual note.
+- [x] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
+- [x] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
+- [x] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
+- [x] Allow both note types to participate in collections and serve as link targets.
+- [x] Update the database schema, migrations, shared contracts, application services, REST endpoints, and frontend assumptions that currently model files as child attachments.
+- [x] Keep note ownership global to the note rather than deriving it from a collection.
+- [x] Require a clean local migration path; do not add production-data backfills or compatibility layers for the old attachment relationship.
+
+### 20. Add simple directional inline note links
+
+- [x] Allow editable manual-note content to link to any note owned by the same user, including attachment notes and notes in other collections.
+- [x] Insert links through a simple note picker as `[[note:<id>]]` tokens in the manual-note body.
+- [x] Render each token inline using the target note's current title so renames remain correct.
+- [x] Render a missing target as `Deleted note`.
+- [x] Treat links as directional from the containing manual note to the referenced note.
+- [x] Keep note identity independent of collection membership.
+- [x] Reject links to notes owned by another user.
+- [x] Defer backlinks, related-note sections, and rich-text link objects.
+
+## Completed Experience
+
+### 21. Build the collection dashboard and note pages
+
+- [x] Make the main dashboard a collection-card view without showing note cards directly.
+- [x] Show the non-deletable General collection as the home for unassigned notes.
+- [x] Allow users to create, rename, and delete named collections.
+- [x] Open a selected collection on a page that displays cards for all notes in that collection.
+- [x] Distinguish manual and attachment note cards without separating them into different libraries.
+- [x] Open each note on its own page.
+- [x] Allow manual-note text editing and collection membership changes from the note workflow.
+- [x] Keep attachment-note contents non-editable while preserving preview and download behavior.
+- [x] Keep the structure straightforward to change, without adding speculative abstractions.
+- [x] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
+
+## Completed Verification and Documentation
+
+### 22. Add focused durable tests
+
+- [x] Test collection ownership, flat membership, General invariants, and deterministic ordering.
+- [x] Test collection deletion for both exclusive notes and notes shared with another collection.
+- [x] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
+- [x] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
+- [x] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
+- [x] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.
+
+### 23. Keep developer and agent documentation current
+
+- [x] Document the final collection, note-type, deletion, and inline-link rules.
+- [x] Update setup, migration, API, architecture, and technology documentation where implementation changes make it necessary.
+- [x] Keep `AGENTS.md` sufficient for a developer or agent to identify active scope and avoid deferred work.
+- [x] Update backlog checkboxes only after implementation and relevant verification complete.
