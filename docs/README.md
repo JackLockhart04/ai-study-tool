@@ -12,14 +12,15 @@ The backlog is the source of truth for current implementation status. The other 
 
 ## Documentation Map
 
-| Document                                        | Read it when you need to understand                                                            |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [Architecture plan](architecture.md)            | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape. |
-| [REST API](api.md)                              | Current development identity, collection routes, note routes, and stable API rules.            |
-| [Project backlog](backlog.md)                   | What to build next, task order, acceptance details, and completion status.                     |
-| [Development workflow](development-workflow.md) | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.    |
-| [Repository settings](repository-settings.md)   | Expected GitHub rulesets and required checks that are configured outside the repository.       |
-| [Technology stack](technology-stack.md)         | Selected languages, frameworks, database, testing tools, and deferred technology choices.      |
+| Document                                                    | Read it when you need to understand                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [Architecture plan](architecture.md)                        | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape.       |
+| [REST API](api.md)                                          | Current development identity, collection routes, note routes, and stable API rules.                  |
+| [Project backlog](backlog.md)                               | What to build next, task order, acceptance details, and completion status.                           |
+| [Development workflow](development-workflow.md)             | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.          |
+| [Hosted authentication plan](hosted-authentication-plan.md) | Approved identity, admission, session, provisioning, and verification decisions for backlog item 26. |
+| [Repository settings](repository-settings.md)               | Expected GitHub rulesets and required checks that are configured outside the repository.             |
+| [Technology stack](technology-stack.md)                     | Selected languages, frameworks, database, testing tools, and deferred technology choices.            |
 
 ## Task Routing
 
@@ -27,6 +28,7 @@ The backlog is the source of truth for current implementation status. The other 
 - **Frontend work:** Read the backlog item and the frontend section of the technology stack.
 - **Backend or database work:** Read the backlog item, architecture plan, and backend/data sections of the technology stack.
 - **Docker or deployment work:** Read the development workflow and deployment sections of the architecture plan.
+- **Hosted authentication work:** Read backlog item 26, the hosted authentication plan, and the authentication section of the architecture plan.
 - **MCP work:** Read the MCP sections of the architecture plan, technology stack, and development workflow. Detailed MCP tools and authentication remain deferred until added to the backlog.
 - **Review or verification:** Read the relevant backlog acceptance items and run the checks listed in the root `AGENTS.md`.
 
@@ -41,7 +43,8 @@ The backlog is the source of truth for current implementation status. The other 
 - Directional inline note links use stable note IDs and may cross collection boundaries.
 - The project is developed locally while remaining portable to a later cloud deployment.
 - The REST API and future MCP interface reuse the same backend application logic.
-- AI provider, detailed MCP tool, production authentication, and cloud-provider choices are intentionally deferred.
+- Clerk is selected for private-preview browser authentication; detailed MCP authentication remains deferred.
+- AI provider and detailed MCP tool choices remain deferred.
 
 ## Source Layout
 
