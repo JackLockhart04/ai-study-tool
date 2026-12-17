@@ -65,3 +65,63 @@ Tasks that do not need to finish during a web request may run in the background.
 ## Deployment Direction
 
 The initial deployment should use the fewest independently hosted parts possible. The containerized backend, web frontend, database, and optional file storage should be deployable locally and through free service tiers. Paid infrastructure should not be required for development or small-scale use, although free-tier capacity limits may restrict how many users or AI requests the hosted application can support.
+
+### First Hosted Release
+
+The first hosted release will be a private preview for the project owner and a
+small number of invited friends. It is not a public or production launch, and
+it has no uptime commitment. Services should run in a US East region when the
+selected free providers offer one.
+
+The entire hosted system, including its public URL, must cost $0 per month
+without relying on an expiring trial. A provider-assigned subdomain is
+acceptable, so the first release does not require a purchased domain or
+separately managed DNS. Provider selection must still confirm that free-tier
+storage, traffic, sleep behavior, and transfer limits are reasonable for a
+lightly used personal project; the release does not need a formal capacity
+forecast.
+
+Initial hosted data does not require backups, formal retention guarantees, or
+automated removal workflows. Preview users will be told informally that data
+may be lost and that deletion requests will be handled manually. The selected
+services and storage design should leave a practical path to add backups,
+exports, and formal retention or deletion procedures before any broader
+release.
+
+The private preview must support sign-in and sign-out, collection management,
+manual-note creation and editing, attachment-note upload, preview, download,
+and deletion, and following inline note links.
+
+### Private Preview Topology
+
+The private preview will use two providers:
+
+| Responsibility      | Provider and service                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| React frontend      | Render free static site on its generated `onrender.com` URL                    |
+| Fastify backend     | Render free Docker web service in Virginia on its generated `onrender.com` URL |
+| PostgreSQL          | Neon Free in AWS US East (N. Virginia)                                         |
+| Attachment contents | Private Neon Object Storage bucket in the same project and region              |
+
+The browser will use the frontend's origin for both the site and API. The Render
+static site will rewrite `/api/*` to the backend service's public URL, removing
+the `/api` prefix, before applying the React single-page application fallback.
+This keeps the existing frontend API base URL, avoids cross-origin browser
+requests, and leaves the backend independently deployable. The rewrite must be
+verified with authenticated requests and the configured 25 MiB attachment
+limit before opening the preview.
+
+The backend filesystem remains ephemeral. Attachment contents will use Neon's
+S3-compatible object-storage interface rather than a Render disk, while
+PostgreSQL metadata will use an encrypted Neon connection. Standard PostgreSQL
+and S3 interfaces preserve a path to exports, backups, or different providers
+later without making those features part of the first preview.
+
+The selected services cost $0 only while their free limits are respected. The
+Render account must have no payment method so exhausted bandwidth or build
+allowances suspend service instead of creating a charge. The expected preview
+limits are one sleeping Render web service, approximately one-minute cold
+starts after 15 idle minutes, 5 GB of shared monthly Render outbound bandwidth,
+1 GB of Neon PostgreSQL storage, 5 GB of Neon egress, and 5 GB of Neon Object
+Storage. Provider terms were checked on December 17, 2026 and must be checked
+again before provisioning and before inviting users.

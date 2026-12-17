@@ -13,47 +13,50 @@ This checklist defines the work required for the first hosted release. Adding it
 
 ### 24. Define the first hosted release
 
-- [ ] Decide whether the first release is a private staging deployment, a limited-user production deployment, or both.
-- [ ] Define the intended users, expected storage and traffic, acceptable downtime, and target region.
-- [ ] Set the monthly budget and determine whether every selected service must have a forever-free tier.
-- [ ] Choose the staging and production domains and identify who controls their DNS.
-- [ ] Decide what user and attachment data must be retained, backed up, or removable on request.
-- [ ] Record the release's required workflows: sign in, manage collections, manage manual notes, upload and retrieve attachment notes, and follow inline links.
+- [x] Define the first release as a private preview for the owner and a small number of invited friends, not a public or production launch.
+- [x] Treat usage as light personal-project traffic without a formal capacity target or uptime commitment, and prefer a US East region.
+- [x] Require the complete hosted system, including its public URL, to cost $0 per month without relying on an expiring trial.
+- [x] Use a free provider-assigned subdomain for the preview; do not require a purchased domain or separately managed DNS.
+- [x] Do not require initial backups or formal retention and deletion guarantees. Communicate possible data loss informally, handle deletion requests manually, and preserve a path to stronger data controls later.
+- [x] Require sign-in and sign-out, collection management, manual-note creation and editing, attachment upload, preview, download, and deletion, and inline-link navigation.
 
 ### 25. Select the hosting topology and providers
 
-- [ ] Choose a host for the static frontend production build.
-- [ ] Choose a host that can run the existing backend container and its health check.
-- [ ] Choose a managed PostgreSQL provider that supports encrypted connections, backups, and the required region.
-- [ ] Choose durable attachment storage: a persistent mounted volume for the smallest initial change or object storage for stronger portability.
-- [ ] Decide whether the frontend and API will share an origin through an `/api` route or use separate origins with an explicit CORS policy.
-- [ ] Confirm service limits, sleep behavior, outbound networking, volume persistence, and data-transfer limits against the expected usage.
-- [ ] Document the selected topology, provider responsibilities, estimated cost, and known free-tier limitations in the architecture documentation.
+- [x] Host the frontend production build as a free Render static site.
+- [x] Run the existing backend container and `/health` check as a free Render web service in Virginia.
+- [x] Use Neon Free PostgreSQL in AWS US East (N. Virginia) with encrypted connections and a future export or backup path.
+- [x] Store attachment contents in private, S3-compatible Neon Object Storage rather than the backend's ephemeral filesystem.
+- [x] Give the browser one origin by rewriting frontend `/api/*` requests to the separately deployed Render backend; verify authenticated requests and 25 MiB uploads through the rewrite.
+- [x] Use free Render-provided `onrender.com` URLs and no purchased domain or separately managed DNS.
+- [x] Keep the Render account without a payment method so allowance exhaustion suspends service instead of creating a charge.
+- [x] Accept Render cold starts and the documented free limits for light preview usage: 5 GB shared outbound bandwidth, 1 GB Neon PostgreSQL storage, 5 GB Neon egress, and 5 GB Neon Object Storage.
+- [x] Record provider responsibilities, $0 cost controls, portability path, and known limitations in the architecture documentation, and recheck provider terms before provisioning.
 
-### 26. Add production authentication
+### 26. Add hosted authentication
 
-- [ ] Select the production identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
+- [ ] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
+- [ ] Restrict the private preview to an explicit allowlist or invitation mechanism for the owner and approved test users.
 - [ ] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
-- [ ] Replace the frontend's development-user header with the selected production sign-in and authentication flow.
+- [ ] Replace the frontend's development-user header with the selected hosted sign-in and authentication flow.
 - [ ] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.
 - [ ] Keep the existing development identity available only outside production.
 - [ ] Define sign-out, session expiration, account-disabled, and unauthenticated behavior.
-- [ ] Add focused tests for authentication failures, identity mapping, and isolation between two production-authenticated users.
+- [ ] Add focused tests for authentication failures, identity mapping, invitation restrictions, and isolation between two hosted users.
 
-### 27. Make attachment storage production-safe
+### 27. Make attachment storage hosting-safe
 
 - [ ] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
 - [ ] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
 - [ ] Configure storage credentials as deployment secrets and grant only the required permissions.
 - [ ] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
-- [ ] Define attachment backup, restore, retention, and orphan-cleanup procedures.
-- [ ] Verify that uploaded files remain available after a backend restart, replacement, and rollback.
+- [ ] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
+- [ ] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
 
-### 28. Prepare production configuration and packaging
+### 28. Prepare hosted configuration and packaging
 
 - [ ] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
 - [ ] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
-- [ ] Ensure no development user ID, seed data, local database credentials, or secrets are included in production artifacts.
+- [ ] Ensure no development user ID, seed data, local database credentials, or secrets are included in hosted artifacts.
 - [ ] Define how the frontend production build is created and published.
 - [ ] Build and publish the existing backend image from an immutable commit or release identifier.
 - [ ] Confirm the platform supplies the expected port and that the backend health endpoint works through the public routing layer.
@@ -61,42 +64,41 @@ This checklist defines the work required for the first hosted release. Adding it
 
 ### 29. Define database migration and release safety
 
-- [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the provider supports them.
+- [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
 - [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
-- [ ] Ensure the development seed command cannot run in staging or production.
-- [ ] Take or confirm a recoverable database backup before migrations that alter stored production data.
-- [ ] Document rollback behavior for the application image and the recovery procedure for a failed migration.
-- [ ] Test the migration process against a fresh hosted database before the first production release.
+- [ ] Ensure the development seed command cannot run in the hosted environment.
+- [ ] Warn preview users before a data-changing migration that could cause data loss; do not require hosted backups for the private preview.
+- [ ] Document application-image rollback and the limits of recovery when a database backup is unavailable.
+- [ ] Test the migration process against a fresh hosted database before the private preview opens.
 
-### 30. Add staged deployment automation
+### 30. Add private-preview deployment automation
 
 - [ ] Keep the existing verification workflow as a required gate before deployment.
-- [ ] Add an automated staging deployment from approved changes to `main`.
-- [ ] Add a production deployment with an explicit approval or release trigger.
+- [ ] Deploy the private-preview environment from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
 - [ ] Store provider credentials in protected environment secrets and limit workflow permissions.
-- [ ] Prevent overlapping production deployments and retain the prior deployable image for rollback.
+- [ ] Prevent overlapping deployments and retain the prior deployable image when the free provider supports rollback.
 - [ ] Report migration, deployment, and post-deployment smoke-check failures clearly without exposing secrets.
 
-### 31. Verify the staging deployment
+### 31. Verify the private-preview deployment
 
-- [ ] Confirm HTTPS, DNS, frontend routing, API routing, and the backend health endpoint from outside the hosting platform.
+- [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, and the backend health endpoint from outside the hosting platform.
 - [ ] Verify sign-in, sign-out, session expiration, and unauthenticated behavior.
 - [ ] Verify collection creation, rename, deletion, and General collection invariants.
 - [ ] Verify manual-note creation and editing, inline links, attachment upload, preview, download, and deletion.
 - [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
 - [ ] Replace or restart the backend and confirm that database records and attachment contents persist.
 - [ ] Confirm application logs are useful, secrets and sensitive request data are not logged, and expected failures can be diagnosed.
-- [ ] Record staging verification results and resolve every production-blocking issue.
+- [ ] Record preview verification results and resolve every issue that blocks invited users from the required workflows.
 
-### 32. Launch and operate production
+### 32. Launch and operate the private preview
 
-- [ ] Confirm database and attachment backups are enabled and perform a restore rehearsal before launch.
-- [ ] Define basic monitoring or alerts for backend health, deployment failures, storage capacity, and database availability.
-- [ ] Document the deployment, rollback, backup, restore, secret-rotation, and incident-response runbooks.
-- [ ] Complete the production deployment through the approved release path.
-- [ ] Run the staging smoke checklist against production using non-sensitive test data.
-- [ ] Confirm free-tier usage and capacity after launch and define the threshold for moving to paid infrastructure.
-- [ ] Update the architecture, workflow, and backlog documentation with the final production configuration and verified release date.
+- [ ] Tell invited users that the preview has no uptime, backup, retention, or recovery guarantee and that deletion requests are handled manually.
+- [ ] Define a minimal way to notice backend health and deployment failures using only free capabilities.
+- [ ] Document preview deployment, rollback, secret rotation, and known data-recovery limitations.
+- [ ] Complete the private-preview deployment through the approved release path.
+- [ ] Run the hosted smoke checklist using non-sensitive test data.
+- [ ] Confirm every required service and URL remains at $0 and record the free-tier limits that would block additional users.
+- [ ] Update the architecture, workflow, and backlog documentation with the final preview configuration and verified release date.
 
 ## Future Work — Not Yet Authorized
 
