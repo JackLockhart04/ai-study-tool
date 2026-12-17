@@ -5,6 +5,7 @@ import {
   healthResponseSchema,
 } from "@ai-study-tool/shared";
 import multipart from "@fastify/multipart";
+import { clerkPlugin, type ClerkFastifyOptions } from "@clerk/fastify";
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
@@ -22,6 +23,7 @@ import type { NoteService } from "./notes/service.js";
 
 export interface AppDependencies {
   currentUserContext: CurrentUserContextOptions;
+  clerk?: ClerkFastifyOptions;
   noteService?: NoteService;
   collectionService?: CollectionService;
   attachmentMaximumSizeBytes?: number;
@@ -45,6 +47,13 @@ export function buildApp(
       parts: 1,
     },
   });
+
+  if (dependencies.currentUserContext.mode === "clerk") {
+    if (dependencies.clerk) app.register(clerkPlugin, dependencies.clerk);
+    else if (!dependencies.currentUserContext.getHostedAuthentication) {
+      throw new Error("Clerk configuration is required in Clerk mode");
+    }
+  }
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const candidateStatusCode = error.statusCode;

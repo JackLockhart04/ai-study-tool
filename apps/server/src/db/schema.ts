@@ -15,13 +15,29 @@ import {
 
 export const noteType = pgEnum("note_type", ["manual", "attachment"]);
 
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  displayName: text("display_name").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    displayName: text("display_name").notNull(),
+    authProvider: text("auth_provider"),
+    authSubject: text("auth_subject"),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("users_auth_identity_unique").on(
+      table.authProvider,
+      table.authSubject,
+    ),
+    check(
+      "users_auth_identity_complete",
+      sql`(${table.authProvider} IS NULL) = (${table.authSubject} IS NULL)`,
+    ),
+  ],
+);
 
 export const notes = pgTable("notes", {
   id: uuid("id").primaryKey().defaultRandom(),

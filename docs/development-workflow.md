@@ -95,6 +95,28 @@ health endpoint is at `http://127.0.0.1:3000/health`. The frontend uses the firs
 seeded development user by default. `pnpm db:seed` is repeatable and can be run
 again without duplicating users.
 
+#### Local Clerk integration mode
+
+The seeded development identity remains the default and does not require Clerk.
+To exercise hosted authentication locally, first configure a Clerk development
+instance, then set these values in the uncommitted root `.env`:
+
+```text
+AUTH_MODE=clerk
+CLERK_PUBLISHABLE_KEY=<development publishable key>
+CLERK_SECRET_KEY=<development secret key>
+CLERK_AUTHORIZED_PARTIES=http://127.0.0.1:5173
+HOSTED_AUTH_ALLOWED_EMAILS=<comma-separated approved emails>
+VITE_AUTH_MODE=clerk
+VITE_CLERK_PUBLISHABLE_KEY=<development publishable key>
+```
+
+Use Clerk Invite-only mode with email one-time-code sign-in, invite the test
+addresses, and include their normalized addresses in
+`HOSTED_AUTH_ALLOWED_EMAILS`. Restart both `pnpm local:up` and `pnpm web:dev`
+after changing modes. Clerk secrets belong only in backend runtime configuration;
+never prefix the secret key with `VITE_` or commit it.
+
 Stop the frontend with Ctrl+C. Stop the containers without deleting application
 data or uploaded files:
 

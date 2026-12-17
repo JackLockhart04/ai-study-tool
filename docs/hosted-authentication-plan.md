@@ -1,8 +1,9 @@
 # Hosted Authentication Plan
 
-This plan covers backlog item 26 for the private preview. The decisions are
-approved, but the backlog item remains incomplete until the implementation and
-focused verification are finished.
+This plan covers backlog item 26 for the private preview. The core schema,
+backend, frontend, configuration, and focused automated tests are implemented.
+The backlog item remains incomplete until a real Clerk development instance and
+the eventual hosted configuration have been verified.
 
 ## Selected Approach
 

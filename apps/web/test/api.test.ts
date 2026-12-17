@@ -11,6 +11,7 @@ import {
   listNotes,
   renameCollection,
   replaceNoteCollections,
+  setAuthenticationFailureHandler,
   updateNote,
   uploadAttachment,
 } from "../src/api";
@@ -90,6 +91,7 @@ class FakeXMLHttpRequest {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   FakeXMLHttpRequest.instances.length = 0;
 });
 
@@ -216,6 +218,35 @@ describe("notes API client", () => {
     await expect(listNotes()).rejects.toThrow("Request failed with status 500");
   });
 
+  it("reports authentication failures to the application boundary", async () => {
+    const handler = vi.fn();
+    const clearHandler = setAuthenticationFailureHandler(handler);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 403 })),
+    );
+
+    await expect(listNotes()).rejects.toThrow("Request failed with status 403");
+    expect(handler).toHaveBeenCalledWith(403);
+    clearHandler();
+  });
+
+  it("uses same-origin cookies without a development header in Clerk mode", async () => {
+    vi.stubEnv("VITE_AUTH_MODE", "clerk");
+    vi.resetModules();
+    const clerkApi = await import("../src/api");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ notes: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(clerkApi.listNotes()).resolves.toEqual({ notes: [] });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/notes",
+      expect.objectContaining({ credentials: "same-origin", headers: {} }),
+    );
+  });
+
   it("loads the runtime attachment policy", async () => {
     const policy = {
       maxSizeBytes: 4096,
@@ -255,6 +286,7 @@ describe("notes API client", () => {
     expect(xhr.requestHeaders.get("x-development-user-id")).toBe(
       "00000000-0000-4000-8000-000000000001",
     );
+    expect(xhr.withCredentials).toBe(true);
     expect((xhr.body as FormData).get("file")).toEqual(file);
   });
 
@@ -267,6 +299,7 @@ describe("notes API client", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/notes/${attachment.id}/content`,
       {
+        credentials: "same-origin",
         headers: {
           "x-development-user-id": "00000000-0000-4000-8000-000000000001",
         },
