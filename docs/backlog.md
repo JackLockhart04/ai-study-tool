@@ -22,14 +22,15 @@ This checklist defines the work required for the first hosted release. Adding it
 
 ### 25. Select the hosting topology and providers
 
-- [ ] Choose a host for the static frontend production build.
-- [ ] Choose a host that can run the existing backend container and its health check.
-- [ ] Choose a managed PostgreSQL provider that supports encrypted connections and a US East region on its free tier, with a practical path to add backups later.
-- [ ] Choose durable attachment storage: a persistent mounted volume for the smallest initial change or object storage for stronger portability.
-- [ ] Decide whether the frontend and API will share an origin through an `/api` route or use separate origins with an explicit CORS policy.
-- [ ] Use free provider-assigned URLs and confirm that no domain registration, DNS service, or other required component creates a monthly cost.
-- [ ] Confirm service limits, sleep behavior, outbound networking, volume persistence, and data-transfer limits are reasonable for light private-preview usage.
-- [ ] Document the selected topology, provider responsibilities, $0 cost, future backup path, and known free-tier limitations in the architecture documentation.
+- [x] Host the frontend production build as a free Render static site.
+- [x] Run the existing backend container and `/health` check as a free Render web service in Virginia.
+- [x] Use Neon Free PostgreSQL in AWS US East (N. Virginia) with encrypted connections and a future export or backup path.
+- [x] Store attachment contents in private, S3-compatible Neon Object Storage rather than the backend's ephemeral filesystem.
+- [x] Give the browser one origin by rewriting frontend `/api/*` requests to the separately deployed Render backend; verify authenticated requests and 25 MiB uploads through the rewrite.
+- [x] Use free Render-provided `onrender.com` URLs and no purchased domain or separately managed DNS.
+- [x] Keep the Render account without a payment method so allowance exhaustion suspends service instead of creating a charge.
+- [x] Accept Render cold starts and the documented free limits for light preview usage: 5 GB shared outbound bandwidth, 1 GB Neon PostgreSQL storage, 5 GB Neon egress, and 5 GB Neon Object Storage.
+- [x] Record provider responsibilities, $0 cost controls, portability path, and known limitations in the architecture documentation, and recheck provider terms before provisioning.
 
 ### 26. Add hosted authentication
 

@@ -91,3 +91,37 @@ release.
 The private preview must support sign-in and sign-out, collection management,
 manual-note creation and editing, attachment-note upload, preview, download,
 and deletion, and following inline note links.
+
+### Private Preview Topology
+
+The private preview will use two providers:
+
+| Responsibility      | Provider and service                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| React frontend      | Render free static site on its generated `onrender.com` URL                    |
+| Fastify backend     | Render free Docker web service in Virginia on its generated `onrender.com` URL |
+| PostgreSQL          | Neon Free in AWS US East (N. Virginia)                                         |
+| Attachment contents | Private Neon Object Storage bucket in the same project and region              |
+
+The browser will use the frontend's origin for both the site and API. The Render
+static site will rewrite `/api/*` to the backend service's public URL, removing
+the `/api` prefix, before applying the React single-page application fallback.
+This keeps the existing frontend API base URL, avoids cross-origin browser
+requests, and leaves the backend independently deployable. The rewrite must be
+verified with authenticated requests and the configured 25 MiB attachment
+limit before opening the preview.
+
+The backend filesystem remains ephemeral. Attachment contents will use Neon's
+S3-compatible object-storage interface rather than a Render disk, while
+PostgreSQL metadata will use an encrypted Neon connection. Standard PostgreSQL
+and S3 interfaces preserve a path to exports, backups, or different providers
+later without making those features part of the first preview.
+
+The selected services cost $0 only while their free limits are respected. The
+Render account must have no payment method so exhausted bandwidth or build
+allowances suspend service instead of creating a charge. The expected preview
+limits are one sleeping Render web service, approximately one-minute cold
+starts after 15 idle minutes, 5 GB of shared monthly Render outbound bandwidth,
+1 GB of Neon PostgreSQL storage, 5 GB of Neon egress, and 5 GB of Neon Object
+Storage. Provider terms were checked on December 17, 2026 and must be checked
+again before provisioning and before inviting users.
