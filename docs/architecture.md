@@ -167,8 +167,9 @@ bucket, and a Neon credential scoped to `storage:read` and `storage:write`.
 These values are runtime deployment secrets except for the bucket name,
 endpoint, and region. The Neon project is named `ai-study-tool` and will be
 provisioned with its private bucket in AWS US East (N. Virginia). Persistence
-will be verified by retrieving an uploaded attachment after the Render backend
-is restarted or replaced.
+is verified during implementation by retrieving an uploaded attachment after
+the local backend container is replaced while it uses Neon Object Storage. The
+same check must be repeated after the Render backend is deployed.
 
 The selected services cost $0 only while their free limits are respected. The
 Render account must have no payment method so exhausted bandwidth or build

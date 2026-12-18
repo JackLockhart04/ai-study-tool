@@ -65,12 +65,12 @@ provisioned in AWS US East (N. Virginia), with a credential scoped to
 `storage:read` and `storage:write`, then complete a real restart or replacement
 persistence check before marking this item complete.
 
-- [ ] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
-- [ ] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
-- [ ] Configure storage credentials as deployment secrets and grant only the required permissions.
-- [ ] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
-- [ ] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
-- [ ] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
+- [x] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
+- [x] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
+- [x] Configure storage credentials as deployment secrets and grant only the required permissions.
+- [x] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
+- [x] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
+- [x] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
 
 ### 28. Prepare hosted configuration and packaging
 

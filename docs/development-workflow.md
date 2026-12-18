@@ -248,6 +248,15 @@ backend, and confirm that preview and download still return the same content.
 This verification does not create a backup or recovery guarantee for the
 private preview.
 
+The initial storage verification completed on December 18, 2026, against the
+`ai-study-tool` project's `production` branch. The private `attachments` bucket
+and its branch-scoped credential were limited to `storage:read` and
+`storage:write`. A PDF uploaded through the backend API used a server-generated
+`attachments/<uuid>` key, downloaded with the same SHA-256 hash before and
+after the local backend container was replaced, and was removed when its note
+was deleted. The bucket was empty after cleanup. Repeat this replacement check
+after the Render backend is deployed as part of the private-preview smoke test.
+
 ## First Cloud Deployment
 
 The first cloud deployment should be created after the project has:
