@@ -5,6 +5,8 @@ const repositoryRoot = process.cwd();
 const databaseUrl = `postgresql://ai_study_tool:ai_study_tool@127.0.0.1:${e2eEnvironment.postgresPort}/ai_study_tool`;
 const composeEnvironment = {
   ...process.env,
+  AUTH_MODE: "development",
+  ATTACHMENT_STORAGE_PROVIDER: "local",
   COMPOSE_PROJECT_NAME: e2eEnvironment.composeProjectName,
   POSTGRES_PORT: String(e2eEnvironment.postgresPort),
   SERVER_PORT: String(e2eEnvironment.serverPort),
