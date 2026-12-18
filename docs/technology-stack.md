@@ -57,8 +57,14 @@ The MCP interface will be hosted by the existing backend and remain compatible w
 - **PostgreSQL** as the primary database in local and hosted environments.
 - **Drizzle ORM** for database queries, schema definitions, and migrations.
 - **Persistent local file storage** for attachment-note contents, mounted outside the backend container and selected through configuration.
+- **Neon Object Storage** as the private hosted attachment store.
+- **AWS SDK for JavaScript S3 client** as the portable interface to Neon Object Storage.
 
 PostgreSQL will store notes, note types, collection memberships, file metadata, and knowledge-map relationships, but not uploaded file contents. Manual note bodies will carry stable note-ID link tokens; links are directional from the containing note to the referenced note. A separate graph or vector database will only be considered if a demonstrated requirement cannot be handled well by the primary database.
+
+Local storage remains the default for development and tests. Production uses
+the S3-compatible provider and keeps object access behind the backend rather
+than exposing storage credentials or direct bucket URLs to the browser.
 
 ## Testing
 
@@ -81,7 +87,6 @@ The following choices will be made later when their requirements are clearer:
 - Embedding models and semantic search technology.
 - Initial MCP tools and authorization scopes.
 - Authentication for remote MCP clients.
-- Hosted file-storage implementation details beyond the selected Neon Object Storage provider.
 - Document text-extraction, presentation parsing, and OCR tools.
 - Rich-text editing and its editor library.
 - Cloud hosting providers.

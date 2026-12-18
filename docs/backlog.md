@@ -49,6 +49,22 @@ local Clerk integration, and focused automated verification are complete.
 
 ### 27. Make attachment storage hosting-safe
 
+This item is selected for implementation. Keep local filesystem storage for
+development and tests, and add an S3-compatible implementation using
+`@aws-sdk/client-s3` for the hosted environment. Production must require the
+S3 storage provider. Use a private Neon Object Storage bucket named
+`attachments`, store objects under server-generated `attachments/<uuid>` keys,
+and keep preview and download traffic authorized and proxied through the
+backend. Uploads may use ephemeral backend disk only for temporary validation
+and must clean it up on success or failure.
+
+Configure the hosted client explicitly with `AWS_ENDPOINT_URL_S3`,
+`AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and
+`ATTACHMENT_STORAGE_BUCKET`. Provision the first Neon project in AWS US East
+(N. Virginia) with a credential scoped to `storage:read` and `storage:write`,
+then complete a real restart or replacement persistence check before marking
+this item complete.
+
 - [ ] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
 - [ ] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
 - [ ] Configure storage credentials as deployment secrets and grant only the required permissions.

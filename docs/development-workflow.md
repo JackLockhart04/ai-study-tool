@@ -219,6 +219,34 @@ The application will follow these rules from the beginning:
 - Frontend, backend, database, and storage locations will be configurable.
 - Backend operations will be designed around an authenticated user so multi-user data isolation can be added without restructuring the application.
 
+### Hosted attachment storage
+
+Local development and automated tests continue to use persistent local file
+storage. The hosted backend selects an S3-compatible provider and must not use
+its ephemeral filesystem for durable attachment content. Production storage is
+configured with these runtime values:
+
+```text
+ATTACHMENT_STORAGE_PROVIDER=s3
+ATTACHMENT_STORAGE_BUCKET=attachments
+AWS_ENDPOINT_URL_S3=<Neon branch storage endpoint>
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=<Neon credential token ID>
+AWS_SECRET_ACCESS_KEY=<Neon credential S3 secret>
+```
+
+Create the Neon project in AWS US East (N. Virginia), create a private
+`attachments` bucket, and issue a dedicated credential with `storage:read` and
+`storage:write` scopes. Store the access key and secret only in protected
+backend runtime configuration. The backend passes all values explicitly to the
+S3 client and uses path-style addressing required by Neon Object Storage.
+
+Attachment preview and download remain backend-proxied. To verify hosted
+persistence, upload a non-sensitive supported file, restart or replace the
+backend, and confirm that preview and download still return the same content.
+This verification does not create a backup or recovery guarantee for the
+private preview.
+
 ## First Cloud Deployment
 
 The first cloud deployment should be created after the project has:
