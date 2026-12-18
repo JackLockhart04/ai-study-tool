@@ -10,8 +10,8 @@ the eventual hosted configuration have been verified.
 - Use Clerk Hobby as the hosted identity provider.
 - Start with email one-time-code sign-in while leaving other Clerk sign-in
   methods available for later configuration.
-- Let Clerk manage normal sign-up and sign-in without an application-owned
-  allowlist or invitation store.
+- Use Clerk Invite-only mode and let Clerk manage invitations, sign-up, and
+  sign-in without an application-owned allowlist or invitation store.
 - Use Clerk's short-lived signed session token through the same-origin cookie
   sent to `/api/*`. Do not store authentication tokens in browser storage or
   add an application-managed session table.
@@ -20,7 +20,8 @@ the eventual hosted configuration have been verified.
 
 ## Request and Identity Flow
 
-1. A user signs up or signs in through Clerk with an email one-time code.
+1. An invited user accepts the Clerk invitation and signs in with an email
+   one-time code.
 2. Clerk establishes the browser session on the Render frontend origin.
 3. The browser calls same-origin `/api/*` routes, and the Render rewrite
    forwards the request and its session cookie to the Fastify service.

@@ -110,11 +110,12 @@ VITE_AUTH_MODE=clerk
 VITE_CLERK_PUBLISHABLE_KEY=<development publishable key>
 ```
 
-Configure Clerk for normal email one-time-code sign-up and sign-in. The
-application does not maintain an email allowlist or invitation store. Restart
-both `pnpm local:up` and `pnpm web:dev` after changing modes. Clerk secrets
-belong only in backend runtime configuration; never prefix the secret key with
-`VITE_` or commit it.
+Configure Clerk for Invite-only access with email one-time-code sign-in. Create
+and revoke preview invitations in the Clerk Dashboard; the application does not
+maintain a second email allowlist or invitation store. Restart both
+`pnpm local:up` and `pnpm web:dev` after changing modes. Clerk secrets belong
+only in backend runtime configuration; never prefix the secret key with `VITE_`
+or commit it.
 
 Stop the frontend with Ctrl+C. Stop the containers without deleting application
 data or uploaded files:

@@ -95,11 +95,11 @@ and deletion, and following inline note links.
 ### Private Preview Authentication
 
 Clerk Hobby will provide browser authentication for the private preview. The
-initial sign-in method is an email one-time code. Clerk will own normal sign-up,
-sign-in, and session behavior. The application will not maintain an email
-allowlist or a separate invitation gate; any user who successfully authenticates
-through the configured Clerk instance may use the application. The preview URL
-will remain intentionally unpromoted while the release is limited in scope.
+initial sign-in method is an email one-time code, and Clerk will run in
+Invite-only access mode. Clerk owns invitations, sign-up, sign-in, and session
+behavior. The application does not duplicate that boundary with an email
+allowlist or invitation store; any user who successfully authenticates through
+the configured Clerk instance may use the application.
 
 The browser will use Clerk's short-lived signed session token through the
 same-origin cookie sent to `/api/*`. The application will not store tokens in
