@@ -165,10 +165,10 @@ success and failure. Durable attachment content exists only in object storage.
 The S3 client is configured explicitly with the branch endpoint, region,
 bucket, and a Neon credential scoped to `storage:read` and `storage:write`.
 These values are runtime deployment secrets except for the bucket name,
-endpoint, and region. The first Neon project and private bucket will be
-provisioned in AWS US East (N. Virginia), and persistence will be verified by
-retrieving an uploaded attachment after the Render backend is restarted or
-replaced.
+endpoint, and region. The Neon project is named `ai-study-tool` and will be
+provisioned with its private bucket in AWS US East (N. Virginia). Persistence
+will be verified by retrieving an uploaded attachment after the Render backend
+is restarted or replaced.
 
 The selected services cost $0 only while their free limits are respected. The
 Render account must have no payment method so exhausted bandwidth or build

@@ -235,11 +235,12 @@ AWS_ACCESS_KEY_ID=<Neon credential token ID>
 AWS_SECRET_ACCESS_KEY=<Neon credential S3 secret>
 ```
 
-Create the Neon project in AWS US East (N. Virginia), create a private
-`attachments` bucket, and issue a dedicated credential with `storage:read` and
-`storage:write` scopes. Store the access key and secret only in protected
-backend runtime configuration. The backend passes all values explicitly to the
-S3 client and uses path-style addressing required by Neon Object Storage.
+Use the Neon project named `ai-study-tool` in AWS US East (N. Virginia), create
+a private `attachments` bucket, and issue a dedicated credential with
+`storage:read` and `storage:write` scopes. Store the access key and secret only
+in protected backend runtime configuration. The backend passes all values
+explicitly to the S3 client and uses path-style addressing required by Neon
+Object Storage.
 
 Attachment preview and download remain backend-proxied. To verify hosted
 persistence, upload a non-sensitive supported file, restart or replace the
