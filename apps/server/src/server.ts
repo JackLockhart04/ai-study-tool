@@ -1,7 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { createClerkClient } from "@clerk/fastify";
 import { buildApp } from "./app.js";
-import { createLocalAttachmentStorage } from "./attachments/storage.js";
+import {
+  createLocalAttachmentStorage,
+  createS3AttachmentStorage,
+} from "./attachments/storage.js";
 import { loadConfig } from "./config.js";
 import { createCollectionService } from "./collections/service.js";
 import { createDatabase } from "./db/client.js";
@@ -11,14 +14,33 @@ import { createNoteService } from "./notes/service.js";
 
 const config = loadConfig();
 const database = createDatabase(config.DATABASE_URL);
-const attachmentStorage = createLocalAttachmentStorage(
-  config.ATTACHMENT_STORAGE_PATH,
-  config.ATTACHMENT_MAX_SIZE_BYTES,
-);
 function required(value: string | undefined, name: string): string {
   if (!value) throw new Error(`${name} is required`);
   return value;
 }
+
+const attachmentStorage =
+  config.ATTACHMENT_STORAGE_PROVIDER === "s3"
+    ? createS3AttachmentStorage(
+        {
+          endpoint: required(config.AWS_ENDPOINT_URL_S3, "AWS_ENDPOINT_URL_S3"),
+          region: required(config.AWS_REGION, "AWS_REGION"),
+          accessKeyId: required(config.AWS_ACCESS_KEY_ID, "AWS_ACCESS_KEY_ID"),
+          secretAccessKey: required(
+            config.AWS_SECRET_ACCESS_KEY,
+            "AWS_SECRET_ACCESS_KEY",
+          ),
+          bucket: required(
+            config.ATTACHMENT_STORAGE_BUCKET,
+            "ATTACHMENT_STORAGE_BUCKET",
+          ),
+        },
+        config.ATTACHMENT_MAX_SIZE_BYTES,
+      )
+    : createLocalAttachmentStorage(
+        config.ATTACHMENT_STORAGE_PATH,
+        config.ATTACHMENT_MAX_SIZE_BYTES,
+      );
 
 const clerkPublishableKey =
   config.AUTH_MODE === "clerk"

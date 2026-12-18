@@ -15,6 +15,7 @@ const configSchema = z
     HOST: z.string().min(1).default("0.0.0.0"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
     DATABASE_URL: z.string().url(),
+    ATTACHMENT_STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
     ATTACHMENT_STORAGE_PATH: z.string().min(1).default("./data/attachments"),
     ATTACHMENT_MAX_SIZE_BYTES: z.coerce
       .number()
@@ -22,6 +23,11 @@ const configSchema = z
       .positive()
       .max(2_147_483_647)
       .default(defaultAttachmentMaximumSizeBytes),
+    ATTACHMENT_STORAGE_BUCKET: optionalNonEmptyString,
+    AWS_ENDPOINT_URL_S3: optionalNonEmptyString,
+    AWS_REGION: optionalNonEmptyString,
+    AWS_ACCESS_KEY_ID: optionalNonEmptyString,
+    AWS_SECRET_ACCESS_KEY: optionalNonEmptyString,
     AUTH_MODE: z.enum(["development", "clerk"]).optional(),
     CLERK_PUBLISHABLE_KEY: optionalNonEmptyString,
     CLERK_SECRET_KEY: optionalNonEmptyString,
@@ -39,6 +45,43 @@ const configSchema = z
         path: ["AUTH_MODE"],
         message: "must be clerk in production",
       });
+    }
+    if (
+      config.NODE_ENV === "production" &&
+      config.ATTACHMENT_STORAGE_PROVIDER !== "s3"
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["ATTACHMENT_STORAGE_PROVIDER"],
+        message: "must be s3 in production",
+      });
+    }
+    if (config.ATTACHMENT_STORAGE_PROVIDER === "s3") {
+      for (const key of [
+        "ATTACHMENT_STORAGE_BUCKET",
+        "AWS_ENDPOINT_URL_S3",
+        "AWS_REGION",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+      ] as const) {
+        if (!config[key]) {
+          context.addIssue({
+            code: "custom",
+            path: [key],
+            message: "is required when attachment storage uses s3",
+          });
+        }
+      }
+      if (
+        config.AWS_ENDPOINT_URL_S3 &&
+        !z.url().safeParse(config.AWS_ENDPOINT_URL_S3).success
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["AWS_ENDPOINT_URL_S3"],
+          message: "must be a valid URL",
+        });
+      }
     }
     if (authMode === "clerk") {
       for (const key of [
