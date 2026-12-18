@@ -38,7 +38,6 @@ const clerkClient =
 const hostedUsers = clerkClient
   ? createHostedUserService(database.db, {
       provider: "clerk",
-      allowedEmails: config.HOSTED_AUTH_ALLOWED_EMAILS,
       getProfile: async (subject) => {
         const profile = await clerkClient.users.getUser(subject);
         const primaryEmail = profile.emailAddresses.find(
@@ -50,9 +49,6 @@ const hostedUsers = clerkClient
             [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
             primaryEmail?.emailAddress ||
             "Preview user",
-          primaryEmail: primaryEmail?.emailAddress ?? null,
-          primaryEmailVerified:
-            primaryEmail?.verification?.status === "verified",
         };
       },
     })

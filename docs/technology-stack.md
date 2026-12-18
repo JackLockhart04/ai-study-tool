@@ -37,11 +37,11 @@ The REST API and future MCP interface will use the same backend application logi
   and sign-out.
 - **Clerk Fastify SDK** for server-side session validation.
 
-Clerk will run in Invite-only mode. Same-origin API requests will carry Clerk's
+Clerk will manage normal sign-up and sign-in without an application-owned email
+allowlist or invitation store. Same-origin API requests will carry Clerk's
 short-lived signed session token in a cookie, and the backend will map its
-verified provider subject to the application's internal user UUID. An
-application-owned email allowlist supplies an additional admission boundary.
-Hosted authentication details are recorded in the
+verified provider subject to the application's internal user UUID. Hosted
+authentication details are recorded in the
 [hosted authentication plan](hosted-authentication-plan.md).
 
 ## MCP

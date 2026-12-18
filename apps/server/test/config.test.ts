@@ -20,7 +20,6 @@ describe("server configuration", () => {
       ATTACHMENT_MAX_SIZE_BYTES: defaultAttachmentMaximumSizeBytes,
       AUTH_MODE: "development",
       CLERK_AUTHORIZED_PARTIES: [],
-      HOSTED_AUTH_ALLOWED_EMAILS: [],
     });
   });
 
@@ -43,7 +42,6 @@ describe("server configuration", () => {
       ATTACHMENT_MAX_SIZE_BYTES: 4096,
       AUTH_MODE: "development",
       CLERK_AUTHORIZED_PARTIES: [],
-      HOSTED_AUTH_ALLOWED_EMAILS: [],
     });
   });
 
@@ -56,12 +54,10 @@ describe("server configuration", () => {
         CLERK_SECRET_KEY: "sk_test_example",
         CLERK_AUTHORIZED_PARTIES:
           "https://study-tool.onrender.com, https://study-tool.onrender.com",
-        HOSTED_AUTH_ALLOWED_EMAILS: " Owner@Example.com,friend@example.com ",
       }),
     ).toMatchObject({
       AUTH_MODE: "clerk",
       CLERK_AUTHORIZED_PARTIES: ["https://study-tool.onrender.com"],
-      HOSTED_AUTH_ALLOWED_EMAILS: ["owner@example.com", "friend@example.com"],
     });
   });
 
@@ -78,17 +74,6 @@ describe("server configuration", () => {
         CLERK_PUBLISHABLE_KEY: "pk_test_example",
         CLERK_SECRET_KEY: "sk_test_example",
         CLERK_AUTHORIZED_PARTIES: "not-a-url",
-        HOSTED_AUTH_ALLOWED_EMAILS: "owner@example.com",
-      },
-    ],
-    [
-      "an invalid allowlist email",
-      {
-        AUTH_MODE: "clerk",
-        CLERK_PUBLISHABLE_KEY: "pk_test_example",
-        CLERK_SECRET_KEY: "sk_test_example",
-        CLERK_AUTHORIZED_PARTIES: "http://localhost:5173",
-        HOSTED_AUTH_ALLOWED_EMAILS: "not-an-email",
       },
     ],
   ])("rejects %s", (_case, override) => {

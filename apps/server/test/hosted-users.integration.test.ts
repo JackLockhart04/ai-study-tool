@@ -21,16 +21,12 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
   const database = createDatabase(testDatabaseUrl);
   const createdUserIds: string[] = [];
 
-  function createService(
-    profiles: HostedUserProfile[],
-    allowedEmails: string[],
-  ) {
+  function createService(profiles: HostedUserProfile[]) {
     const profilesBySubject = new Map(
       profiles.map((profile) => [profile.subject, profile]),
     );
     return createHostedUserService(database.db, {
       provider: "clerk",
-      allowedEmails,
       getProfile: async (subject) => {
         const profile = profilesBySubject.get(subject);
         if (!profile) throw new Error("Missing hosted profile fixture");
@@ -43,8 +39,6 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
     return {
       subject: `clerk-${randomUUID()}`,
       displayName: email.split("@")[0] ?? "Preview user",
-      primaryEmail: email,
-      primaryEmailVerified: true,
     };
   }
 
@@ -62,7 +56,7 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
 
   it("provisions one internal user and General collection idempotently", async () => {
     const hostedProfile = profile("Owner@Example.com");
-    const service = createService([hostedProfile], ["owner@example.com"]);
+    const service = createService([hostedProfile]);
 
     const [first, repeated] = await Promise.all([
       service.resolve(hostedProfile.subject),
@@ -80,15 +74,18 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
     expect(result?.count).toBe(1);
   });
 
-  it.each([
-    ["an email outside the allowlist", "friend@example.com", true],
-    ["an unverified email", "owner@example.com", false],
-  ])("rejects %s without creating a user", async (_case, email, verified) => {
-    const hostedProfile = { ...profile(email), primaryEmailVerified: verified };
-    const service = createService([hostedProfile], ["owner@example.com"]);
+  it("rejects a profile that does not match the authenticated subject", async () => {
+    const hostedProfile = profile("owner@example.com");
+    const service = createHostedUserService(database.db, {
+      provider: "clerk",
+      getProfile: async () => ({
+        ...hostedProfile,
+        subject: "different-clerk-subject",
+      }),
+    });
 
     await expect(service.resolve(hostedProfile.subject)).rejects.toMatchObject({
-      statusCode: 403,
+      statusCode: 401,
     });
     const [created] = await database.db
       .select({ id: users.id })
@@ -99,7 +96,7 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
 
   it("rejects a disabled user without deleting their data", async () => {
     const hostedProfile = profile("owner@example.com");
-    const service = createService([hostedProfile], ["owner@example.com"]);
+    const service = createService([hostedProfile]);
     const created = await service.resolve(hostedProfile.subject);
     createdUserIds.push(created.id);
     await database.db
@@ -120,10 +117,7 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
   it("keeps two hosted users isolated through the existing service scope", async () => {
     const firstProfile = profile("owner@example.com");
     const secondProfile = profile("friend@example.com");
-    const service = createService(
-      [firstProfile, secondProfile],
-      ["owner@example.com", "friend@example.com"],
-    );
+    const service = createService([firstProfile, secondProfile]);
     const [first, second] = await Promise.all([
       service.resolve(firstProfile.subject),
       service.resolve(secondProfile.subject),

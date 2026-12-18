@@ -26,16 +26,12 @@ const configSchema = z
     CLERK_PUBLISHABLE_KEY: optionalNonEmptyString,
     CLERK_SECRET_KEY: optionalNonEmptyString,
     CLERK_AUTHORIZED_PARTIES: z.string().optional(),
-    HOSTED_AUTH_ALLOWED_EMAILS: z.string().optional(),
   })
   .transform((config, context) => {
     const authMode =
       config.AUTH_MODE ??
       (config.NODE_ENV === "production" ? "clerk" : "development");
     const authorizedParties = parseList(config.CLERK_AUTHORIZED_PARTIES);
-    const allowedEmails = parseList(config.HOSTED_AUTH_ALLOWED_EMAILS).map(
-      (email) => email.toLowerCase(),
-    );
 
     if (config.NODE_ENV === "production" && authMode !== "clerk") {
       context.addIssue({
@@ -64,22 +60,6 @@ const configSchema = z
           message: "must contain at least one origin",
         });
       }
-      if (allowedEmails.length === 0) {
-        context.addIssue({
-          code: "custom",
-          path: ["HOSTED_AUTH_ALLOWED_EMAILS"],
-          message: "must contain at least one email",
-        });
-      }
-      for (const email of allowedEmails) {
-        if (!z.email().safeParse(email).success) {
-          context.addIssue({
-            code: "custom",
-            path: ["HOSTED_AUTH_ALLOWED_EMAILS"],
-            message: `contains an invalid email: ${email}`,
-          });
-        }
-      }
       for (const party of authorizedParties) {
         if (!z.url().safeParse(party).success) {
           context.addIssue({
@@ -95,7 +75,6 @@ const configSchema = z
       ...config,
       AUTH_MODE: authMode,
       CLERK_AUTHORIZED_PARTIES: authorizedParties,
-      HOSTED_AUTH_ALLOWED_EMAILS: allowedEmails,
     };
   });
 

@@ -40,7 +40,7 @@ checkboxes open until the corresponding implementation and focused verification
 are complete.
 
 - [ ] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
-- [ ] Restrict the private preview to an explicit allowlist or invitation mechanism for the owner and approved test users.
+- [ ] Use Clerk-managed sign-up and sign-in without an application-owned allowlist or invitation store.
 - [ ] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
 - [ ] Replace the frontend's development-user header with the selected hosted sign-in and authentication flow.
 - [ ] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.

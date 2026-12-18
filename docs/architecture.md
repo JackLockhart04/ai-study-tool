@@ -95,11 +95,11 @@ and deletion, and following inline note links.
 ### Private Preview Authentication
 
 Clerk Hobby will provide browser authentication for the private preview. The
-initial sign-in method is an email one-time code. Clerk will run in Invite-only
-mode, and the backend will also require the provider profile's verified primary
-email to appear in application-owned deployment configuration. This second
-check keeps admission fail-closed and independently testable without relying on
-Clerk's paid production allowlist feature.
+initial sign-in method is an email one-time code. Clerk will own normal sign-up,
+sign-in, and session behavior. The application will not maintain an email
+allowlist or a separate invitation gate; any user who successfully authenticates
+through the configured Clerk instance may use the application. The preview URL
+will remain intentionally unpromoted while the release is limited in scope.
 
 The browser will use Clerk's short-lived signed session token through the
 same-origin cookie sent to `/api/*`. The application will not store tokens in
@@ -108,15 +108,15 @@ session and authorized frontend origin, map the stable Clerk subject to an
 internal user UUID, and pass that internal user to the existing user-scoped
 services. It will never accept a client-supplied internal user ID.
 
-An approved identity without an internal mapping will be provisioned on its
-first authenticated request. User creation, identity mapping, and General
+An authenticated identity without an internal mapping will be provisioned on
+its first API request. User creation, identity mapping, and General
 collection creation will be transactional and idempotent. Hosted identities
 will use provider-neutral provider-and-subject fields; email is used for initial
 admission rather than as the durable ownership key.
 
 Missing, invalid, and expired sessions return an unauthenticated response and
-lead the frontend back to sign-in. A valid but unapproved or disabled identity
-is denied without deleting its internal user or study data. Clerk's fixed
+lead the frontend back to sign-in. A disabled identity is denied without
+deleting its internal user or study data. Clerk's fixed
 seven-day Hobby session lifetime is accepted for this preview. The existing
 development identity remains available outside production and remains rejected
 as an identity mechanism in production.

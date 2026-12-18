@@ -8,8 +8,6 @@ type Database = ReturnType<typeof createDatabase>["db"];
 export interface HostedUserProfile {
   subject: string;
   displayName: string;
-  primaryEmail: string | null;
-  primaryEmailVerified: boolean;
 }
 
 export interface HostedUserService {
@@ -20,20 +18,13 @@ function httpError(statusCode: number, message: string) {
   return Object.assign(new Error(message), { statusCode });
 }
 
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
 export function createHostedUserService(
   database: Database,
   options: {
     provider: string;
-    allowedEmails: readonly string[];
     getProfile: (subject: string) => Promise<HostedUserProfile>;
   },
 ): HostedUserService {
-  const allowedEmails = new Set(options.allowedEmails.map(normalizeEmail));
-
   async function findUser(subject: string) {
     const [user] = await database
       .select({
@@ -67,16 +58,8 @@ export function createHostedUserService(
       if (existing) return existing;
 
       const profile = await options.getProfile(subject);
-      const email = profile.primaryEmail
-        ? normalizeEmail(profile.primaryEmail)
-        : null;
-      if (
-        profile.subject !== subject ||
-        !profile.primaryEmailVerified ||
-        !email ||
-        !allowedEmails.has(email)
-      ) {
-        throw httpError(403, "Account is not approved for this preview");
+      if (profile.subject !== subject) {
+        throw httpError(401, "Hosted identity does not match the session");
       }
 
       try {

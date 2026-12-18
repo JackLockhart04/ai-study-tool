@@ -22,9 +22,9 @@ mode.
 In Clerk mode, the browser sends Clerk's signed session token in a same-origin
 cookie. The backend validates the session and its authorized-party claim, then
 maps the stable Clerk user subject to an internal user UUID. The first request
-from an invited, allowlisted, verified email creates the internal user and
-General collection in one transaction. A valid but unapproved or disabled
-identity receives `403`; a missing or invalid session receives `401`.
+from any successfully authenticated Clerk user creates the internal user and
+General collection in one transaction. A disabled identity receives `403`; a
+missing or invalid session receives `401`.
 
 All collection, note, membership, and file operations are scoped to the current
 user. A request cannot select a user through its body, URL, or a client-supplied

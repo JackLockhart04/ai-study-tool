@@ -46,8 +46,7 @@ function HostedApplication() {
             <section className="max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
               <h1 className="text-2xl font-semibold">Access unavailable</h1>
               <p className="mt-3 text-slate-300">
-                This account is not approved for the private preview or has been
-                disabled.
+                This account has been disabled.
               </p>
               <div className="mt-6">{signOutButton}</div>
             </section>
