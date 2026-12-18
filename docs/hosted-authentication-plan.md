@@ -1,9 +1,9 @@
 # Hosted Authentication Plan
 
-This plan covers backlog item 26 for the private preview. The core schema,
-backend, frontend, configuration, and focused automated tests are implemented.
-The backlog item remains incomplete until a real Clerk development instance and
-the eventual hosted configuration have been verified.
+This plan records the completed implementation decisions for backlog item 26.
+The core schema, backend, frontend, configuration, Clerk development-instance
+flow, and focused automated tests have been verified. Production Clerk and
+Render verification remains part of backlog item 31.
 
 ## Selected Approach
 
@@ -115,9 +115,10 @@ not call Clerk's live service from the regular unit or integration suite. Only
 update the existing end-to-end workflow if the authentication integration
 breaks it.
 
-Before inviting preview users, verify the real Clerk production instance,
-invitation flow, email code, seven-day expiration behavior, sign-out, Render
-rewrite cookie forwarding, and backend authorized-party configuration.
+Backlog item 31 tracks the remaining hosted-only verification of the real Clerk
+production instance, invitation and email-code flow, seven-day expiration
+behavior, sign-out, Render rewrite cookie forwarding, and backend
+authorized-party configuration.
 
 ## Implementation Order
 

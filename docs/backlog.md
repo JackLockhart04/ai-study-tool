@@ -35,18 +35,17 @@ This checklist defines the work required for the first hosted release. Adding it
 ### 26. Add hosted authentication
 
 The approved implementation decisions and sequence are recorded in the
-[hosted authentication plan](hosted-authentication-plan.md). Keep these
-checkboxes open until the corresponding implementation and focused verification
-are complete.
+[hosted authentication plan](hosted-authentication-plan.md). The implementation,
+local Clerk integration, and focused automated verification are complete.
 
-- [ ] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
-- [ ] Restrict registration through Clerk Invite-only mode without an application-owned allowlist or invitation store.
-- [ ] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
-- [ ] Replace the frontend's development-user header with the selected hosted sign-in and authentication flow.
-- [ ] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.
-- [ ] Keep the existing development identity available only outside production.
-- [ ] Define sign-out, session expiration, account-disabled, and unauthenticated behavior.
-- [ ] Add focused tests for authentication failures, identity mapping, invitation restrictions, and isolation between two hosted users.
+- [x] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
+- [x] Restrict registration through Clerk Invite-only mode without an application-owned allowlist or invitation store.
+- [x] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
+- [x] Replace the frontend's development-user header with the selected hosted sign-in and authentication flow.
+- [x] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.
+- [x] Keep the existing development identity available only outside production.
+- [x] Define sign-out, session expiration, account-disabled, and unauthenticated behavior.
+- [x] Add focused tests for authentication failures, identity mapping, invitation restrictions, and isolation between two hosted users.
 
 ### 27. Make attachment storage hosting-safe
 
@@ -86,8 +85,8 @@ are complete.
 
 ### 31. Verify the private-preview deployment
 
-- [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, and the backend health endpoint from outside the hosting platform.
-- [ ] Verify sign-in, sign-out, session expiration, and unauthenticated behavior.
+- [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, the `/api/*` rewrite with authenticated cookie forwarding, and the backend health endpoint from outside the hosting platform.
+- [ ] Verify the production Clerk instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
 - [ ] Verify collection creation, rename, deletion, and General collection invariants.
 - [ ] Verify manual-note creation and editing, inline links, attachment upload, preview, download, and deletion.
 - [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
