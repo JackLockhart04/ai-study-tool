@@ -22,6 +22,7 @@ export default defineConfig({
     command: `pnpm --filter @ai-study-tool/web exec vite --host 127.0.0.1 --port ${e2eEnvironment.webPort}`,
     url: webUrl,
     env: {
+      VITE_AUTH_MODE: "development",
       VITE_PROXY_TARGET: `http://127.0.0.1:${e2eEnvironment.serverPort}`,
       VITE_DEVELOPMENT_USER_ID: "00000000-0000-4000-8000-000000000001",
     },

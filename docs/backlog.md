@@ -49,12 +49,28 @@ local Clerk integration, and focused automated verification are complete.
 
 ### 27. Make attachment storage hosting-safe
 
-- [ ] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
-- [ ] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
-- [ ] Configure storage credentials as deployment secrets and grant only the required permissions.
-- [ ] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
-- [ ] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
-- [ ] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
+Implementation and initial Neon verification are complete. Local development
+and tests keep filesystem storage, while the hosted environment uses the
+S3-compatible implementation built with `@aws-sdk/client-s3`. Production
+requires the S3 storage provider. The private Neon Object Storage bucket is
+named `attachments`, and objects use server-generated `attachments/<uuid>`
+keys. Preview and download traffic remains authorized and proxied through the
+backend. Uploads may use ephemeral backend disk only for temporary validation
+and must clean it up on success or failure.
+
+Configure the hosted client explicitly with `AWS_ENDPOINT_URL_S3`,
+`AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and
+`ATTACHMENT_STORAGE_BUCKET`. Use the Neon project named `ai-study-tool`,
+provisioned in AWS US East (N. Virginia), with a credential scoped to
+`storage:read` and `storage:write`, then complete a real restart or replacement
+persistence check before marking this item complete.
+
+- [x] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
+- [x] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
+- [x] Configure storage credentials through secrets-only runtime environment variables and grant only the required permissions.
+- [x] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
+- [x] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
+- [x] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
 
 ### 28. Prepare hosted configuration and packaging
 

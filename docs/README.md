@@ -41,7 +41,8 @@ The backlog is the source of truth for current implementation status. The other 
 - Editable manual notes and non-editable attachment notes are organized through flat, user-owned collections.
 - Every otherwise unassigned note belongs to a non-deletable General collection, notes may belong to several named collections, and a non-persisted All notes view includes every user-owned note.
 - Directional inline note links use stable note IDs and may cross collection boundaries.
-- The project is developed locally while remaining portable to a later cloud deployment.
+- Local development uses persistent filesystem attachment storage, while the production configuration requires private S3-compatible storage.
+- The private-preview Neon project and Object Storage bucket are provisioned; Render packaging and deployment remain upcoming backlog work.
 - The REST API and future MCP interface reuse the same backend application logic.
 - Clerk is selected for private-preview browser authentication; detailed MCP authentication remains deferred.
 - AI provider and detailed MCP tool choices remain deferred.
