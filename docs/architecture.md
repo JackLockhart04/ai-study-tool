@@ -92,6 +92,39 @@ The private preview must support sign-in and sign-out, collection management,
 manual-note creation and editing, attachment-note upload, preview, download,
 and deletion, and following inline note links.
 
+### Private Preview Authentication
+
+Clerk Hobby will provide browser authentication for the private preview. The
+initial sign-in method is an email one-time code, and Clerk will run in
+Invite-only access mode. Clerk owns invitations, sign-up, sign-in, and session
+behavior. The application does not duplicate that boundary with an email
+allowlist or invitation store; any user who successfully authenticates through
+the configured Clerk instance may use the application.
+
+The browser will use Clerk's short-lived signed session token through the
+same-origin cookie sent to `/api/*`. The application will not store tokens in
+browser storage or create its own session table. The backend will validate the
+session and authorized frontend origin, map the stable Clerk subject to an
+internal user UUID, and pass that internal user to the existing user-scoped
+services. It will never accept a client-supplied internal user ID.
+
+An authenticated identity without an internal mapping will be provisioned on
+its first API request. User creation, identity mapping, and General
+collection creation will be transactional and idempotent. Hosted identities
+will use provider-neutral provider-and-subject fields; email is used for initial
+admission rather than as the durable ownership key.
+
+Missing, invalid, and expired sessions return an unauthenticated response and
+lead the frontend back to sign-in. A disabled identity is denied without
+deleting its internal user or study data. Clerk's fixed
+seven-day Hobby session lifetime is accepted for this preview. The existing
+development identity remains available outside production and remains rejected
+as an identity mechanism in production.
+
+The implementation sequence and focused test cases are defined in the
+[hosted authentication plan](hosted-authentication-plan.md). Authentication for
+the future remote MCP interface remains a separate deferred design decision.
+
 ### Private Preview Topology
 
 The private preview will use two providers:

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { getHealth } from "./api";
 import { CollectionPage } from "./CollectionPage";
 import { DashboardPage } from "./DashboardPage";
@@ -42,7 +42,7 @@ function CurrentPage() {
   );
 }
 
-export function App() {
+export function App({ accountControl }: { accountControl?: ReactNode }) {
   const [healthStatus, setHealthStatus] = useState<HealthStatus>("checking");
 
   const checkHealth = useCallback(async () => {
@@ -67,25 +67,28 @@ export function App() {
           >
             AI Study Tool
           </a>
-          <div
-            className="flex items-center gap-2 text-sm text-slate-300"
-            role="status"
-            aria-live="polite"
-          >
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${healthDotClasses[healthStatus]}`}
-              aria-hidden="true"
-            />
-            <span>{healthLabels[healthStatus]}</span>
-            {healthStatus === "unavailable" ? (
-              <button
-                className="ml-2 font-medium text-sky-400 hover:text-sky-300"
-                type="button"
-                onClick={() => void checkHealth()}
-              >
-                Retry
-              </button>
-            ) : null}
+          <div className="flex items-center gap-5">
+            <div
+              className="flex items-center gap-2 text-sm text-slate-300"
+              role="status"
+              aria-live="polite"
+            >
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${healthDotClasses[healthStatus]}`}
+                aria-hidden="true"
+              />
+              <span>{healthLabels[healthStatus]}</span>
+              {healthStatus === "unavailable" ? (
+                <button
+                  className="ml-2 font-medium text-sky-400 hover:text-sky-300"
+                  type="button"
+                  onClick={() => void checkHealth()}
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
+            {accountControl}
           </div>
         </header>
         <CurrentPage />

@@ -27,11 +27,35 @@ import {
   parseUpdateNoteResponse,
   parseUploadAttachmentResponse,
 } from "./contracts";
+import { authenticationMode } from "./environment";
 
 const apiUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const developmentUserId =
   import.meta.env.VITE_DEVELOPMENT_USER_ID ||
   "00000000-0000-4000-8000-000000000001";
+type AuthenticationFailureHandler = (status: 401 | 403) => void;
+let authenticationFailureHandler: AuthenticationFailureHandler | undefined;
+
+export function setAuthenticationFailureHandler(
+  handler: AuthenticationFailureHandler,
+): () => void {
+  authenticationFailureHandler = handler;
+  return () => {
+    if (authenticationFailureHandler === handler) {
+      authenticationFailureHandler = undefined;
+    }
+  };
+}
+
+function developmentHeaders(): Record<string, string> {
+  return authenticationMode === "development"
+    ? { "x-development-user-id": developmentUserId }
+    : {};
+}
+
+function handleAuthenticationFailure(status: number): void {
+  if (status === 401 || status === 403) authenticationFailureHandler?.(status);
+}
 
 export class ApiError extends Error {
   constructor(readonly status: number) {
@@ -43,13 +67,15 @@ export class ApiError extends Error {
 async function request(path: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
+    credentials: "same-origin",
     headers: {
-      "x-development-user-id": developmentUserId,
+      ...developmentHeaders(),
       ...init?.headers,
     },
   });
 
   if (!response.ok) {
+    handleAuthenticationFailure(response.status);
     throw new ApiError(response.status);
   }
 
@@ -62,13 +88,17 @@ async function requestWithoutResponse(
 ): Promise<void> {
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
+    credentials: "same-origin",
     headers: {
-      "x-development-user-id": developmentUserId,
+      ...developmentHeaders(),
       ...init?.headers,
     },
   });
 
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    handleAuthenticationFailure(response.status);
+    throw new ApiError(response.status);
+  }
 }
 
 export async function getHealth(): Promise<HealthResponse> {
@@ -188,7 +218,10 @@ export function uploadAttachment(
     formData.append("file", file, file.name);
 
     xhr.open("POST", `${apiUrl}/notes/attachments`);
-    xhr.setRequestHeader("x-development-user-id", developmentUserId);
+    xhr.withCredentials = true;
+    for (const [name, value] of Object.entries(developmentHeaders())) {
+      xhr.setRequestHeader(name, value);
+    }
     xhr.responseType = "json";
 
     xhr.upload.addEventListener("progress", (event) => {
@@ -207,6 +240,7 @@ export function uploadAttachment(
         return;
       }
 
+      handleAuthenticationFailure(xhr.status);
       reject(new ApiError(xhr.status));
     });
     xhr.addEventListener("error", () => reject(new ApiError(0)));
@@ -217,10 +251,12 @@ export function uploadAttachment(
 
 export async function getAttachmentBlob(noteId: string): Promise<Blob> {
   const response = await fetch(`${apiUrl}/notes/${noteId}/content`, {
-    headers: { "x-development-user-id": developmentUserId },
+    credentials: "same-origin",
+    headers: developmentHeaders(),
   });
 
   if (!response.ok) {
+    handleAuthenticationFailure(response.status);
     throw new ApiError(response.status);
   }
 

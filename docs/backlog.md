@@ -34,8 +34,13 @@ This checklist defines the work required for the first hosted release. Adding it
 
 ### 26. Add hosted authentication
 
+The approved implementation decisions and sequence are recorded in the
+[hosted authentication plan](hosted-authentication-plan.md). Keep these
+checkboxes open until the corresponding implementation and focused verification
+are complete.
+
 - [ ] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
-- [ ] Restrict the private preview to an explicit allowlist or invitation mechanism for the owner and approved test users.
+- [ ] Restrict registration through Clerk Invite-only mode without an application-owned allowlist or invitation store.
 - [ ] Define how an authenticated provider identity maps to an internal user and how the user's General collection is created.
 - [ ] Replace the frontend's development-user header with the selected hosted sign-in and authentication flow.
 - [ ] Resolve and validate the authenticated user in the backend without accepting a client-supplied internal user ID.

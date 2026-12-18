@@ -58,7 +58,7 @@ describe.skipIf(!databaseUrl)("collections API integration", () => {
   const app = buildApp(
     {
       currentUserContext: {
-        nodeEnv: "test",
+        mode: "development",
         findUserById: async (id) => {
           const [user] = await database.db
             .select({ id: users.id, displayName: users.displayName })

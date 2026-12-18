@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@ai-study-tool/shared": "workspace:*",
+    "@clerk/fastify": "^3.1.121",
     "@fastify/multipart": "^10.1.10",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",

@@ -41,7 +41,7 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
   const app = buildApp(
     {
       currentUserContext: {
-        nodeEnv: "test",
+        mode: "development",
         findUserById: async (id) => {
           const [user] = await database.db
             .select({ id: users.id, displayName: users.displayName })
@@ -161,7 +161,7 @@ describe.skipIf(!databaseUrl)("notes API integration", () => {
     const failingApp = buildApp(
       {
         currentUserContext: {
-          nodeEnv: "test",
+          mode: "development",
           findUserById: async (id) =>
             id === unpersistedUser.id ? unpersistedUser : undefined,
         },

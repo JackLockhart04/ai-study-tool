@@ -11,7 +11,7 @@ describe("attachment upload policy", () => {
   const app = buildApp(
     {
       currentUserContext: {
-        nodeEnv: "test",
+        mode: "development",
         findUserById: async (id) =>
           id === developmentUser.id ? developmentUser : undefined,
       },

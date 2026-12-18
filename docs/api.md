@@ -5,15 +5,30 @@ schemas in `packages/shared/src/index.ts` define request and response shapes;
 route handlers remain thin and delegate user-owned behavior to application
 services.
 
-## Development identity
+## Authentication
+
+Every route except `GET /health` requires an authenticated current user.
+
+### Development identity
 
 Every route except `GET /health` requires the `x-development-user-id` header in
 development. The seeded frontend uses the first development user by default.
-The header is rejected as an identity mechanism in production, where production
-authentication remains deferred.
+This mechanism is available only when `AUTH_MODE=development` and is rejected
+when Clerk authentication is enabled. Production configuration requires Clerk
+mode.
+
+### Hosted identity
+
+In Clerk mode, the browser sends Clerk's signed session token in a same-origin
+cookie. The backend validates the session and its authorized-party claim, then
+maps the stable Clerk user subject to an internal user UUID. The first request
+from any successfully authenticated Clerk user creates the internal user and
+General collection in one transaction. A disabled identity receives `403`; a
+missing or invalid session receives `401`.
 
 All collection, note, membership, and file operations are scoped to the current
-user. A request cannot select a user through its body or URL.
+user. A request cannot select a user through its body, URL, or a client-supplied
+hosted identity header.
 
 ## Collections
 

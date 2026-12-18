@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { getAuth } from "@clerk/fastify";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { ServerConfig } from "./config.js";
 
 export const developmentUserHeader = "x-development-user-id";
 
@@ -10,8 +10,14 @@ export interface CurrentUser {
 }
 
 export interface CurrentUserContextOptions {
-  nodeEnv: ServerConfig["NODE_ENV"];
-  findUserById: (id: string) => Promise<CurrentUser | undefined>;
+  mode: "development" | "clerk";
+  findUserById?: (id: string) => Promise<CurrentUser | undefined>;
+  resolveHostedUser?: (subject: string) => Promise<CurrentUser>;
+  getHostedAuthentication?: (request: FastifyRequest) => {
+    subject: string | null;
+    authorizedParty?: string;
+  };
+  authorizedParties?: readonly string[];
 }
 
 declare module "fastify" {
@@ -35,11 +41,31 @@ export function registerCurrentUserContext(
       return;
     }
 
-    if (options.nodeEnv === "production") {
-      throw requestError(
-        401,
-        "Development user identity is disabled in production",
-      );
+    if (options.mode === "clerk") {
+      const auth = options.getHostedAuthentication
+        ? options.getHostedAuthentication(request)
+        : (() => {
+            const clerkAuth = getAuth(request);
+            const authorizedParty = clerkAuth.sessionClaims?.azp;
+            return {
+              subject: clerkAuth.userId,
+              ...(authorizedParty ? { authorizedParty } : {}),
+            };
+          })();
+      const subject = auth.subject;
+      if (!subject) throw requestError(401, "Authentication is required");
+      if (
+        options.authorizedParties &&
+        (!auth.authorizedParty ||
+          !options.authorizedParties.includes(auth.authorizedParty))
+      ) {
+        throw requestError(401, "Authentication origin is not authorized");
+      }
+      if (!options.resolveHostedUser) {
+        throw new Error("Hosted user resolution is unavailable");
+      }
+      request.currentUser = await options.resolveHostedUser(subject);
+      return;
     }
 
     const userId = request.headers[developmentUserHeader];
@@ -52,7 +78,7 @@ export function registerCurrentUserContext(
       throw requestError(400, `Invalid ${developmentUserHeader} header`);
     }
 
-    const user = await options.findUserById(userId);
+    const user = await options.findUserById?.(userId);
 
     if (!user) {
       throw requestError(401, "Unknown development user");

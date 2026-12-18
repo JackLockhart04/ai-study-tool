@@ -18,6 +18,8 @@ describe("server configuration", () => {
       DATABASE_URL: requiredEnvironment.DATABASE_URL,
       ATTACHMENT_STORAGE_PATH: "./data/attachments",
       ATTACHMENT_MAX_SIZE_BYTES: defaultAttachmentMaximumSizeBytes,
+      AUTH_MODE: "development",
+      CLERK_AUTHORIZED_PARTIES: [],
     });
   });
 
@@ -38,7 +40,46 @@ describe("server configuration", () => {
       DATABASE_URL: requiredEnvironment.DATABASE_URL,
       ATTACHMENT_STORAGE_PATH: "./custom-attachments",
       ATTACHMENT_MAX_SIZE_BYTES: 4096,
+      AUTH_MODE: "development",
+      CLERK_AUTHORIZED_PARTIES: [],
     });
+  });
+
+  it("validates and normalizes Clerk authentication settings", () => {
+    expect(
+      loadConfig({
+        ...requiredEnvironment,
+        NODE_ENV: "production",
+        CLERK_PUBLISHABLE_KEY: "pk_test_example",
+        CLERK_SECRET_KEY: "sk_test_example",
+        CLERK_AUTHORIZED_PARTIES:
+          "https://study-tool.onrender.com, https://study-tool.onrender.com",
+      }),
+    ).toMatchObject({
+      AUTH_MODE: "clerk",
+      CLERK_AUTHORIZED_PARTIES: ["https://study-tool.onrender.com"],
+    });
+  });
+
+  it.each([
+    [
+      "development auth in production",
+      { NODE_ENV: "production", AUTH_MODE: "development" },
+    ],
+    ["a missing Clerk publishable key", { AUTH_MODE: "clerk" }],
+    [
+      "an invalid authorized party",
+      {
+        AUTH_MODE: "clerk",
+        CLERK_PUBLISHABLE_KEY: "pk_test_example",
+        CLERK_SECRET_KEY: "sk_test_example",
+        CLERK_AUTHORIZED_PARTIES: "not-a-url",
+      },
+    ],
+  ])("rejects %s", (_case, override) => {
+    expect(() => loadConfig({ ...requiredEnvironment, ...override })).toThrow(
+      "Invalid environment configuration",
+    );
   });
 
   it.each([

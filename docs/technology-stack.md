@@ -30,6 +30,21 @@ The notes interface uses the existing plain-text editing approach. Inline note l
 
 The REST API and future MCP interface will use the same backend application logic rather than implementing study workflows separately.
 
+## Authentication
+
+- **Clerk Hobby** for private-preview browser identity and sessions.
+- **Clerk React SDK** for email one-time-code sign-in, authenticated UI state,
+  and sign-out.
+- **Clerk Fastify SDK** for server-side session validation.
+
+Clerk will use Invite-only access mode and manage invitations, sign-up, and
+sign-in without an application-owned email allowlist or invitation store.
+Same-origin API requests will carry Clerk's short-lived signed session token in
+a cookie, and the backend will map its verified provider subject to the
+application's internal user UUID. Hosted authentication details are recorded in
+the
+[hosted authentication plan](hosted-authentication-plan.md).
+
 ## MCP
 
 - **Official TypeScript MCP SDK** for implementing the MCP interface.
@@ -65,7 +80,8 @@ The following choices will be made later when their requirements are clearer:
 - AI model providers and local model support.
 - Embedding models and semantic search technology.
 - Initial MCP tools and authorization scopes.
-- Authentication and hosted file-storage providers.
+- Authentication for remote MCP clients.
+- Hosted file-storage implementation details beyond the selected Neon Object Storage provider.
 - Document text-extraction, presentation parsing, and OCR tools.
 - Rich-text editing and its editor library.
 - Cloud hosting providers.
