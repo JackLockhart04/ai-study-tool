@@ -49,12 +49,12 @@ local Clerk integration, and focused automated verification are complete.
 
 ### 27. Make attachment storage hosting-safe
 
-This item is selected for implementation. Keep local filesystem storage for
-development and tests, and add an S3-compatible implementation using
-`@aws-sdk/client-s3` for the hosted environment. Production must require the
-S3 storage provider. Use a private Neon Object Storage bucket named
-`attachments`, store objects under server-generated `attachments/<uuid>` keys,
-and keep preview and download traffic authorized and proxied through the
+Implementation and initial Neon verification are complete. Local development
+and tests keep filesystem storage, while the hosted environment uses the
+S3-compatible implementation built with `@aws-sdk/client-s3`. Production
+requires the S3 storage provider. The private Neon Object Storage bucket is
+named `attachments`, and objects use server-generated `attachments/<uuid>`
+keys. Preview and download traffic remains authorized and proxied through the
 backend. Uploads may use ephemeral backend disk only for temporary validation
 and must clean it up on success or failure.
 
@@ -67,7 +67,7 @@ persistence check before marking this item complete.
 
 - [x] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
 - [x] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
-- [x] Configure storage credentials as deployment secrets and grant only the required permissions.
+- [x] Configure storage credentials through secrets-only runtime environment variables and grant only the required permissions.
 - [x] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
 - [x] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
 - [x] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.

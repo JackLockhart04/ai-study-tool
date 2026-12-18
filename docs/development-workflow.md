@@ -172,8 +172,10 @@ storage. Its project name and ports are derived from the checkout path, allowing
 agents in different worktrees to run E2E tests concurrently. The test applies
 migrations, seeds development users, and removes its containers and volumes when
 the run finishes. It does not use or delete the normal development Compose
-project's data. `E2E_RUN_ID`, `E2E_WEB_PORT`, `E2E_SERVER_PORT`, and
-`E2E_POSTGRES_PORT` can override the derived values when needed.
+project's data. The workflow explicitly uses development authentication and
+local attachment storage even when the root `.env` selects Clerk or S3.
+`E2E_RUN_ID`, `E2E_WEB_PORT`, `E2E_SERVER_PORT`, and `E2E_POSTGRES_PORT` can
+override the derived values when needed.
 
 The initial Chromium workflow verifies backend health, manual-note creation, standalone attachment-note upload, and authorized download. CI installs Chromium and runs the same command after the unit, integration, and build checks.
 
@@ -235,12 +237,20 @@ AWS_ACCESS_KEY_ID=<Neon credential token ID>
 AWS_SECRET_ACCESS_KEY=<Neon credential S3 secret>
 ```
 
-Use the Neon project named `ai-study-tool` in AWS US East (N. Virginia), create
-a private `attachments` bucket, and issue a dedicated credential with
-`storage:read` and `storage:write` scopes. Store the access key and secret only
-in protected backend runtime configuration. The backend passes all values
-explicitly to the S3 client and uses path-style addressing required by Neon
-Object Storage.
+The Neon project named `ai-study-tool` is provisioned in AWS US East
+(N. Virginia). Its `production` branch has a private `attachments` bucket and a
+branch-scoped Object Storage credential with `storage:read` and `storage:write`
+scopes. Store the access key and secret only in protected backend runtime
+configuration. The backend passes all values explicitly to the S3 client and
+uses path-style addressing required by Neon Object Storage.
+
+The repository-local Neon context is intentionally ignored by Git. After
+installing and authenticating the Neon CLI, link a checkout without replacing
+its local `.env`:
+
+```text
+neon link --project-id bold-glade-51226298 --branch production --no-env-pull --no-config -y
+```
 
 Attachment preview and download remain backend-proxied. To verify hosted
 persistence, upload a non-sensitive supported file, restart or replace the
@@ -257,16 +267,12 @@ after the local backend container was replaced, and was removed when its note
 was deleted. The bucket was empty after cleanup. Repeat this replacement check
 after the Render backend is deployed as part of the private-preview smoke test.
 
-## First Cloud Deployment
+## Hosted Deployment Status
 
-The first cloud deployment should be created after the project has:
-
-1. A working frontend.
-2. A backend health endpoint.
-3. A working database connection and migration process.
-4. One complete feature, such as creating and retrieving a note.
-
-This is early enough to discover deployment problems before the application becomes large, without making cloud services part of every development cycle.
+The Neon project and private attachment bucket are provisioned. The Render
+frontend and backend are not yet deployed. Backlog items 28 through 32 track
+hosted configuration, migration safety, deployment automation, verification,
+and private-preview launch in that order.
 
 After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.
 

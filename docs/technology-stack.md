@@ -79,6 +79,16 @@ than exposing storage credentials or direct bucket URLs to the browser.
 
 Local development and cloud deployment should use the same backend image and database technology wherever practical.
 
+## Hosting
+
+- **Render static site** for the private-preview frontend.
+- **Render web service** for the containerized Fastify backend.
+- **Neon Free** in AWS US East (N. Virginia) for hosted PostgreSQL and private Object Storage.
+
+The Neon project is named `ai-study-tool`; its hosted application state uses
+the `production` branch and private `attachments` bucket. Render deployment is
+planned but not yet provisioned.
+
 ## Decisions Deferred
 
 The following choices will be made later when their requirements are clearer:
@@ -89,5 +99,4 @@ The following choices will be made later when their requirements are clearer:
 - Authentication for remote MCP clients.
 - Document text-extraction, presentation parsing, and OCR tools.
 - Rich-text editing and its editor library.
-- Cloud hosting providers.
 - Background job or queue technology.

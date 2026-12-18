@@ -150,7 +150,7 @@ PostgreSQL metadata will use an encrypted Neon connection. Standard PostgreSQL
 and S3 interfaces preserve a path to exports, backups, or different providers
 later without making those features part of the first preview.
 
-The backend will implement hosted attachment storage with
+The backend implements hosted attachment storage with
 `@aws-sdk/client-s3`. A configuration-selected local provider remains the
 default for development and tests, while production requires the S3 provider.
 The hosted bucket is private and named `attachments`; object identities use
@@ -165,11 +165,12 @@ success and failure. Durable attachment content exists only in object storage.
 The S3 client is configured explicitly with the branch endpoint, region,
 bucket, and a Neon credential scoped to `storage:read` and `storage:write`.
 These values are runtime deployment secrets except for the bucket name,
-endpoint, and region. The Neon project is named `ai-study-tool` and will be
-provisioned with its private bucket in AWS US East (N. Virginia). Persistence
-is verified during implementation by retrieving an uploaded attachment after
-the local backend container is replaced while it uses Neon Object Storage. The
-same check must be repeated after the Render backend is deployed.
+endpoint, and region. The Neon project named `ai-study-tool`, its `production`
+branch, and its private `attachments` bucket are provisioned in AWS US East
+(N. Virginia). Persistence is verified during implementation by retrieving an
+uploaded attachment after the local backend container is replaced while it
+uses Neon Object Storage. The same check must be repeated after the Render
+backend is deployed.
 
 The selected services cost $0 only while their free limits are respected. The
 Render account must have no payment method so exhausted bandwidth or build
@@ -177,5 +178,6 @@ allowances suspend service instead of creating a charge. The expected preview
 limits are one sleeping Render web service, approximately one-minute cold
 starts after 15 idle minutes, 5 GB of shared monthly Render outbound bandwidth,
 1 GB of Neon PostgreSQL storage, 5 GB of Neon egress, and 5 GB of Neon Object
-Storage. Provider terms were checked on December 17, 2026 and must be checked
-again before provisioning and before inviting users.
+Storage. Provider terms were checked on December 17, 2026, Neon storage was
+provisioned on December 18, 2026, and terms must be checked again before the
+remaining hosted services are provisioned and before users are invited.

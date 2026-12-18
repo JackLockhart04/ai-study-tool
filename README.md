@@ -40,7 +40,11 @@ The goal is for the AI to act as an active study partner: it should use the stud
 6. Connect the AI agent through an MCP server.
 7. Use quiz performance to update the knowledge map and recommend future study sessions.
 
-The foundation and collection-based notes phase are complete. See the project backlog for current implementation status, future work, and acceptance criteria.
+The foundation and collection-based notes phase is complete. Private-preview
+deployment work is in progress; hosted authentication and durable attachment
+storage are implemented and locally verified against their selected providers.
+See the project backlog for current implementation status, future work, and
+acceptance criteria.
 
 ## Agent Quick Start
 
