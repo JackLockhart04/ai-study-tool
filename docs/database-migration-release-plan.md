@@ -192,7 +192,8 @@ Fresh hosted verification used temporary Neon project
 repository migrations, and a second run made no additional migration journal
 entries. The resulting `public` schema contained `users`, `collections`,
 `notes`, `note_attachments`, and `note_collections`; neither fixed development
-user was present. The temporary project remains pending approved deletion.
+user was present. The temporary project was deleted after verification on
+December 20, 2026.
 
 The GitHub environment `private-preview` exists. Remaining hosted work is to
 add its `MIGRATION_DATABASE_URL` secret, reset and copy the `app_runtime`
