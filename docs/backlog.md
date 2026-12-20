@@ -108,9 +108,9 @@ preview; migration review must still identify unrecoverable data changes.
 
 - [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
 - [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
-- [ ] Ensure the development seed command cannot run in the hosted environment.
-- [ ] Document application-image rollback and the limits of recovery when a database backup is unavailable.
-- [ ] Test the migration process against a fresh hosted database before the private preview opens.
+- [x] Ensure the development seed command cannot run in the hosted environment.
+- [x] Document application-image rollback and the limits of recovery when a database backup is unavailable.
+- [x] Test the migration process against a fresh hosted database before the private preview opens.
 
 ### 30. Add private-preview deployment automation
 

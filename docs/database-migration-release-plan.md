@@ -161,3 +161,41 @@ protected external secrets and deployed services:
 Item 29 is complete only after the repository checks pass, the temporary Neon
 project test passes, `app_runtime` is verified in Render, the production
 migration workflow succeeds, and the deployed backend remains healthy.
+
+## Implementation and Verification Status
+
+Repository implementation was verified on December 20, 2026, at commit
+`2a876e4a4c7d834f0aa0834d4eef7f0092ea4b68ff5601cc437aa8c0a0686ba5`:
+
+- the manual production migration workflow is defined in
+  `.github/workflows/migrate-production.yml`;
+- hosted migration configuration requires a direct TLS
+  `MIGRATION_DATABASE_URL` and rejects pooled connections;
+- production and `RENDER=true` seed attempts fail before a database connection;
+- `pnpm verify` passed with 15 test files and 145 tests;
+- `pnpm verify:hosted-artifacts` passed; and
+- the production artifact still excludes the development seed entry point and
+  fixed development users.
+
+The `app_runtime` role was created on the `ai-study-tool` project's
+`production` branch on December 20, 2026. Verification confirmed that it is
+not a superuser or member of `neon_superuser`, cannot create roles, databases,
+or objects in the application schema, and has schema usage. Neon default
+privileges grant it `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on future
+owner-created tables plus `SELECT` and `USAGE` on future sequences. The
+production database had no application tables at verification time, so these
+effective table grants will exist after its first migration.
+
+Fresh hosted verification used temporary Neon project
+`ai-study-tool-item29-verification` (`shiny-poetry-73253933`) in AWS US East
+(N. Virginia) with PostgreSQL 18. The hosted command applied all seven
+repository migrations, and a second run made no additional migration journal
+entries. The resulting `public` schema contained `users`, `collections`,
+`notes`, `note_attachments`, and `note_collections`; neither fixed development
+user was present. The temporary project remains pending approved deletion.
+
+The GitHub environment `private-preview` exists. Remaining hosted work is to
+add its `MIGRATION_DATABASE_URL` secret, reset and copy the `app_runtime`
+credential into Render's `DATABASE_URL`, make the commits available on GitHub,
+run the production migration workflow, deploy the same commit, and verify
+backend health.
