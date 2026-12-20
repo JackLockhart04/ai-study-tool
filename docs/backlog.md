@@ -82,17 +82,17 @@ The approved service names, Render Blueprint shape, Git-backed commit-pinned
 Docker deployment, environment inventory, artifact-safety checks, owner
 Dashboard steps, and secret-rotation rules are recorded in the
 [hosted configuration and packaging plan](hosted-configuration-plan.md).
-Automatic deployment remains off during this item; backlog item 30 will define
-the CI-gated deployment trigger. The project owner will enter hosted values in
-Render and perform Dashboard-only steps, while repository implementation and
-local verification remain part of this item.
+Both Render services were deployed and verified on December 20, 2026, from
+commit `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87`.
+Automatic deployment remains off; backlog item 30 will define the CI-gated
+deployment trigger.
 
 - [x] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
 - [x] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
 - [x] Ensure no development user ID, seed data, local database credentials, or secrets are included in hosted artifacts.
 - [x] Define how the frontend production build is created and published.
-- [ ] Build and publish the existing backend image from an immutable commit or release identifier.
-- [ ] Confirm the platform supplies the expected port and that the backend health endpoint works through the public routing layer.
+- [x] Build and publish the existing backend image from an immutable commit or release identifier.
+- [x] Confirm the platform supplies the expected port and that the backend health endpoint works through the public routing layer.
 - [x] Document secret creation, rotation, and recovery without recording secret values in the repository.
 
 ### 29. Define database migration and release safety

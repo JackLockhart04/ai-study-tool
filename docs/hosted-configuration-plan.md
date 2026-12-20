@@ -1,9 +1,9 @@
 # Hosted Configuration and Packaging Plan
 
-This plan records the approved decisions and implementation sequence for
-backlog item 28. It prepares reproducible Render packaging and the first
-commit-pinned deployment without adding the migration automation tracked by
-item 29 or the deployment automation tracked by item 30.
+This plan records the completed decisions, implementation, and deployment
+evidence for backlog item 28. The reproducible Render packaging and first
+commit-pinned deployment are complete without adding the migration automation
+tracked by item 29 or the deployment automation tracked by item 30.
 
 ## Approved Decisions
 
@@ -146,14 +146,28 @@ and must not supply a local attachment path.
 12. Mark item 28 complete only after the local artifact checks and hosted
     commit-pinned health check pass.
 
+## Deployment Verification
+
+The first commit-pinned Render deployment was verified on December 20, 2026:
+
+- frontend: `https://ai-study-tool-8u71.onrender.com`;
+- backend: `https://ai-study-tool-api-hvwr.onrender.com`;
+- shared deployed commit:
+  `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87`;
+- the frontend returned `200 OK`;
+- the direct backend `/health` request returned `200 OK` with
+  `{"status":"ok"}`;
+- the frontend `/api/health` rewrite returned the same successful response; and
+- automatic deployment remained disabled for both services.
+
 Authenticated rewrite behavior, 25 MiB uploads, hosted Clerk flows,
 cross-user isolation, and replacement persistence remain required hosted smoke
 checks under backlog item 31.
 
 ## Render Dashboard Procedure
 
-The project owner will perform these steps after the item 28 branch is reviewed,
-merged to `main`, and pushed:
+The project owner used the following procedure for the first deployment. Repeat
+it when recreating the services or validating later packaging changes:
 
 1. Confirm the Render account has no payment method and connect the GitHub
    repository with only the required repository access.

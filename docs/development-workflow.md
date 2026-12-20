@@ -269,11 +269,13 @@ after the Render backend is deployed as part of the private-preview smoke test.
 
 ## Hosted Deployment Status
 
-The Neon project and private attachment bucket are provisioned. The Render
-frontend and backend are packaged in the root `render.yaml` Blueprint but are
-not yet deployed. Backlog items 28 through 32 track hosted configuration,
-migration safety, deployment automation, verification, and private-preview
-launch in that order.
+The Neon project, private attachment bucket, Render frontend, and Render backend
+are provisioned. Both Render services were deployed from commit
+`ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87` on
+December 20, 2026. The frontend, direct backend health endpoint, and frontend
+health rewrite returned successful public responses. Backlog items 29 through
+32 track migration safety, deployment automation, full hosted verification,
+and private-preview launch in that order.
 
 ### Verify hosted artifacts locally
 
@@ -336,8 +338,8 @@ this sequence after the packaging changes are merged to `main` and pushed:
    `https://ai-study-tool-api-hvwr.onrender.com/health`; it must return
    `{"status":"ok"}` through Render's public routing layer.
 7. Record the two service URLs, full deployed SHA, deployment date, and health
-   result without recording environment values. Report those non-sensitive
-   results before the remaining item 28 checkboxes are marked complete.
+   result without recording environment values. Keep this non-sensitive
+   deployment evidence current after later releases.
 
 Do not run `pnpm db:seed` in Render. Database migration release behavior is
 defined by backlog item 29, so do not open the preview to users until that item
