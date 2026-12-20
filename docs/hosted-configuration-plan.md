@@ -11,9 +11,9 @@ item 29 or the deployment automation tracked by item 30.
   the hosted topology, builds, routes, health check, and non-secret settings
   are reviewable and reproducible.
 - Name the frontend static site `ai-study-tool` and the backend web service
-  `ai-study-tool-api`. Their expected provider URLs are
-  `https://ai-study-tool.onrender.com` and
-  `https://ai-study-tool-api.onrender.com`.
+  `ai-study-tool-api`. Render assigned provider URLs
+  `https://ai-study-tool-8u71.onrender.com` and
+  `https://ai-study-tool-api-hvwr.onrender.com`.
 - Build the backend with Render's Git-backed Docker runtime using the existing
   `apps/server/Dockerfile` and the repository root as its Docker build context.
   Do not add a container registry or a separately published image.
@@ -34,10 +34,10 @@ item 29 or the deployment automation tracked by item 30.
   documented dashboard steps. No repository changes will be pushed without a
   separate instruction from the owner.
 
-If either selected service name is unavailable, stop before provisioning and
-change both the Blueprint and every documented URL together. Do not accept an
-automatically altered hostname because the frontend rewrite and Clerk
-authorized-party configuration must agree with the actual URLs.
+Render added unique suffixes to both service hostnames during provisioning.
+Keep the exact assigned URLs synchronized across the frontend API rewrite,
+Clerk authorized-party configuration, and deployment documentation. If either
+hostname changes later, update all three together before redeploying.
 
 ## Render Blueprint Shape
 
@@ -51,7 +51,7 @@ The Blueprint will define two services from the same Git repository:
   package with the pinned pnpm version
 - Publish directory: `apps/web/dist`
 - API route: rewrite `/api/*` to
-  `https://ai-study-tool-api.onrender.com/*`
+  `https://ai-study-tool-api-hvwr.onrender.com/*`
 - SPA route: rewrite `/*` to `/index.html` after the API route
 - Automatic deployment: off for item 28
 
@@ -91,24 +91,24 @@ service environment variables available as Docker build arguments, so the
 Dockerfile must not declare or consume build arguments with these secret
 names.
 
-| Backend runtime variable      | Hosted value or source                   | Classification                 |
-| ----------------------------- | ---------------------------------------- | ------------------------------ |
-| `NODE_ENV`                    | `production` from the image              | Non-secret                     |
-| `AUTH_MODE`                   | `clerk`                                  | Non-secret, fixed in Blueprint |
-| `HOST`                        | `0.0.0.0` from the image                 | Non-secret                     |
-| `PORT`                        | Supplied by Render                       | Platform-managed               |
-| `DATABASE_URL`                | Neon production branch connection string | Secret                         |
-| `ATTACHMENT_STORAGE_PROVIDER` | `s3`                                     | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_STORAGE_BUCKET`   | `attachments`                            | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_MAX_SIZE_BYTES`   | `26214400`                               | Non-secret, fixed in Blueprint |
-| `AWS_ENDPOINT_URL_S3`         | Neon production branch storage endpoint  | Non-secret hosted setting      |
-| `AWS_REGION`                  | `us-east-1`                              | Non-secret, fixed in Blueprint |
-| `AWS_ACCESS_KEY_ID`           | Neon Object Storage credential ID        | Secret                         |
-| `AWS_SECRET_ACCESS_KEY`       | Neon Object Storage credential secret    | Secret                         |
-| `CLERK_PUBLISHABLE_KEY`       | Clerk development instance (`pk_test_`)  | Public but runtime-only        |
-| `CLERK_SECRET_KEY`            | Clerk development instance (`sk_test_`)  | Secret                         |
-| `CLERK_AUTHORIZED_PARTIES`    | `https://ai-study-tool.onrender.com`     | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_STORAGE_PATH`     | Must be absent                           | Local-development only         |
+| Backend runtime variable      | Hosted value or source                    | Classification                 |
+| ----------------------------- | ----------------------------------------- | ------------------------------ |
+| `NODE_ENV`                    | `production` from the image               | Non-secret                     |
+| `AUTH_MODE`                   | `clerk`                                   | Non-secret, fixed in Blueprint |
+| `HOST`                        | `0.0.0.0` from the image                  | Non-secret                     |
+| `PORT`                        | Supplied by Render                        | Platform-managed               |
+| `DATABASE_URL`                | Neon production branch connection string  | Secret                         |
+| `ATTACHMENT_STORAGE_PROVIDER` | `s3`                                      | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_STORAGE_BUCKET`   | `attachments`                             | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_MAX_SIZE_BYTES`   | `26214400`                                | Non-secret, fixed in Blueprint |
+| `AWS_ENDPOINT_URL_S3`         | Neon production branch storage endpoint   | Non-secret hosted setting      |
+| `AWS_REGION`                  | `us-east-1`                               | Non-secret, fixed in Blueprint |
+| `AWS_ACCESS_KEY_ID`           | Neon Object Storage credential ID         | Secret                         |
+| `AWS_SECRET_ACCESS_KEY`       | Neon Object Storage credential secret     | Secret                         |
+| `CLERK_PUBLISHABLE_KEY`       | Clerk development instance (`pk_test_`)   | Public but runtime-only        |
+| `CLERK_SECRET_KEY`            | Clerk development instance (`sk_test_`)   | Secret                         |
+| `CLERK_AUTHORIZED_PARTIES`    | `https://ai-study-tool-8u71.onrender.com` | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_STORAGE_PATH`     | Must be absent                            | Local-development only         |
 
 The development PostgreSQL username, password, database URL, seeded user IDs,
 and seed entry point must not be present in the frontend artifact or production
@@ -141,7 +141,7 @@ and must not supply a local attachment path.
 10. Deploy the same full commit SHA to both services and record that SHA in the
     verification notes.
 11. Confirm that the frontend publishes, the backend binds to Render's port,
-    and `https://ai-study-tool-api.onrender.com/health` returns a successful
+    and `https://ai-study-tool-api-hvwr.onrender.com/health` returns a successful
     health response through Render's public routing layer.
 12. Mark item 28 complete only after the local artifact checks and hosted
     commit-pinned health check pass.

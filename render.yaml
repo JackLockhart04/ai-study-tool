@@ -20,7 +20,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://ai-study-tool-api.onrender.com/*
+        destination: https://ai-study-tool-api-hvwr.onrender.com/*
       - type: rewrite
         source: /*
         destination: /index.html
@@ -60,4 +60,4 @@ services:
       - key: CLERK_SECRET_KEY
         sync: false
       - key: CLERK_AUTHORIZED_PARTIES
-        value: https://ai-study-tool.onrender.com
+        value: https://ai-study-tool-8u71.onrender.com
