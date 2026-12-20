@@ -46,7 +46,10 @@ The backlog is the source of truth for current implementation status. The other 
 - Local development uses persistent filesystem attachment storage, while the production configuration requires private S3-compatible storage.
 - The private-preview Neon project and Object Storage bucket are provisioned; Render packaging and deployment remain upcoming backlog work.
 - The REST API and future MCP interface reuse the same backend application logic.
-- Clerk is selected for private-preview browser authentication; detailed MCP authentication remains deferred.
+- Clerk is selected for private-preview browser authentication. The small
+  invite-only preview uses a Clerk development instance on the provider domain;
+  a production instance remains available if a controlled domain is added.
+  Detailed MCP authentication remains deferred.
 - AI provider and detailed MCP tool choices remain deferred.
 
 ## Source Layout

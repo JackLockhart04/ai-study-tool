@@ -78,13 +78,13 @@ Only variables prefixed with `VITE_` are exposed to the frontend build. They
 are public configuration, never secrets, and changing one requires rebuilding
 the static site.
 
-| Frontend build variable      | Hosted value or source    | Classification                         |
-| ---------------------------- | ------------------------- | -------------------------------------- |
-| `VITE_API_URL`               | `/api`                    | Non-secret, fixed in Blueprint         |
-| `VITE_AUTH_MODE`             | `clerk`                   | Non-secret, fixed in Blueprint         |
-| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk production instance | Public but instance-specific Dashboard |
-| `VITE_DEVELOPMENT_USER_ID`   | Must be absent            | Development-only, forbidden in build   |
-| `VITE_PROXY_TARGET`          | Must be absent            | Local-development only                 |
+| Frontend build variable      | Hosted value or source                  | Classification                         |
+| ---------------------------- | --------------------------------------- | -------------------------------------- |
+| `VITE_API_URL`               | `/api`                                  | Non-secret, fixed in Blueprint         |
+| `VITE_AUTH_MODE`             | `clerk`                                 | Non-secret, fixed in Blueprint         |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk development instance (`pk_test_`) | Public but instance-specific Dashboard |
+| `VITE_DEVELOPMENT_USER_ID`   | Must be absent                          | Development-only, forbidden in build   |
+| `VITE_PROXY_TARGET`          | Must be absent                          | Local-development only                 |
 
 The backend receives the following values only at runtime. Render may make
 service environment variables available as Docker build arguments, so the
@@ -105,8 +105,8 @@ names.
 | `AWS_REGION`                  | `us-east-1`                              | Non-secret, fixed in Blueprint |
 | `AWS_ACCESS_KEY_ID`           | Neon Object Storage credential ID        | Secret                         |
 | `AWS_SECRET_ACCESS_KEY`       | Neon Object Storage credential secret    | Secret                         |
-| `CLERK_PUBLISHABLE_KEY`       | Clerk production instance                | Public but runtime-only        |
-| `CLERK_SECRET_KEY`            | Clerk production instance                | Secret                         |
+| `CLERK_PUBLISHABLE_KEY`       | Clerk development instance (`pk_test_`)  | Public but runtime-only        |
+| `CLERK_SECRET_KEY`            | Clerk development instance (`sk_test_`)  | Secret                         |
 | `CLERK_AUTHORIZED_PARTIES`    | `https://ai-study-tool.onrender.com`     | Non-secret, fixed in Blueprint |
 | `ATTACHMENT_STORAGE_PATH`     | Must be absent                           | Local-development only         |
 
@@ -146,7 +146,7 @@ and must not supply a local attachment path.
 12. Mark item 28 complete only after the local artifact checks and hosted
     commit-pinned health check pass.
 
-Authenticated rewrite behavior, 25 MiB uploads, production Clerk flows,
+Authenticated rewrite behavior, 25 MiB uploads, hosted Clerk flows,
 cross-user isolation, and replacement persistence remain required hosted smoke
 checks under backlog item 31.
 
@@ -163,8 +163,10 @@ merged to `main`, and pushed:
    `ai-study-tool-api` free Virginia web service. Stop if either name is
    unavailable or Render proposes additional resources.
 4. Enter every Dashboard-managed frontend and backend value from the inventory
-   above. Use production Clerk values and the already provisioned Neon
-   production branch and Object Storage credential.
+   above. Use the existing Clerk development-instance values for this private
+   preview and the already provisioned Neon production branch and Object
+   Storage credential. The application runtime remains production even though
+   the Clerk keys begin with `pk_test_` and `sk_test_`.
 5. Review the static routes in order: the API rewrite first and the SPA
    fallback second.
 6. Keep automatic deployment off. Confirm the initial Blueprint deployment
@@ -193,6 +195,12 @@ merged to `main`, and pushed:
 - For Clerk, replace the secret key in the backend and redeploy before revoking
   the old key. If the publishable key changes, update both frontend and backend
   values and rebuild both services.
+- If a controlled domain with manageable DNS becomes available, a Clerk
+  production instance may replace the development instance. Configure the
+  domain first, then replace both services' Clerk values with the production
+  instance's `pk_live_` and `sk_live_` keys, update
+  `CLERK_AUTHORIZED_PARTIES`, and repeat the hosted authentication checks.
+  Production-instance users are separate and must be invited or migrated.
 - Lost secret values are not recovered from Git, documentation, logs, or image
   layers. Generate a replacement at the provider and follow the corresponding
   rotation procedure.

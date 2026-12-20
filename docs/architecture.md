@@ -101,6 +101,22 @@ behavior. The application does not duplicate that boundary with an email
 allowlist or invitation store; any user who successfully authenticates through
 the configured Clerk instance may use the application.
 
+The private preview intentionally uses the existing Clerk development instance
+and its `pk_test_` and `sk_test_` keys. The Render-provided `onrender.com`
+hostname does not give the project the DNS control required for Clerk
+production mode. This does not enable the application's development identity:
+the hosted frontend and backend still run with production configuration, and
+the development-user header remains rejected. The Clerk development instance
+is limited to the owner and a small invited group and is not approved for a
+public release.
+
+If the application later uses a controlled domain with manageable DNS, Clerk
+production mode remains available and preferred for broader use. That change
+requires configuring the domain, switching to the production instance's
+`pk_live_` and `sk_live_` keys, updating the authorized frontend origin, and
+re-verifying authentication. Clerk development and production instances keep
+separate users, so access must be migrated or re-invited deliberately.
+
 The browser will use Clerk's short-lived signed session token through the
 same-origin cookie sent to `/api/*`. The application will not store tokens in
 browser storage or create its own session table. The backend will validate the
