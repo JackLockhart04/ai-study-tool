@@ -111,8 +111,10 @@ names.
 | `ATTACHMENT_STORAGE_PATH`     | Must be absent                           | Local-development only         |
 
 The development PostgreSQL username, password, database URL, seeded user IDs,
-seed command, and local attachment path must not be present in the frontend
-artifact or production image.
+and seed entry point must not be present in the frontend artifact or production
+image. The server can retain its compiled local-storage implementation for
+development portability, but production configuration rejects that provider
+and must not supply a local attachment path.
 
 ## Implementation and Verification Sequence
 
@@ -132,9 +134,10 @@ artifact or production image.
    local database credentials, and secret canaries.
 7. Run `pnpm verify` and a clean Docker build.
 8. Commit the verified packaging. Do not push until the owner requests it.
-9. After the commit is available on GitHub, the owner connects Render to the
-   repository, creates or syncs the Blueprint, and enters each Dashboard value
-   without sharing secret values in chat or committing them.
+9. After the changes are reviewed, merged to `main`, and available on GitHub,
+   the owner connects Render to the repository, creates or syncs the Blueprint,
+   and enters each Dashboard value without sharing secret values in chat or
+   committing them.
 10. Deploy the same full commit SHA to both services and record that SHA in the
     verification notes.
 11. Confirm that the frontend publishes, the backend binds to Render's port,
@@ -149,13 +152,13 @@ checks under backlog item 31.
 
 ## Render Dashboard Procedure
 
-The project owner will perform these steps after the item 28 branch is reviewed
-and pushed:
+The project owner will perform these steps after the item 28 branch is reviewed,
+merged to `main`, and pushed:
 
 1. Confirm the Render account has no payment method and connect the GitHub
    repository with only the required repository access.
-2. Create a Blueprint from the repository's root `render.yaml` on the approved
-   branch or commit.
+2. Create a Blueprint from the repository's root `render.yaml` on `main` and
+   note the full commit SHA that `main` points to.
 3. Confirm that Render proposes exactly the `ai-study-tool` static site and
    `ai-study-tool-api` free Virginia web service. Stop if either name is
    unavailable or Render proposes additional resources.
@@ -164,8 +167,9 @@ and pushed:
    production branch and Object Storage credential.
 5. Review the static routes in order: the API rewrite first and the SPA
    fallback second.
-6. Keep automatic deployment off. Use **Manual Deploy > Deploy a specific
-   commit** for both services and select the same full SHA.
+6. Keep automatic deployment off. Confirm the initial Blueprint deployment
+   uses the recorded commit. If it does not, use **Manual Deploy > Deploy a
+   specific commit** for both services and select the same full SHA.
 7. Confirm the backend deployment log identifies the expected commit, the
    service becomes healthy, and the public `/health` request succeeds.
 8. Record only service URLs, the deployed commit SHA, dates, and pass/fail

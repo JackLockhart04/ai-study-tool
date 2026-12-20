@@ -270,9 +270,75 @@ after the Render backend is deployed as part of the private-preview smoke test.
 ## Hosted Deployment Status
 
 The Neon project and private attachment bucket are provisioned. The Render
-frontend and backend are not yet deployed. Backlog items 28 through 32 track
-hosted configuration, migration safety, deployment automation, verification,
-and private-preview launch in that order.
+frontend and backend are packaged in the root `render.yaml` Blueprint but are
+not yet deployed. Backlog items 28 through 32 track hosted configuration,
+migration safety, deployment automation, verification, and private-preview
+launch in that order.
+
+### Verify hosted artifacts locally
+
+Before pushing a hosted-packaging change, run the normal workspace checks and
+the production artifact check:
+
+```text
+pnpm verify
+pnpm verify:hosted-artifacts
+```
+
+The hosted-artifact command builds the frontend with Clerk and same-origin
+`/api` settings, builds the production server without its development seed
+entry point, and scans both outputs for the seeded users, local database
+credentials, and secret canaries.
+
+Build the same Dockerfile Render will use and label it with the full source
+commit:
+
+```text
+docker build --build-arg RENDER_GIT_COMMIT=<full-commit-sha> --tag ai-study-tool-api:<short-commit-sha> --file apps/server/Dockerfile .
+docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' ai-study-tool-api:<short-commit-sha>
+```
+
+Confirm the `org.opencontainers.image.revision` label contains the supplied
+full SHA. The image build uses the repository root context and the repository's
+`.dockerignore`, so `.git`, `.env` files, dependency directories, and build
+outputs are not sent into the image.
+
+### Create the Render services
+
+The complete variable inventory, service settings, Dashboard procedure, and
+credential rotation rules are in the
+[hosted configuration and packaging plan](hosted-configuration-plan.md). Use
+this sequence after the packaging changes are merged to `main` and pushed:
+
+1. Record the full `main` commit SHA to deploy. Keep the Render account without
+   a payment method.
+2. In Render, create a new Blueprint and connect
+   `JackLockhart04/ai-study-tool`. Select the root `render.yaml` on `main`.
+3. Confirm the Blueprint proposes only the `ai-study-tool` static site and the
+   free Virginia `ai-study-tool-api` Docker web service. If either hostname is
+   unavailable, stop and update the Blueprint and documented URLs together.
+4. Enter the values Render requests for every `sync: false` variable. Use the
+   production Clerk publishable key for both publishable-key variables, the
+   production Clerk secret only for `CLERK_SECRET_KEY`, the encrypted Neon
+   production connection string for `DATABASE_URL`, and the branch-scoped Neon
+   Object Storage endpoint and credential for the AWS variables. Never enter a
+   secret into a `VITE_` variable.
+5. Confirm the static route order keeps `/api/*` before `/*`, automatic
+   deployment is off, the backend health path is `/health`, and both services
+   identify the recorded commit. If either service uses a different commit,
+   choose **Manual Deploy > Deploy a specific commit** and select the recorded
+   full SHA.
+6. Wait for both builds to finish. Confirm the backend reports a healthy
+   service and request
+   `https://ai-study-tool-api.onrender.com/health`; it must return
+   `{"status":"ok"}` through Render's public routing layer.
+7. Record the two service URLs, full deployed SHA, deployment date, and health
+   result without recording environment values. Report those non-sensitive
+   results before the remaining item 28 checkboxes are marked complete.
+
+Do not run `pnpm db:seed` in Render. Database migration release behavior is
+defined by backlog item 29, so do not open the preview to users until that item
+and the later hosted verification items are complete.
 
 After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.
 

@@ -83,13 +83,13 @@ the CI-gated deployment trigger. The project owner will enter hosted values in
 Render and perform Dashboard-only steps, while repository implementation and
 local verification remain part of this item.
 
-- [ ] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
-- [ ] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
-- [ ] Ensure no development user ID, seed data, local database credentials, or secrets are included in hosted artifacts.
-- [ ] Define how the frontend production build is created and published.
+- [x] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
+- [x] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
+- [x] Ensure no development user ID, seed data, local database credentials, or secrets are included in hosted artifacts.
+- [x] Define how the frontend production build is created and published.
 - [ ] Build and publish the existing backend image from an immutable commit or release identifier.
 - [ ] Confirm the platform supplies the expected port and that the backend health endpoint works through the public routing layer.
-- [ ] Document secret creation, rotation, and recovery without recording secret values in the repository.
+- [x] Document secret creation, rotation, and recovery without recording secret values in the repository.
 
 ### 29. Define database migration and release safety
 
