@@ -37,6 +37,10 @@ This checklist defines the work required for the first hosted release. Adding it
 The approved implementation decisions and sequence are recorded in the
 [hosted authentication plan](hosted-authentication-plan.md). The implementation,
 local Clerk integration, and focused automated verification are complete.
+The private preview will use the existing Clerk development instance because
+the selected provider-assigned hostname does not provide the DNS control that
+Clerk production mode requires. The application still runs in production and
+does not enable the development-user identity path.
 
 - [x] Select the hosted identity provider and decide whether the application uses secure cookie sessions or bearer tokens.
 - [x] Restrict registration through Clerk Invite-only mode without an application-owned allowlist or invitation store.
@@ -111,7 +115,7 @@ local verification remain part of this item.
 ### 31. Verify the private-preview deployment
 
 - [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, the `/api/*` rewrite with authenticated cookie forwarding, and the backend health endpoint from outside the hosting platform.
-- [ ] Verify the production Clerk instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
+- [ ] Verify the selected Clerk development instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
 - [ ] Verify collection creation, rename, deletion, and General collection invariants.
 - [ ] Verify manual-note creation and editing, inline links, attachment upload, preview, download, and deletion.
 - [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
@@ -140,6 +144,10 @@ local verification remain part of this item.
 - Connect a provider-neutral AI study agent through MCP with explicit read/write permissions and confirmation rules.
 - Use quiz evidence and review history to update mastery and recommend weak, stale, or incomplete topics.
 - Select AI providers when that phase becomes active.
+- Adopt a Clerk production instance if the application receives a controlled
+  domain with manageable DNS, or revisit the authentication provider before a
+  broader public release. Re-invite or deliberately migrate users because
+  Clerk development and production instances keep separate user records.
 
 ## Completed Foundation
 

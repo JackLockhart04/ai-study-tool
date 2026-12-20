@@ -2,12 +2,17 @@
 
 This plan records the completed implementation decisions for backlog item 26.
 The core schema, backend, frontend, configuration, Clerk development-instance
-flow, and focused automated tests have been verified. Production Clerk and
-Render verification remains part of backlog item 31.
+flow, and focused automated tests have been verified. Hosted Clerk and Render
+verification remains part of backlog item 31.
 
 ## Selected Approach
 
 - Use Clerk Hobby as the hosted identity provider.
+- Use the existing Clerk development instance for the private preview because
+  the provider-assigned `onrender.com` hostname does not provide the DNS control
+  required to configure a Clerk production instance. This choice affects the
+  Clerk key type only; the deployed application still runs with
+  `NODE_ENV=production` and `AUTH_MODE=clerk`.
 - Start with email one-time-code sign-in while leaving other Clerk sign-in
   methods available for later configuration.
 - Use Clerk Invite-only mode and let Clerk manage invitations, sign-up, and
@@ -17,6 +22,16 @@ Render verification remains part of backlog item 31.
   add an application-managed session table.
 - Accept the Hobby plan's fixed seven-day session lifetime for the preview.
 - Disable access without deleting the internal user or their study data.
+
+The development instance is suitable only for the owner and a small group of
+invited preview users. Its development keys (`pk_test_` and `sk_test_`), user
+limit, and less strict development security posture are not approved for a
+public or broader production release. If the application later receives a
+controlled domain with manageable DNS, Clerk production mode remains an
+approved path: configure that domain in a Clerk production instance, replace
+the keys with `pk_live_` and `sk_live_` values, update the authorized frontend
+origin, and re-run the hosted authentication checks. Clerk environments have
+separate users, so preview users must be invited or migrated deliberately.
 
 ## Request and Identity Flow
 
@@ -115,9 +130,9 @@ not call Clerk's live service from the regular unit or integration suite. Only
 update the existing end-to-end workflow if the authentication integration
 breaks it.
 
-Backlog item 31 tracks the remaining hosted-only verification of the real Clerk
-production instance, invitation and email-code flow, seven-day expiration
-behavior, sign-out, Render rewrite cookie forwarding, and backend
+Backlog item 31 tracks the remaining hosted-only verification of the selected
+Clerk development instance, invitation and email-code flow, seven-day
+expiration behavior, sign-out, Render rewrite cookie forwarding, and backend
 authorized-party configuration.
 
 ## Implementation Order
@@ -139,5 +154,7 @@ authorized-party configuration.
   in-application invitation administration screen.
 - Production account deletion, automated retention, or recovery guarantees.
 - Authentication design for the future remote MCP interface.
+- Switching to a Clerk production instance before a controlled domain and DNS
+  are available.
 - Changes to note, collection, link, or attachment authorization rules beyond
   resolving their existing internal user scope from the hosted identity.

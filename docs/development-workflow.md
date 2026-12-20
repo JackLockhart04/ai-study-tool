@@ -317,12 +317,15 @@ this sequence after the packaging changes are merged to `main` and pushed:
 3. Confirm the Blueprint proposes only the `ai-study-tool` static site and the
    free Virginia `ai-study-tool-api` Docker web service. If either hostname is
    unavailable, stop and update the Blueprint and documented URLs together.
-4. Enter the values Render requests for every `sync: false` variable. Use the
-   production Clerk publishable key for both publishable-key variables, the
-   production Clerk secret only for `CLERK_SECRET_KEY`, the encrypted Neon
-   production connection string for `DATABASE_URL`, and the branch-scoped Neon
-   Object Storage endpoint and credential for the AWS variables. Never enter a
-   secret into a `VITE_` variable.
+4. Enter the values Render requests for every `sync: false` variable. For this
+   private preview, use the existing Clerk development-instance publishable key
+   (`pk_test_`) for both publishable-key variables and its secret key
+   (`sk_test_`) only for `CLERK_SECRET_KEY`. Use the encrypted Neon production
+   connection string for `DATABASE_URL` and the branch-scoped Neon Object
+   Storage endpoint and credential for the AWS variables. Never enter a secret
+   into a `VITE_` variable. The deployed application still runs in production;
+   only the Clerk instance remains development-scoped until a controlled domain
+   is available.
 5. Confirm the static route order keeps `/api/*` before `/*`, automatic
    deployment is off, the backend health path is `/health`, and both services
    identify the recorded commit. If either service uses a different commit,

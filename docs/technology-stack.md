@@ -39,6 +39,12 @@ The REST API and future MCP interface will use the same backend application logi
 
 Clerk will use Invite-only access mode and manage invitations, sign-up, and
 sign-in without an application-owned email allowlist or invitation store.
+The private preview uses a Clerk development instance because the selected
+provider hostname does not provide the DNS control required for Clerk
+production mode. The application itself still runs in production, and this
+development-instance exception is limited to the small invited preview. A
+Clerk production instance remains the preferred path if a controlled domain is
+added later.
 Same-origin API requests will carry Clerk's short-lived signed session token in
 a cookie, and the backend will map its verified provider subject to the
 application's internal user UUID. Hosted authentication details are recorded in
