@@ -136,6 +136,15 @@ The private preview will use two providers:
 | PostgreSQL          | Neon Free in AWS US East (N. Virginia)                                         |
 | Attachment contents | Private Neon Object Storage bucket in the same project and region              |
 
+The Render services are defined in the repository-root `render.yaml` Blueprint.
+The static site is named `ai-study-tool`, and the Docker web service is named
+`ai-study-tool-api`, producing the expected provider URLs
+`https://ai-study-tool.onrender.com` and
+`https://ai-study-tool-api.onrender.com`. Automatic deployment remains disabled
+while packaging is verified. The initial deployment uses one explicit full Git
+commit SHA for both services; CI-gated deployment automation remains backlog
+item 30.
+
 The browser will use the frontend's origin for both the site and API. The Render
 static site will rewrite `/api/*` to the backend service's public URL, removing
 the `/api` prefix, before applying the React single-page application fallback.

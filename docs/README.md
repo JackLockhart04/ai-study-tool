@@ -19,6 +19,7 @@ The backlog is the source of truth for current implementation status. The other 
 | [Project backlog](backlog.md)                               | What to build next, task order, acceptance details, and completion status.                               |
 | [Development workflow](development-workflow.md)             | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.              |
 | [Hosted authentication plan](hosted-authentication-plan.md) | Implemented identity, admission, session, provisioning, and verification decisions from backlog item 26. |
+| [Hosted configuration plan](hosted-configuration-plan.md)   | Render packaging, environment boundaries, artifact checks, deployment steps, and secret rotation.        |
 | [Repository settings](repository-settings.md)               | Expected GitHub rulesets and required checks that are configured outside the repository.                 |
 | [Technology stack](technology-stack.md)                     | Selected languages, frameworks, database, testing tools, and deferred technology choices.                |
 
@@ -29,6 +30,7 @@ The backlog is the source of truth for current implementation status. The other 
 - **Backend or database work:** Read the backlog item, architecture plan, and backend/data sections of the technology stack.
 - **Docker or deployment work:** Read the development workflow and deployment sections of the architecture plan.
 - **Hosted authentication work:** Read backlog item 26, the hosted authentication plan, and the authentication section of the architecture plan.
+- **Hosted packaging work:** Read backlog item 28, the hosted configuration plan, and the deployment section of the architecture plan.
 - **MCP work:** Read the MCP sections of the architecture plan, technology stack, and development workflow. Detailed MCP tools and authentication remain deferred until added to the backlog.
 - **Review or verification:** Read the relevant backlog acceptance items and run the checks listed in the root `AGENTS.md`.
 

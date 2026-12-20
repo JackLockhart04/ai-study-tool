@@ -21,6 +21,11 @@ RUN pnpm --filter @ai-study-tool/server deploy --prod /app
 
 FROM node:24-alpine AS runtime
 
+ARG RENDER_GIT_COMMIT=unknown
+
+LABEL org.opencontainers.image.revision="${RENDER_GIT_COMMIT}"
+LABEL org.opencontainers.image.source="https://github.com/JackLockhart04/ai-study-tool"
+
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000

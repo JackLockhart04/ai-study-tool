@@ -12,6 +12,7 @@
     "local:reset": "node scripts/local.mjs reset",
     "web:dev": "node scripts/local.mjs web",
     "verify": "node scripts/local.mjs verify",
+    "verify:hosted-artifacts": "node scripts/verify-hosted-artifacts.mjs",
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --filter @ai-study-tool/shared build && pnpm --recursive --if-present run typecheck",
     "test": "vitest run",
