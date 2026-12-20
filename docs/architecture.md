@@ -154,9 +154,9 @@ The private preview will use two providers:
 
 The Render services are defined in the repository-root `render.yaml` Blueprint.
 The static site is named `ai-study-tool`, and the Docker web service is named
-`ai-study-tool-api`, producing the expected provider URLs
-`https://ai-study-tool.onrender.com` and
-`https://ai-study-tool-api.onrender.com`. Automatic deployment remains disabled
+`ai-study-tool-api`, with Render-assigned provider URLs
+`https://ai-study-tool-8u71.onrender.com` and
+`https://ai-study-tool-api-hvwr.onrender.com`. Automatic deployment remains disabled
 while packaging is verified. The initial deployment uses one explicit full Git
 commit SHA for both services; CI-gated deployment automation remains backlog
 item 30.

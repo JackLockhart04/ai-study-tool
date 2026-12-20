@@ -333,7 +333,7 @@ this sequence after the packaging changes are merged to `main` and pushed:
    full SHA.
 6. Wait for both builds to finish. Confirm the backend reports a healthy
    service and request
-   `https://ai-study-tool-api.onrender.com/health`; it must return
+   `https://ai-study-tool-api-hvwr.onrender.com/health`; it must return
    `{"status":"ok"}` through Render's public routing layer.
 7. Record the two service URLs, full deployed SHA, deployment date, and health
    result without recording environment values. Report those non-sensitive
