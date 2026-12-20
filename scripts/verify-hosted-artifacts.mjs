@@ -29,7 +29,7 @@ function runPnpm(args, environment) {
 }
 
 runPnpm(
-  ["--filter", "@ai-study-tool/web", "run", "build"],
+  ["--filter", "@ai-study-tool/web...", "run", "build"],
   frontendEnvironment,
 );
 runPnpm(["--filter", "@ai-study-tool/server", "run", "build"], process.env);
