@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "db:generate": "pnpm --filter @ai-study-tool/server run db:generate",
     "db:migrate": "pnpm --filter @ai-study-tool/server run db:migrate",
+    "db:migrate:hosted": "pnpm --filter @ai-study-tool/server run db:migrate:hosted",
     "db:seed": "pnpm --filter @ai-study-tool/server run db:seed",
     "lint": "biome lint .",
     "format": "biome format --write .",

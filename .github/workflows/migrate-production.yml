@@ -1,0 +1,76 @@
+name: Migrate production database
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_commit:
+        description: Full commit SHA from main to migrate
+        required: true
+        type: string
+      confirmation:
+        description: Type MIGRATE PRODUCTION to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply versioned migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: private-preview
+    env:
+      NODE_ENV: production
+      MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+      RELEASE_COMMIT: ${{ inputs.release_commit }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+
+    steps:
+      - name: Validate confirmation and commit
+        shell: bash
+        run: |
+          if [[ "$CONFIRMATION" != "MIGRATE PRODUCTION" ]]; then
+            echo "Production migration confirmation did not match."
+            exit 1
+          fi
+          if [[ ! "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Release commit must be a full lowercase commit SHA."
+            exit 1
+          fi
+
+      - name: Check out release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_commit }}
+          fetch-depth: 0
+
+      - name: Confirm commit belongs to main
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main; then
+            echo "Release commit is not on main."
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.4.0
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations
+        run: pnpm db:migrate:hosted

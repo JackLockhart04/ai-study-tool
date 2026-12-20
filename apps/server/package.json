@@ -14,6 +14,7 @@
     "start": "node dist/server.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:hosted": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
