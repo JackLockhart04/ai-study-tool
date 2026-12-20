@@ -97,10 +97,18 @@ deployment trigger.
 
 ### 29. Define database migration and release safety
 
+The approved credential boundary, manual GitHub Actions migration gate,
+fresh-Neon-project verification, seed protection, and rollback procedure are
+recorded in the
+[database migration and release safety plan](database-migration-release-plan.md).
+The Render backend will use the scoped `app_runtime` role, while the direct
+Neon owner connection will be available only to the protected migration
+workflow. Preview-user advance notice is not required for this owner-and-friends
+preview; migration review must still identify unrecoverable data changes.
+
 - [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
 - [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
 - [ ] Ensure the development seed command cannot run in the hosted environment.
-- [ ] Warn preview users before a data-changing migration that could cause data loss; do not require hosted backups for the private preview.
 - [ ] Document application-image rollback and the limits of recovery when a database backup is unavailable.
 - [ ] Test the migration process against a fresh hosted database before the private preview opens.
 
