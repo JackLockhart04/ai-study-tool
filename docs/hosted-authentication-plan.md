@@ -93,8 +93,9 @@ Expected authentication configuration:
 - backend runtime: Clerk publishable and secret keys and the authorized
   frontend origin.
 
-The exact environment variable inventory and deployment-secret procedure will
-also be recorded under backlog item 28.
+The exact environment variable inventory and deployment-secret procedure are
+recorded in the
+[hosted configuration and packaging plan](hosted-configuration-plan.md).
 
 ## Frontend Changes
 

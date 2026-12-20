@@ -92,8 +92,9 @@ Local development and cloud deployment should use the same backend image and dat
 - **Neon Free** in AWS US East (N. Virginia) for hosted PostgreSQL and private Object Storage.
 
 The Neon project is named `ai-study-tool`; its hosted application state uses
-the `production` branch and private `attachments` bucket. Render deployment is
-planned but not yet provisioned.
+the `production` branch and private `attachments` bucket. The Render static site
+and Docker web service are provisioned and were publicly verified from the same
+commit on December 20, 2026.
 
 ## Decisions Deferred
 

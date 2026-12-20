@@ -156,18 +156,19 @@ The Render services are defined in the repository-root `render.yaml` Blueprint.
 The static site is named `ai-study-tool`, and the Docker web service is named
 `ai-study-tool-api`, with Render-assigned provider URLs
 `https://ai-study-tool-8u71.onrender.com` and
-`https://ai-study-tool-api-hvwr.onrender.com`. Automatic deployment remains disabled
-while packaging is verified. The initial deployment uses one explicit full Git
-commit SHA for both services; CI-gated deployment automation remains backlog
-item 30.
+`https://ai-study-tool-api-hvwr.onrender.com`. Both services were deployed from
+commit `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87`
+and publicly verified on December 20, 2026. Automatic deployment remains
+disabled; CI-gated deployment automation remains backlog item 30.
 
 The browser will use the frontend's origin for both the site and API. The Render
 static site will rewrite `/api/*` to the backend service's public URL, removing
 the `/api` prefix, before applying the React single-page application fallback.
 This keeps the existing frontend API base URL, avoids cross-origin browser
-requests, and leaves the backend independently deployable. The rewrite must be
-verified with authenticated requests and the configured 25 MiB attachment
-limit before opening the preview.
+requests, and leaves the backend independently deployable. Direct backend
+health and unauthenticated `/api/health` rewrite requests are verified.
+Authenticated requests and the configured 25 MiB attachment limit remain part
+of the hosted smoke checks before opening the preview.
 
 The backend filesystem remains ephemeral. Attachment contents will use Neon's
 S3-compatible object-storage interface rather than a Render disk, while
