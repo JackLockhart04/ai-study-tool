@@ -14,7 +14,15 @@ const configSchema = z
       .default("development"),
     HOST: z.string().min(1).default("0.0.0.0"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z
+      .string()
+      .url()
+      .refine(
+        (value) =>
+          URL.canParse(value) &&
+          ["postgres:", "postgresql:"].includes(new URL(value).protocol),
+        "must use the postgres or postgresql protocol",
+      ),
     ATTACHMENT_STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
     ATTACHMENT_STORAGE_PATH: z.string().min(1).default("./data/attachments"),
     ATTACHMENT_MAX_SIZE_BYTES: z.coerce
@@ -38,6 +46,23 @@ const configSchema = z
       config.AUTH_MODE ??
       (config.NODE_ENV === "production" ? "clerk" : "development");
     const authorizedParties = parseList(config.CLERK_AUTHORIZED_PARTIES);
+    const databaseUrl = URL.canParse(config.DATABASE_URL)
+      ? new URL(config.DATABASE_URL)
+      : undefined;
+
+    if (
+      config.NODE_ENV === "production" &&
+      databaseUrl &&
+      !["require", "verify-ca", "verify-full"].includes(
+        databaseUrl.searchParams.get("sslmode") ?? "",
+      )
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["DATABASE_URL"],
+        message: "must require TLS in production",
+      });
+    }
 
     if (config.NODE_ENV === "production" && authMode !== "clerk") {
       context.addIssue({
@@ -81,6 +106,16 @@ const configSchema = z
           path: ["AWS_ENDPOINT_URL_S3"],
           message: "must be a valid URL",
         });
+      } else if (
+        config.NODE_ENV === "production" &&
+        config.AWS_ENDPOINT_URL_S3 &&
+        new URL(config.AWS_ENDPOINT_URL_S3).protocol !== "https:"
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["AWS_ENDPOINT_URL_S3"],
+          message: "must use HTTPS in production",
+        });
       }
     }
     if (authMode === "clerk") {
@@ -104,11 +139,31 @@ const configSchema = z
         });
       }
       for (const party of authorizedParties) {
-        if (!z.url().safeParse(party).success) {
+        const parsedParty = z.url().safeParse(party);
+        if (!parsedParty.success) {
           context.addIssue({
             code: "custom",
             path: ["CLERK_AUTHORIZED_PARTIES"],
             message: `contains an invalid URL: ${party}`,
+          });
+          continue;
+        }
+
+        const partyUrl = new URL(party);
+        if (partyUrl.origin !== party) {
+          context.addIssue({
+            code: "custom",
+            path: ["CLERK_AUTHORIZED_PARTIES"],
+            message: `must contain origins without paths: ${party}`,
+          });
+        } else if (
+          config.NODE_ENV === "production" &&
+          partyUrl.protocol !== "https:"
+        ) {
+          context.addIssue({
+            code: "custom",
+            path: ["CLERK_AUTHORIZED_PARTIES"],
+            message: `must use HTTPS in production: ${party}`,
           });
         }
       }

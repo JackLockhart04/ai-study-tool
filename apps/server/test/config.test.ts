@@ -9,6 +9,13 @@ const requiredEnvironment = {
     "postgresql://ai_study_tool:ai_study_tool@127.0.0.1:5432/ai_study_tool",
 };
 
+const productionEnvironment = {
+  ...requiredEnvironment,
+  DATABASE_URL:
+    "postgresql://application:secret@example.neon.tech/ai_study_tool?sslmode=require",
+  NODE_ENV: "production",
+};
+
 const s3Environment = {
   ATTACHMENT_STORAGE_PROVIDER: "s3",
   ATTACHMENT_STORAGE_BUCKET: "attachments",
@@ -59,9 +66,8 @@ describe("server configuration", () => {
   it("validates and normalizes Clerk authentication settings", () => {
     expect(
       loadConfig({
-        ...requiredEnvironment,
+        ...productionEnvironment,
         ...s3Environment,
-        NODE_ENV: "production",
         CLERK_PUBLISHABLE_KEY: "pk_test_example",
         CLERK_SECRET_KEY: "sk_test_example",
         CLERK_AUTHORIZED_PARTIES:
@@ -86,7 +92,7 @@ describe("server configuration", () => {
     [
       "local attachment storage in production",
       {
-        NODE_ENV: "production",
+        ...productionEnvironment,
         CLERK_PUBLISHABLE_KEY: "pk_test_example",
         CLERK_SECRET_KEY: "sk_test_example",
         CLERK_AUTHORIZED_PARTIES: "https://study-tool.onrender.com",
@@ -106,7 +112,7 @@ describe("server configuration", () => {
   it.each([
     [
       "development auth in production",
-      { NODE_ENV: "production", AUTH_MODE: "development" },
+      { ...productionEnvironment, AUTH_MODE: "development" },
     ],
     ["a missing Clerk publishable key", { AUTH_MODE: "clerk" }],
     [
@@ -125,8 +131,54 @@ describe("server configuration", () => {
   });
 
   it.each([
+    [
+      "an unencrypted production database URL",
+      {
+        ...productionEnvironment,
+        DATABASE_URL:
+          "postgresql://application:secret@example.neon.tech/ai_study_tool",
+      },
+    ],
+    [
+      "an insecure production storage endpoint",
+      {
+        ...productionEnvironment,
+        ...s3Environment,
+        AWS_ENDPOINT_URL_S3: "http://example.storage.neon.tech",
+        CLERK_PUBLISHABLE_KEY: "pk_test_example",
+        CLERK_SECRET_KEY: "sk_test_example",
+        CLERK_AUTHORIZED_PARTIES: "https://study-tool.onrender.com",
+      },
+    ],
+    [
+      "an insecure production authorized party",
+      {
+        ...productionEnvironment,
+        ...s3Environment,
+        CLERK_PUBLISHABLE_KEY: "pk_test_example",
+        CLERK_SECRET_KEY: "sk_test_example",
+        CLERK_AUTHORIZED_PARTIES: "http://study-tool.onrender.com",
+      },
+    ],
+    [
+      "an authorized party containing a path",
+      {
+        AUTH_MODE: "clerk",
+        CLERK_PUBLISHABLE_KEY: "pk_test_example",
+        CLERK_SECRET_KEY: "sk_test_example",
+        CLERK_AUTHORIZED_PARTIES: "http://127.0.0.1:5173/sign-in",
+      },
+    ],
+  ])("rejects %s", (_case, override) => {
+    expect(() => loadConfig({ ...requiredEnvironment, ...override })).toThrow(
+      "Invalid environment configuration",
+    );
+  });
+
+  it.each([
     ["a missing database URL", { DATABASE_URL: undefined }],
     ["an invalid database URL", { DATABASE_URL: "not-a-url" }],
+    ["a non-PostgreSQL database URL", { DATABASE_URL: "https://example.com" }],
     ["an invalid environment", { NODE_ENV: "staging" }],
     ["an empty host", { HOST: "" }],
     ["a zero port", { PORT: "0" }],

@@ -27,12 +27,11 @@ import {
   parseUpdateNoteResponse,
   parseUploadAttachmentResponse,
 } from "./contracts";
-import { authenticationMode } from "./environment";
-
-const apiUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
-const developmentUserId =
-  import.meta.env.VITE_DEVELOPMENT_USER_ID ||
-  "00000000-0000-4000-8000-000000000001";
+import {
+  apiUrl,
+  authenticationMode,
+  getDevelopmentUserId,
+} from "./environment";
 type AuthenticationFailureHandler = (status: 401 | 403) => void;
 let authenticationFailureHandler: AuthenticationFailureHandler | undefined;
 
@@ -49,7 +48,7 @@ export function setAuthenticationFailureHandler(
 
 function developmentHeaders(): Record<string, string> {
   return authenticationMode === "development"
-    ? { "x-development-user-id": developmentUserId }
+    ? { "x-development-user-id": getDevelopmentUserId() }
     : {};
 }
 
