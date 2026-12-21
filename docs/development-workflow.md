@@ -277,6 +277,12 @@ health rewrite returned successful public responses. Backlog items 29 through
 32 track migration safety, deployment automation, full hosted verification,
 and private-preview launch in that order.
 
+Backlog item 29 uses the manual workflow and separate `app_runtime` and
+migration credentials defined in the
+[database migration and release safety plan](database-migration-release-plan.md).
+Do not put the direct migration connection in Render or run migrations from
+the application container.
+
 ### Verify hosted artifacts locally
 
 Before pushing a hosted-packaging change, run the normal workspace checks and
@@ -341,9 +347,10 @@ this sequence after the packaging changes are merged to `main` and pushed:
    result without recording environment values. Keep this non-sensitive
    deployment evidence current after later releases.
 
-Do not run `pnpm db:seed` in Render. Database migration release behavior is
-defined by backlog item 29, so do not open the preview to users until that item
-and the later hosted verification items are complete.
+Do not run `pnpm db:seed` in Render. Follow the manual migration gate in the
+[database migration and release safety plan](database-migration-release-plan.md),
+and do not open the preview to users until item 29 and the later hosted
+verification items are complete.
 
 After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.
 

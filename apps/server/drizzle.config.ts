@@ -1,10 +1,7 @@
 import { defineConfig } from "drizzle-kit";
+import { getMigrationDatabaseUrl } from "./migration-config.js";
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required to run Drizzle Kit");
-}
+const databaseUrl = getMigrationDatabaseUrl();
 
 export default defineConfig({
   dialect: "postgresql",

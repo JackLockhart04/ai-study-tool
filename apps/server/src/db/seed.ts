@@ -1,6 +1,9 @@
 import { loadConfig } from "../config.js";
 import { createDatabase } from "./client.js";
 import { collections, users } from "./schema.js";
+import { assertDevelopmentSeedAllowed } from "./seed-guard.js";
+
+assertDevelopmentSeedAllowed();
 
 const developmentUsers = [
   {
@@ -14,10 +17,6 @@ const developmentUsers = [
 ] as const;
 
 const config = loadConfig();
-
-if (config.NODE_ENV === "production") {
-  throw new Error("Development users cannot be seeded in production");
-}
 
 const database = createDatabase(config.DATABASE_URL);
 

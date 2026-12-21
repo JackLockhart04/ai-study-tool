@@ -91,24 +91,24 @@ service environment variables available as Docker build arguments, so the
 Dockerfile must not declare or consume build arguments with these secret
 names.
 
-| Backend runtime variable      | Hosted value or source                    | Classification                 |
-| ----------------------------- | ----------------------------------------- | ------------------------------ |
-| `NODE_ENV`                    | `production` from the image               | Non-secret                     |
-| `AUTH_MODE`                   | `clerk`                                   | Non-secret, fixed in Blueprint |
-| `HOST`                        | `0.0.0.0` from the image                  | Non-secret                     |
-| `PORT`                        | Supplied by Render                        | Platform-managed               |
-| `DATABASE_URL`                | Neon production branch connection string  | Secret                         |
-| `ATTACHMENT_STORAGE_PROVIDER` | `s3`                                      | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_STORAGE_BUCKET`   | `attachments`                             | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_MAX_SIZE_BYTES`   | `26214400`                                | Non-secret, fixed in Blueprint |
-| `AWS_ENDPOINT_URL_S3`         | Neon production branch storage endpoint   | Non-secret hosted setting      |
-| `AWS_REGION`                  | `us-east-1`                               | Non-secret, fixed in Blueprint |
-| `AWS_ACCESS_KEY_ID`           | Neon Object Storage credential ID         | Secret                         |
-| `AWS_SECRET_ACCESS_KEY`       | Neon Object Storage credential secret     | Secret                         |
-| `CLERK_PUBLISHABLE_KEY`       | Clerk development instance (`pk_test_`)   | Public but runtime-only        |
-| `CLERK_SECRET_KEY`            | Clerk development instance (`sk_test_`)   | Secret                         |
-| `CLERK_AUTHORIZED_PARTIES`    | `https://ai-study-tool-8u71.onrender.com` | Non-secret, fixed in Blueprint |
-| `ATTACHMENT_STORAGE_PATH`     | Must be absent                            | Local-development only         |
+| Backend runtime variable      | Hosted value or source                      | Classification                 |
+| ----------------------------- | ------------------------------------------- | ------------------------------ |
+| `NODE_ENV`                    | `production` from the image                 | Non-secret                     |
+| `AUTH_MODE`                   | `clerk`                                     | Non-secret, fixed in Blueprint |
+| `HOST`                        | `0.0.0.0` from the image                    | Non-secret                     |
+| `PORT`                        | Supplied by Render                          | Platform-managed               |
+| `DATABASE_URL`                | Pooled Neon `app_runtime` connection string | Secret                         |
+| `ATTACHMENT_STORAGE_PROVIDER` | `s3`                                        | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_STORAGE_BUCKET`   | `attachments`                               | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_MAX_SIZE_BYTES`   | `26214400`                                  | Non-secret, fixed in Blueprint |
+| `AWS_ENDPOINT_URL_S3`         | Neon production branch storage endpoint     | Non-secret hosted setting      |
+| `AWS_REGION`                  | `us-east-1`                                 | Non-secret, fixed in Blueprint |
+| `AWS_ACCESS_KEY_ID`           | Neon Object Storage credential ID           | Secret                         |
+| `AWS_SECRET_ACCESS_KEY`       | Neon Object Storage credential secret       | Secret                         |
+| `CLERK_PUBLISHABLE_KEY`       | Clerk development instance (`pk_test_`)     | Public but runtime-only        |
+| `CLERK_SECRET_KEY`            | Clerk development instance (`sk_test_`)     | Secret                         |
+| `CLERK_AUTHORIZED_PARTIES`    | `https://ai-study-tool-8u71.onrender.com`   | Non-secret, fixed in Blueprint |
+| `ATTACHMENT_STORAGE_PATH`     | Must be absent                              | Local-development only         |
 
 The development PostgreSQL username, password, database URL, seeded user IDs,
 and seed entry point must not be present in the frontend artifact or production
@@ -202,10 +202,11 @@ it when recreating the services or validating later packaging changes:
 - For Neon Object Storage, create a replacement branch-scoped credential with
   only `storage:read` and `storage:write`, update both AWS credential values,
   verify an authorized attachment operation, and revoke the old credential.
-- For the Neon database, create or reset the application credential, replace
-  `DATABASE_URL`, redeploy, verify `/health`, and revoke the old credential.
-  Separate migration credentials and release migration behavior remain item
-  29.
+- For the Neon database, create or reset the scoped `app_runtime` credential,
+  replace `DATABASE_URL`, redeploy, verify `/health`, and revoke the old
+  application credential. Keep the direct owner connection only in the
+  protected GitHub migration environment described by the
+  [database migration plan](database-migration-release-plan.md).
 - For Clerk, replace the secret key in the backend and redeploy before revoking
   the old key. If the publishable key changes, update both frontend and backend
   values and rebuild both services.

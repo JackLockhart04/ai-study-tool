@@ -12,16 +12,17 @@ The backlog is the source of truth for current implementation status. The other 
 
 ## Documentation Map
 
-| Document                                                    | Read it when you need to understand                                                                      |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Architecture plan](architecture.md)                        | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape.           |
-| [REST API](api.md)                                          | Current development identity, collection routes, note routes, and stable API rules.                      |
-| [Project backlog](backlog.md)                               | What to build next, task order, acceptance details, and completion status.                               |
-| [Development workflow](development-workflow.md)             | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.              |
-| [Hosted authentication plan](hosted-authentication-plan.md) | Implemented identity, admission, session, provisioning, and verification decisions from backlog item 26. |
-| [Hosted configuration plan](hosted-configuration-plan.md)   | Render packaging, environment boundaries, artifact checks, deployment steps, and secret rotation.        |
-| [Repository settings](repository-settings.md)               | Expected GitHub rulesets and required checks that are configured outside the repository.                 |
-| [Technology stack](technology-stack.md)                     | Selected languages, frameworks, database, testing tools, and deferred technology choices.                |
+| Document                                                      | Read it when you need to understand                                                                                              |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [Architecture plan](architecture.md)                          | System boundaries, component responsibilities, data flow, MCP direction, and deployment shape.                                   |
+| [REST API](api.md)                                            | Current development identity, collection routes, note routes, and stable API rules.                                              |
+| [Project backlog](backlog.md)                                 | What to build next, task order, acceptance details, and completion status.                                                       |
+| [Development workflow](development-workflow.md)               | Prerequisites, fresh setup, local startup, migrations, seeding, tests, and cloud readiness.                                      |
+| [Hosted authentication plan](hosted-authentication-plan.md)   | Implemented identity, admission, session, provisioning, and verification decisions from backlog item 26.                         |
+| [Hosted configuration plan](hosted-configuration-plan.md)     | Render packaging, environment boundaries, artifact checks, deployment steps, and secret rotation.                                |
+| [Database migration plan](database-migration-release-plan.md) | Credential separation, the manual migration gate, seed protection, rollback limits, and hosted verification for backlog item 29. |
+| [Repository settings](repository-settings.md)                 | Expected GitHub rulesets and required checks that are configured outside the repository.                                         |
+| [Technology stack](technology-stack.md)                       | Selected languages, frameworks, database, testing tools, and deferred technology choices.                                        |
 
 ## Task Routing
 
@@ -31,6 +32,7 @@ The backlog is the source of truth for current implementation status. The other 
 - **Docker or deployment work:** Read the development workflow and deployment sections of the architecture plan.
 - **Hosted authentication work:** Read backlog item 26, the hosted authentication plan, and the authentication section of the architecture plan.
 - **Hosted packaging work:** Read backlog item 28, the hosted configuration plan, and the deployment section of the architecture plan.
+- **Hosted migration work:** Read backlog item 29, the database migration plan, and the hosted deployment section of the development workflow.
 - **MCP work:** Read the MCP sections of the architecture plan, technology stack, and development workflow. Detailed MCP tools and authentication remain deferred until added to the backlog.
 - **Review or verification:** Read the relevant backlog acceptance items and run the checks listed in the root `AGENTS.md`.
 
