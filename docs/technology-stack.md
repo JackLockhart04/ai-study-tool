@@ -32,17 +32,17 @@ The REST API and future MCP interface will use the same backend application logi
 
 ## Authentication
 
-- **Clerk Hobby** for private-preview browser identity and sessions.
+- **Clerk Hobby** for production browser identity and sessions.
 - **Clerk React SDK** for email one-time-code sign-in, authenticated UI state,
   and sign-out.
 - **Clerk Fastify SDK** for server-side session validation.
 
 Clerk will use Invite-only access mode and manage invitations, sign-up, and
 sign-in without an application-owned email allowlist or invitation store.
-The private preview uses a Clerk development instance because the selected
+Production uses a Clerk development instance because the selected
 provider hostname does not provide the DNS control required for Clerk
 production mode. The application itself still runs in production, and this
-development-instance exception is limited to the small invited preview. A
+development-instance exception is limited to the small invited group. A
 Clerk production instance remains the preferred path if a controlled domain is
 added later.
 Same-origin API requests will carry Clerk's short-lived signed session token in
@@ -87,7 +87,7 @@ Local development and cloud deployment should use the same backend image and dat
 
 ## Hosting
 
-- **Render static site** for the private-preview frontend.
+- **Render static site** for the production frontend.
 - **Render web service** for the containerized Fastify backend.
 - **Neon Free** in AWS US East (N. Virginia) for hosted PostgreSQL and private Object Storage.
 

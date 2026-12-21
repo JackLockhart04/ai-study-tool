@@ -46,12 +46,12 @@ The backlog is the source of truth for current implementation status. The other 
 - Every otherwise unassigned note belongs to a non-deletable General collection, notes may belong to several named collections, and a non-persisted All notes view includes every user-owned note.
 - Directional inline note links use stable note IDs and may cross collection boundaries.
 - Local development uses persistent filesystem attachment storage, while the production configuration requires private S3-compatible storage.
-- The private-preview Neon project, Object Storage bucket, Render static site,
+- The production Neon project, Object Storage bucket, Render static site,
   and Render API are provisioned. Both Render services use the same verified
   commit with automatic deployment disabled.
 - The REST API and future MCP interface reuse the same backend application logic.
-- Clerk is selected for private-preview browser authentication. The small
-  invite-only preview uses a Clerk development instance on the provider domain;
+- Clerk is selected for production browser authentication. Current invite-only
+  access uses a Clerk development instance on the provider domain;
   a production instance remains available if a controlled domain is added.
   Detailed MCP authentication remains deferred.
 - AI provider and detailed MCP tool choices remain deferred.

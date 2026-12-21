@@ -13,12 +13,12 @@ This checklist defines the work required for the first hosted release. Adding it
 
 ### 24. Define the first hosted release
 
-- [x] Define the first release as a private preview for the owner and a small number of invited friends, not a public or production launch.
+- [x] Define the first release as production for the owner and a small number of invited friends, not a public launch.
 - [x] Treat usage as light personal-project traffic without a formal capacity target or uptime commitment, and prefer a US East region.
 - [x] Require the complete hosted system, including its public URL, to cost $0 per month without relying on an expiring trial.
-- [x] Use a free provider-assigned subdomain for the preview; do not require a purchased domain or separately managed DNS.
+- [x] Use a free provider-assigned production subdomain; do not require a purchased domain or separately managed DNS.
 - [x] Do not require initial backups or formal retention and deletion guarantees. Communicate possible data loss informally, handle deletion requests manually, and preserve a path to stronger data controls later.
-- [x] Require sign-in and sign-out, collection management, manual-note creation and editing, attachment upload, preview, download, and deletion, and inline-link navigation.
+- [x] Require sign-in and sign-out, collection management, manual-note creation and editing, attachment upload, browser viewing, download, and deletion, and inline-link navigation.
 
 ### 25. Select the hosting topology and providers
 
@@ -29,7 +29,7 @@ This checklist defines the work required for the first hosted release. Adding it
 - [x] Give the browser one origin by rewriting frontend `/api/*` requests to the separately deployed Render backend; verify authenticated requests and 25 MiB uploads through the rewrite.
 - [x] Use free Render-provided `onrender.com` URLs and no purchased domain or separately managed DNS.
 - [x] Keep the Render account without a payment method so allowance exhaustion suspends service instead of creating a charge.
-- [x] Accept Render cold starts and the documented free limits for light preview usage: 5 GB shared outbound bandwidth, 1 GB Neon PostgreSQL storage, 5 GB Neon egress, and 5 GB Neon Object Storage.
+- [x] Accept Render cold starts and the documented free limits for light production usage: 5 GB shared outbound bandwidth, 1 GB Neon PostgreSQL storage, 5 GB Neon egress, and 5 GB Neon Object Storage.
 - [x] Record provider responsibilities, $0 cost controls, portability path, and known limitations in the architecture documentation, and recheck provider terms before provisioning.
 
 ### 26. Add hosted authentication
@@ -37,7 +37,7 @@ This checklist defines the work required for the first hosted release. Adding it
 The approved implementation decisions and sequence are recorded in the
 [hosted authentication plan](hosted-authentication-plan.md). The implementation,
 local Clerk integration, and focused automated verification are complete.
-The private preview will use the existing Clerk development instance because
+Production will use the existing Clerk development instance because
 the selected provider-assigned hostname does not provide the DNS control that
 Clerk production mode requires. The application still runs in production and
 does not enable the development-user identity path.
@@ -58,7 +58,7 @@ and tests keep filesystem storage, while the hosted environment uses the
 S3-compatible implementation built with `@aws-sdk/client-s3`. Production
 requires the S3 storage provider. The private Neon Object Storage bucket is
 named `attachments`, and objects use server-generated `attachments/<uuid>`
-keys. Preview and download traffic remains authorized and proxied through the
+keys. Browser-view and download traffic remains authorized and proxied through the
 backend. Uploads may use ephemeral backend disk only for temporary validation
 and must clean it up on success or failure.
 
@@ -70,11 +70,11 @@ provisioned in AWS US East (N. Virginia), with a credential scoped to
 persistence check before marking this item complete.
 
 - [x] Implement or configure the selected durable storage without storing attachment contents inside the backend container.
-- [x] Keep storage identities server-controlled and preserve user-scoped preview, download, and deletion authorization.
+- [x] Keep storage identities server-controlled and preserve user-scoped browser-view, download, and deletion authorization.
 - [x] Configure storage credentials through secrets-only runtime environment variables and grant only the required permissions.
 - [x] Preserve partial-upload cleanup and collection-deletion behavior with the hosted storage implementation.
 - [x] Keep storage identities and interfaces portable enough to add backup, restore, retention, and orphan-cleanup procedures later.
-- [x] Verify that uploaded files remain available after a backend restart or replacement, while documenting that the private preview has no backup or recovery guarantee.
+- [x] Verify that uploaded files remain available after a backend restart or replacement, while documenting that production has no backup or recovery guarantee.
 
 ### 28. Prepare hosted configuration and packaging
 
@@ -103,43 +103,43 @@ recorded in the
 [database migration and release safety plan](database-migration-release-plan.md).
 The Render backend will use the scoped `app_runtime` role, while the direct
 Neon owner connection will be available only to the protected migration
-workflow. Preview-user advance notice is not required for this owner-and-friends
-preview; migration review must still identify unrecoverable data changes.
+workflow. Advance user notice is not required for this owner-and-friends
+deployment; migration review must still identify unrecoverable data changes.
 
 - [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
 - [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
 - [x] Ensure the development seed command cannot run in the hosted environment.
 - [x] Document application-image rollback and the limits of recovery when a database backup is unavailable.
-- [x] Test the migration process against a fresh hosted database before the private preview opens.
+- [x] Test the migration process against a fresh hosted database before production opens to invited users.
 
-### 30. Add private-preview deployment automation
+### 30. Add production deployment automation
 
 - [ ] Keep the existing verification workflow as a required gate before deployment.
-- [ ] Deploy the private-preview environment from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
+- [ ] Deploy production from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
 - [ ] Store provider credentials in protected environment secrets and limit workflow permissions.
 - [ ] Prevent overlapping deployments and retain the prior deployable image when the free provider supports rollback.
 - [ ] Report migration, deployment, and post-deployment smoke-check failures clearly without exposing secrets.
 
-### 31. Verify the private-preview deployment
+### 31. Verify the production deployment
 
 - [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, the `/api/*` rewrite with authenticated cookie forwarding, and the backend health endpoint from outside the hosting platform.
 - [ ] Verify the selected Clerk development instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
 - [ ] Verify collection creation, rename, deletion, and General collection invariants.
-- [ ] Verify manual-note creation and editing, inline links, attachment upload, preview, download, and deletion.
+- [ ] Verify manual-note creation and editing, inline links, attachment upload, browser viewing, download, and deletion.
 - [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
 - [ ] Replace or restart the backend and confirm that database records and attachment contents persist.
 - [ ] Confirm application logs are useful, secrets and sensitive request data are not logged, and expected failures can be diagnosed.
-- [ ] Record preview verification results and resolve every issue that blocks invited users from the required workflows.
+- [ ] Record production verification results and resolve every issue that blocks invited users from the required workflows.
 
-### 32. Launch and operate the private preview
+### 32. Launch and operate production
 
-- [ ] Tell invited users that the preview has no uptime, backup, retention, or recovery guarantee and that deletion requests are handled manually.
+- [ ] Tell invited users that production has no uptime, backup, retention, or recovery guarantee and that deletion requests are handled manually.
 - [ ] Define a minimal way to notice backend health and deployment failures using only free capabilities.
-- [ ] Document preview deployment, rollback, secret rotation, and known data-recovery limitations.
-- [ ] Complete the private-preview deployment through the approved release path.
+- [ ] Document production deployment, rollback, secret rotation, and known data-recovery limitations.
+- [ ] Complete the production deployment through the approved release path.
 - [ ] Run the hosted smoke checklist using non-sensitive test data.
 - [ ] Confirm every required service and URL remains at $0 and record the free-tier limits that would block additional users.
-- [ ] Update the architecture, workflow, and backlog documentation with the final preview configuration and verified release date.
+- [ ] Update the architecture, workflow, and backlog documentation with the final production configuration and verified release date.
 
 ## Future Work — Not Yet Authorized
 
@@ -259,7 +259,7 @@ preview; migration review must still identify unrecoverable data changes.
 - [x] Add a file picker for uploading supported study files.
 - [x] Display plain-text notes and uploaded files in the same notes library.
 - [x] Show attachment filename, type, size, and upload state.
-- [x] Allow authorized download and browser preview where supported.
+- [x] Allow authorized download and browser viewing where supported.
 - [x] Handle upload progress, validation, empty, and error states.
 
 ### 14. Expand unit and integration test coverage
@@ -316,7 +316,7 @@ preview; migration review must still identify unrecoverable data changes.
 
 - [x] Define two distinguishable note types: editable manual notes and non-editable attachment notes.
 - [x] Make each uploaded file an attachment note with no parent manual note.
-- [x] Preserve filename, media type, size, storage identity, upload behavior, authorized preview, and authorized download for attachment notes.
+- [x] Preserve filename, media type, size, storage identity, upload behavior, authorized browser viewing, and authorized download for attachment notes.
 - [x] Add user-scoped retrieval and deletion for both note types, and update manual-note title and body while keeping attachment-note contents read-only.
 - [x] When an attachment note is deleted directly or through collection deletion, remove its stored file with the existing failure-cleanup guarantees.
 - [x] Allow both note types to participate in collections and serve as link targets.
@@ -346,7 +346,7 @@ preview; migration review must still identify unrecoverable data changes.
 - [x] Distinguish manual and attachment note cards without separating them into different libraries.
 - [x] Open each note on its own page.
 - [x] Allow manual-note text editing and collection membership changes from the note workflow.
-- [x] Keep attachment-note contents non-editable while preserving preview and download behavior.
+- [x] Keep attachment-note contents non-editable while preserving browser-view and download behavior.
 - [x] Keep the structure straightforward to change, without adding speculative abstractions.
 - [x] Defer search, filtering, bulk moves, nested collections, and mobile-specific design.
 
@@ -356,7 +356,7 @@ preview; migration review must still identify unrecoverable data changes.
 
 - [x] Test collection ownership, flat membership, General invariants, and deterministic ordering.
 - [x] Test collection deletion for both exclusive notes and notes shared with another collection.
-- [x] Test the manual-note and attachment-note type rules, including attachment-note preview and download authorization.
+- [x] Test the manual-note and attachment-note type rules, including attachment-note browser-view and download authorization.
 - [x] Test link authorization, rename-safe rendering, cross-collection targets, and deleted-target rendering.
 - [x] Add focused service, contract, API, or component tests only where the behavior is expected to remain stable.
 - [x] Do not add new end-to-end scenarios; update the existing end-to-end test only if this phase breaks it.

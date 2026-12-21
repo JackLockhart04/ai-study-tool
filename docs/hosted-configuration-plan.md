@@ -177,9 +177,9 @@ it when recreating the services or validating later packaging changes:
    `ai-study-tool-api` free Virginia web service. Stop if either name is
    unavailable or Render proposes additional resources.
 4. Enter every Dashboard-managed frontend and backend value from the inventory
-   above. Use the existing Clerk development-instance values for this private
-   preview and the already provisioned Neon production branch and Object
-   Storage credential. The application runtime remains production even though
+   above. Use the existing Clerk development-instance values for production and
+   the already provisioned Neon production branch and Object Storage
+   credential. The application runtime remains production even though
    the Clerk keys begin with `pk_test_` and `sk_test_`.
 5. Review the static routes in order: the API rewrite first and the SPA
    fallback second.

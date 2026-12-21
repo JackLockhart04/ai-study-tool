@@ -242,7 +242,7 @@ export function NotePage({ noteId }: { noteId: string }) {
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
                 <h2 className="mb-3 text-sm font-semibold text-slate-300">
-                  Preview
+                  Rendered note
                 </h2>
                 {content ? (
                   <ManualNoteContent content={content} notes={linkTargets} />

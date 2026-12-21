@@ -69,6 +69,8 @@ export function validateAttachmentFile(
   return undefined;
 }
 
-export function isPreviewableAttachment(attachment: AttachmentNote): boolean {
+export function isBrowserViewableAttachment(
+  attachment: AttachmentNote,
+): boolean {
   return attachment.mediaType === "application/pdf";
 }
