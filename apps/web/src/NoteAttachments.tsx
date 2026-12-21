@@ -8,7 +8,7 @@ import {
   attachmentAccept,
   attachmentTypeLabel,
   formatAttachmentSize,
-  isPreviewableAttachment,
+  isBrowserViewableAttachment,
   validateAttachmentFile,
 } from "./attachment-utils";
 
@@ -105,24 +105,24 @@ export function AttachmentUpload({
 }
 
 export function AttachmentActions({ note }: { note: AttachmentNote }) {
-  const [active, setActive] = useState<"preview" | "download">();
+  const [active, setActive] = useState<"open" | "download">();
   const [error, setError] = useState("");
 
-  async function transfer(kind: "preview" | "download") {
+  async function transfer(kind: "open" | "download") {
     setError("");
-    const previewWindow =
-      kind === "preview" ? window.open("about:blank", "_blank") : null;
-    if (kind === "preview" && !previewWindow) {
-      setError("Allow pop-ups to preview this PDF, or download it.");
+    const browserWindow =
+      kind === "open" ? window.open("about:blank", "_blank") : null;
+    if (kind === "open" && !browserWindow) {
+      setError("Allow pop-ups to open this PDF, or download it.");
       return;
     }
-    if (previewWindow) previewWindow.opener = null;
+    if (browserWindow) browserWindow.opener = null;
     setActive(kind);
     try {
       const blob = await getAttachmentBlob(note.id);
       const objectUrl = URL.createObjectURL(blob);
-      if (previewWindow) {
-        previewWindow.location.href = objectUrl;
+      if (browserWindow) {
+        browserWindow.location.href = objectUrl;
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
       } else {
         const link = document.createElement("a");
@@ -134,7 +134,7 @@ export function AttachmentActions({ note }: { note: AttachmentNote }) {
         URL.revokeObjectURL(objectUrl);
       }
     } catch {
-      previewWindow?.close();
+      browserWindow?.close();
       setError("The file could not be opened. Try again.");
     } finally {
       setActive(undefined);
@@ -148,14 +148,14 @@ export function AttachmentActions({ note }: { note: AttachmentNote }) {
         {formatAttachmentSize(note.sizeBytes)}
       </p>
       <div className="mt-3 flex gap-4 text-sm font-semibold">
-        {isPreviewableAttachment(note) ? (
+        {isBrowserViewableAttachment(note) ? (
           <button
             className="text-sky-400 disabled:text-slate-600"
             type="button"
             disabled={Boolean(active)}
-            onClick={() => void transfer("preview")}
+            onClick={() => void transfer("open")}
           >
-            {active === "preview" ? "Opening…" : "Preview"}
+            {active === "open" ? "Opening…" : "Open"}
           </button>
         ) : null}
         <button

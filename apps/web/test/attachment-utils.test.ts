@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   attachmentTypeLabel,
   formatAttachmentSize,
-  isPreviewableAttachment,
+  isBrowserViewableAttachment,
   validateAttachmentFile,
 } from "../src/attachment-utils";
 
@@ -48,13 +48,13 @@ describe("attachment utilities", () => {
     ).toContain("does not match");
   });
 
-  it("formats metadata and identifies PDF previews", () => {
+  it("formats metadata and identifies browser-viewable PDFs", () => {
     expect(formatAttachmentSize(512)).toBe("512 B");
     expect(formatAttachmentSize(1536)).toBe("1.5 KB");
     expect(formatAttachmentSize(2 * 1024 * 1024)).toBe("2.0 MB");
     expect(attachmentTypeLabel("application/pdf")).toBe("PDF");
     expect(
-      isPreviewableAttachment({
+      isBrowserViewableAttachment({
         id: "00000000-0000-4000-8000-000000000001",
         type: "attachment",
         title: "lecture.pdf",

@@ -111,7 +111,7 @@ VITE_CLERK_PUBLISHABLE_KEY=<development publishable key>
 ```
 
 Configure Clerk for Invite-only access with email one-time-code sign-in. Create
-and revoke preview invitations in the Clerk Dashboard; the application does not
+and revoke invitations in the Clerk Dashboard; the application does not
 maintain a second email allowlist or invitation store. Restart both
 `pnpm local:up` and `pnpm web:dev` after changing modes. Clerk secrets belong
 only in backend runtime configuration; never prefix the secret key with `VITE_`
@@ -252,11 +252,11 @@ its local `.env`:
 neon link --project-id bold-glade-51226298 --branch production --no-env-pull --no-config -y
 ```
 
-Attachment preview and download remain backend-proxied. To verify hosted
+Attachment browser viewing and download remain backend-proxied. To verify hosted
 persistence, upload a non-sensitive supported file, restart or replace the
-backend, and confirm that preview and download still return the same content.
+backend, and confirm that browser viewing and download still return the same content.
 This verification does not create a backup or recovery guarantee for the
-private preview.
+production deployment.
 
 The initial storage verification completed on December 18, 2026, against the
 `ai-study-tool` project's `production` branch. The private `attachments` bucket
@@ -265,7 +265,7 @@ and its branch-scoped credential were limited to `storage:read` and
 `attachments/<uuid>` key, downloaded with the same SHA-256 hash before and
 after the local backend container was replaced, and was removed when its note
 was deleted. The bucket was empty after cleanup. Repeat this replacement check
-after the Render backend is deployed as part of the private-preview smoke test.
+after the Render backend is deployed as part of the production smoke test.
 
 ## Hosted Deployment Status
 
@@ -275,7 +275,7 @@ are provisioned. Both Render services were deployed from commit
 December 20, 2026. The frontend, direct backend health endpoint, and frontend
 health rewrite returned successful public responses. Backlog items 29 through
 32 track migration safety, deployment automation, full hosted verification,
-and private-preview launch in that order.
+and production launch in that order.
 
 Backlog item 29 uses the manual workflow and separate `app_runtime` and
 migration credentials defined in the
@@ -326,7 +326,7 @@ this sequence after the packaging changes are merged to `main` and pushed:
    free Virginia `ai-study-tool-api` Docker web service. If either hostname is
    unavailable, stop and update the Blueprint and documented URLs together.
 4. Enter the values Render requests for every `sync: false` variable. For this
-   private preview, use the existing Clerk development-instance publishable key
+   production deployment, use the existing Clerk development-instance publishable key
    (`pk_test_`) for both publishable-key variables and its secret key
    (`sk_test_`) only for `CLERK_SECRET_KEY`. Use the encrypted Neon production
    connection string for `DATABASE_URL` and the branch-scoped Neon Object
@@ -349,7 +349,7 @@ this sequence after the packaging changes are merged to `main` and pushed:
 
 Do not run `pnpm db:seed` in Render. Follow the manual migration gate in the
 [database migration and release safety plan](database-migration-release-plan.md),
-and do not open the preview to users until item 29 and the later hosted
+and do not invite users until item 29 and the later hosted
 verification items are complete.
 
 After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.

@@ -8,7 +8,7 @@ verification remains part of backlog item 31.
 ## Selected Approach
 
 - Use Clerk Hobby as the hosted identity provider.
-- Use the existing Clerk development instance for the private preview because
+- Use the existing Clerk development instance for production because
   the provider-assigned `onrender.com` hostname does not provide the DNS control
   required to configure a Clerk production instance. This choice affects the
   Clerk key type only; the deployed application still runs with
@@ -20,18 +20,18 @@ verification remains part of backlog item 31.
 - Use Clerk's short-lived signed session token through the same-origin cookie
   sent to `/api/*`. Do not store authentication tokens in browser storage or
   add an application-managed session table.
-- Accept the Hobby plan's fixed seven-day session lifetime for the preview.
+- Accept the Hobby plan's fixed seven-day session lifetime for current users.
 - Disable access without deleting the internal user or their study data.
 
 The development instance is suitable only for the owner and a small group of
-invited preview users. Its development keys (`pk_test_` and `sk_test_`), user
+invited users. Its development keys (`pk_test_` and `sk_test_`), user
 limit, and less strict development security posture are not approved for a
-public or broader production release. If the application later receives a
+public release. If the application later receives a
 controlled domain with manageable DNS, Clerk production mode remains an
 approved path: configure that domain in a Clerk production instance, replace
 the keys with `pk_live_` and `sk_live_` values, update the authorized frontend
 origin, and re-run the hosted authentication checks. Clerk environments have
-separate users, so preview users must be invited or migrated deliberately.
+separate users, so existing users must be invited or migrated deliberately.
 
 ## Request and Identity Flow
 
@@ -102,7 +102,7 @@ recorded in the
 - Add Clerk's React provider and prebuilt sign-in UI.
 - Render the application only for a signed-in user and provide an explicit
   sign-out control.
-- Remove the development-user header from production fetch, upload, preview,
+- Remove the development-user header from production fetch, upload, browser-view,
   and download requests. Same-origin cookies authenticate all of these paths.
 - Preserve the current development identity outside production so the local
   workflow and seeded-user tests remain usable.

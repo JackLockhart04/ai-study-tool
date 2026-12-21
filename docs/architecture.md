@@ -44,7 +44,7 @@ Collections are flat, named, user-owned groupings with a many-to-many relationsh
 
 Manual notes may contain directional inline links to any other note owned by the same user, including attachment notes and notes in other collections. The initial editor inserts a `[[note:<id>]]` token through a note picker, and display rendering resolves the target's current title. Renaming a target therefore needs no source-note rewrite. A missing target renders as `Deleted note`. Related-note lists and backlinks are deferred.
 
-Attachment notes store, list, preview where supported, and securely download supported files. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature.
+Attachment notes store, list, open supported files in the browser, and securely download them. Extracting text from PDFs, Word documents, PowerPoint presentations, scanned pages, or other formats for search and AI use is a later processing feature.
 
 The knowledge map will be represented as connected topics with associated mastery and freshness information. Quiz results and other learning activity will provide evidence used to update those values over time.
 
@@ -68,10 +68,10 @@ The initial deployment should use the fewest independently hosted parts possible
 
 ### First Hosted Release
 
-The first hosted release will be a private preview for the project owner and a
-small number of invited friends. It is not a public or production launch, and
-it has no uptime commitment. Services should run in a US East region when the
-selected free providers offer one.
+The first hosted release is production for the project owner and a small
+number of invited friends. It is not a public launch and has no uptime
+commitment. Services should run in a US East region when the selected free
+providers offer one.
 
 The entire hosted system, including its public URL, must cost $0 per month
 without relying on an expiring trial. A provider-assigned subdomain is
@@ -82,26 +82,26 @@ lightly used personal project; the release does not need a formal capacity
 forecast.
 
 Initial hosted data does not require backups, formal retention guarantees, or
-automated removal workflows. Preview users will be told informally that data
+automated removal workflows. Invited users will be told informally that data
 may be lost and that deletion requests will be handled manually. The selected
 services and storage design should leave a practical path to add backups,
 exports, and formal retention or deletion procedures before any broader
 release.
 
-The private preview must support sign-in and sign-out, collection management,
-manual-note creation and editing, attachment-note upload, preview, download,
+Production must support sign-in and sign-out, collection management,
+manual-note creation and editing, attachment-note upload, browser viewing, download,
 and deletion, and following inline note links.
 
-### Private Preview Authentication
+### Production Authentication
 
-Clerk Hobby will provide browser authentication for the private preview. The
+Clerk Hobby will provide browser authentication for production. The
 initial sign-in method is an email one-time code, and Clerk will run in
 Invite-only access mode. Clerk owns invitations, sign-up, sign-in, and session
 behavior. The application does not duplicate that boundary with an email
 allowlist or invitation store; any user who successfully authenticates through
 the configured Clerk instance may use the application.
 
-The private preview intentionally uses the existing Clerk development instance
+Production intentionally uses the existing Clerk development instance
 and its `pk_test_` and `sk_test_` keys. The Render-provided `onrender.com`
 hostname does not give the project the DNS control required for Clerk
 production mode. This does not enable the application's development identity:
@@ -133,7 +133,7 @@ admission rather than as the durable ownership key.
 Missing, invalid, and expired sessions return an unauthenticated response and
 lead the frontend back to sign-in. A disabled identity is denied without
 deleting its internal user or study data. Clerk's fixed
-seven-day Hobby session lifetime is accepted for this preview. The existing
+seven-day Hobby session lifetime is accepted for current users. The existing
 development identity remains available outside production and remains rejected
 as an identity mechanism in production.
 
@@ -141,9 +141,9 @@ The implementation sequence and focused test cases are defined in the
 [hosted authentication plan](hosted-authentication-plan.md). Authentication for
 the future remote MCP interface remains a separate deferred design decision.
 
-### Private Preview Topology
+### Production Topology
 
-The private preview will use two providers:
+Production uses two providers:
 
 | Responsibility      | Provider and service                                                           |
 | ------------------- | ------------------------------------------------------------------------------ |
@@ -168,13 +168,13 @@ This keeps the existing frontend API base URL, avoids cross-origin browser
 requests, and leaves the backend independently deployable. Direct backend
 health and unauthenticated `/api/health` rewrite requests are verified.
 Authenticated requests and the configured 25 MiB attachment limit remain part
-of the hosted smoke checks before opening the preview.
+of the hosted smoke checks before inviting users.
 
 The backend filesystem remains ephemeral. Attachment contents will use Neon's
 S3-compatible object-storage interface rather than a Render disk, while
 PostgreSQL metadata will use an encrypted Neon connection. Standard PostgreSQL
 and S3 interfaces preserve a path to exports, backups, or different providers
-later without making those features part of the first preview.
+later without making those features part of the first release.
 
 The backend implements hosted attachment storage with
 `@aws-sdk/client-s3`. A configuration-selected local provider remains the
@@ -182,7 +182,7 @@ default for development and tests, while production requires the S3 provider.
 The hosted bucket is private and named `attachments`; object identities use
 server-generated `attachments/<uuid>` keys, and PostgreSQL remains the source
 of truth for ownership. The browser does not access the bucket directly.
-Preview and download requests continue through the backend so the existing
+Browser-view and download requests continue through the backend so the existing
 user-scoped authorization is applied before object contents are streamed.
 
 Uploads may use the backend's ephemeral disk as temporary validation space for
@@ -200,7 +200,7 @@ backend is deployed.
 
 The selected services cost $0 only while their free limits are respected. The
 Render account must have no payment method so exhausted bandwidth or build
-allowances suspend service instead of creating a charge. The expected preview
+allowances suspend service instead of creating a charge. The expected production
 limits are one sleeping Render web service, approximately one-minute cold
 starts after 15 idle minutes, 5 GB of shared monthly Render outbound bandwidth,
 1 GB of Neon PostgreSQL storage, 5 GB of Neon egress, and 5 GB of Neon Object

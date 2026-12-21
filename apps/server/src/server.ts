@@ -70,7 +70,7 @@ const hostedUsers = clerkClient
           displayName:
             [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
             primaryEmail?.emailAddress ||
-            "Preview user",
+            "Hosted user",
         };
       },
     })

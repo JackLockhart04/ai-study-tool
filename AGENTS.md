@@ -27,6 +27,9 @@ Do not scan the entire repository when the documentation and directly relevant f
 - Keep REST handlers thin; application and data rules belong outside transport handlers so future MCP tools can reuse them.
 - Scope user-owned operations to the authenticated or development user. Never trust a client-supplied user ID as the authorization boundary.
 - Keep development-only identity behavior unavailable in production.
+- Treat the hosted system as production. Clerk controls whether access is
+  invite-only; access restrictions do not create a separate deployment
+  environment.
 - Do not implement deferred AI, MCP tool, cloud-provider, or production-authentication decisions unless the task explicitly brings them into scope.
 - Update backlog checkboxes only after the implementation has been verified.
 

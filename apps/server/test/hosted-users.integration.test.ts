@@ -38,7 +38,7 @@ describe.skipIf(!databaseUrl)("hosted user provisioning", () => {
   function profile(email: string): HostedUserProfile {
     return {
       subject: `clerk-${randomUUID()}`,
-      displayName: email.split("@")[0] ?? "Preview user",
+      displayName: email.split("@")[0] ?? "Hosted user",
     };
   }
 

@@ -3,7 +3,7 @@
 This plan records the approved decisions and implementation boundary for
 backlog item 29. It defines the database credentials, manual migration gate,
 seed protection, rollback limits, and fresh-hosted-database verification that
-must be complete before the private preview opens.
+must be complete before production opens to invited users.
 
 ## Approved Decisions
 
@@ -16,8 +16,8 @@ must be complete before the private preview opens.
 - Keep migration execution separate from deployment until backlog item 30 adds
   the CI-gated deployment trigger. For item 29, the owner runs the migration
   workflow successfully and then manually deploys the same commit to Render.
-- Do not add a preview-user notification or waiting period for data-changing
-  migrations. The private preview is limited to the owner and friends. The
+- Do not add an advance-user notification or waiting period for data-changing
+  migrations. Production access is limited to the owner and friends. The
   release procedure must still identify potentially destructive migrations so
   the owner understands that recovery may be impossible without a backup.
 - Use a temporary new Neon project to prove the complete migration history
@@ -30,10 +30,10 @@ must be complete before the private preview opens.
 
 The hosted environment uses two PostgreSQL credentials:
 
-| Purpose             | Role           | Connection                        | Stored in                                                            | Allowed operations                               |
-| ------------------- | -------------- | --------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
-| Application runtime | `app_runtime`  | Pooled Neon URL with required TLS | Render backend `DATABASE_URL`                                        | Connect, schema usage, and application table DML |
-| Schema migration    | `neondb_owner` | Direct Neon URL with required TLS | GitHub `private-preview` environment secret `MIGRATION_DATABASE_URL` | Versioned schema migrations                      |
+| Purpose             | Role           | Connection                        | Stored in                                                       | Allowed operations                               |
+| ------------------- | -------------- | --------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| Application runtime | `app_runtime`  | Pooled Neon URL with required TLS | Render backend `DATABASE_URL`                                   | Connect, schema usage, and application table DML |
+| Schema migration    | `neondb_owner` | Direct Neon URL with required TLS | GitHub `production` environment secret `MIGRATION_DATABASE_URL` | Versioned schema migrations                      |
 
 `app_runtime` must not inherit `neon_superuser`, own application schema
 objects, create or alter tables, or read Neon-managed schemas. It receives
@@ -56,7 +56,7 @@ Add a dedicated workflow with these properties:
 1. Trigger only through `workflow_dispatch`.
 2. Accept the full release commit SHA and a production-confirmation input.
 3. Use `permissions: contents: read` and the protected GitHub environment
-   named `private-preview`.
+   named `production`.
 4. Serialize runs with a production-migration concurrency group and do not
    cancel a migration already in progress.
 5. Check out the requested SHA, install the locked dependencies with the
@@ -106,9 +106,9 @@ If a migration succeeds but the new application fails:
 - keep or restore the newest application version that is compatible with the
   current schema;
 - prefer a new forward migration for schema correction;
-- do not improvise a down migration against preview data; and
+- do not improvise a down migration against production data; and
 - tell the owner plainly when recovery of changed or deleted data is not
-  possible because the private preview has no required database backup.
+  possible because production has no required database backup.
 
 The release record should contain the commit SHA, workflow run URL, migration
 result, Render deploy result, and health-check result. It must not contain
@@ -147,7 +147,7 @@ The agent can implement and locally verify:
 The project owner must complete or explicitly authorize operations involving
 protected external secrets and deployed services:
 
-- create the GitHub `private-preview` environment and its
+- create the GitHub `production` environment and its
   `MIGRATION_DATABASE_URL` secret;
 - create or approve creation of the Neon `app_runtime` role and retain the
   owner connection only for migrations;
@@ -195,7 +195,7 @@ entries. The resulting `public` schema contained `users`, `collections`,
 user was present. The temporary project was deleted after verification on
 December 20, 2026.
 
-The GitHub environment `private-preview` exists. Remaining hosted work is to
+The GitHub environment `production` exists. Remaining hosted work is to
 add its `MIGRATION_DATABASE_URL` secret, reset and copy the `app_runtime`
 credential into Render's `DATABASE_URL`, make the commits available on GitHub,
 run the production migration workflow, deploy the same commit, and verify
