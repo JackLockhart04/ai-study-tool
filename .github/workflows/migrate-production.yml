@@ -39,8 +39,8 @@ jobs:
             echo "Production migration confirmation did not match."
             exit 1
           fi
-          if [[ ! "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Release commit must be a full lowercase commit SHA."
+          if [[ ! "$RELEASE_COMMIT" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "Release commit must be a full lowercase SHA-1 or SHA-256 commit ID."
             exit 1
           fi
 
