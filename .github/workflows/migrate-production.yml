@@ -26,8 +26,6 @@ jobs:
     timeout-minutes: 10
     environment: production
     env:
-      NODE_ENV: production
-      MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
       RELEASE_COMMIT: ${{ inputs.release_commit }}
       CONFIRMATION: ${{ inputs.confirmation }}
 
@@ -74,3 +72,6 @@ jobs:
 
       - name: Apply database migrations
         run: pnpm db:migrate:hosted
+        env:
+          NODE_ENV: production
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
