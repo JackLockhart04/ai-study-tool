@@ -105,9 +105,13 @@ The Render backend will use the scoped `app_runtime` role, while the direct
 Neon owner connection will be available only to the protected migration
 workflow. Advance user notice is not required for this owner-and-friends
 deployment; migration review must still identify unrecoverable data changes.
+Implementation and hosted verification are complete. The protected production
+migration workflow succeeded on December 22, 2026. Render was then configured
+with the pooled `app_runtime` credential, and a database-backed application
+operation succeeded after redeployment.
 
-- [ ] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
-- [ ] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
+- [x] Provision PostgreSQL with encrypted connections and separate least-privilege application and migration credentials where the free provider supports them.
+- [x] Define a release step that applies versioned migrations exactly once before the new backend begins serving traffic.
 - [x] Ensure the development seed command cannot run in the hosted environment.
 - [x] Document application-image rollback and the limits of recovery when a database backup is unavailable.
 - [x] Test the migration process against a fresh hosted database before production opens to invited users.

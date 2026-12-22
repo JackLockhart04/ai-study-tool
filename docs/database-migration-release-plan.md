@@ -195,8 +195,17 @@ entries. The resulting `public` schema contained `users`, `collections`,
 user was present. The temporary project was deleted after verification on
 December 20, 2026.
 
-The GitHub environment `production` exists. Remaining hosted work is to
-add its `MIGRATION_DATABASE_URL` secret, reset and copy the `app_runtime`
-credential into Render's `DATABASE_URL`, make the commits available on GitHub,
-run the production migration workflow, deploy the same commit, and verify
-backend health.
+The GitHub environment `production` contains the migration secret, and the
+manual production migration workflow succeeded on December 22, 2026, for
+merged commit
+`bfc8d98fc86741f28b212566698de379fb50240396ddfa1382b7ae00d0671d50`.
+The successful run is recorded at
+`https://github.com/JackLockhart04/ai-study-tool/actions/runs/51153108145`.
+The workflow installed the locked migration tooling, connected with the direct
+owner credential, and applied the complete versioned migration history.
+
+Render's `DATABASE_URL` was replaced with the pooled `app_runtime` connection,
+the backend redeployed successfully, and a database-backed application
+operation succeeded afterward. The public backend health endpoint also
+returned `{"status":"ok"}`. Together with the fresh-project verification above,
+this completes backlog item 29.
