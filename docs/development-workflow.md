@@ -286,6 +286,14 @@ successfully on December 22, 2026. Afterward, the Render backend was redeployed
 with the pooled `app_runtime` credential and successfully performed a
 database-backed application operation.
 
+Backlog item 30 incorporates that migration gate into the manually dispatched
+workflow defined in `.github/workflows/release-production.yml`. The workflow
+requires a full commit on `main` with a successful `checks` run, migrates that
+commit, deploys the backend and verifies direct health, then deploys the
+frontend and verifies the `/api/health` rewrite. See the
+[production deployment automation plan](production-deployment-plan.md) for
+protected configuration, failure behavior, and rollback limits.
+
 ### Verify hosted artifacts locally
 
 Before pushing a hosted-packaging change, run the normal workspace checks and
@@ -314,12 +322,12 @@ full SHA. The image build uses the repository root context and the repository's
 `.dockerignore`, so `.git`, `.env` files, dependency directories, and build
 outputs are not sent into the image.
 
-### Create the Render services
+### Create or restore the Render services
 
 The complete variable inventory, service settings, Dashboard procedure, and
 credential rotation rules are in the
 [hosted configuration and packaging plan](hosted-configuration-plan.md). Use
-this sequence after the packaging changes are merged to `main` and pushed:
+this sequence only when creating or restoring the services:
 
 1. Record the full `main` commit SHA to deploy. Keep the Render account without
    a payment method.
@@ -338,22 +346,31 @@ this sequence after the packaging changes are merged to `main` and pushed:
    only the Clerk instance remains development-scoped until a controlled domain
    is available.
 5. Confirm the static route order keeps `/api/*` before `/*`, automatic
-   deployment is off, the backend health path is `/health`, and both services
-   identify the recorded commit. If either service uses a different commit,
-   choose **Manual Deploy > Deploy a specific commit** and select the recorded
-   full SHA.
-6. Wait for both builds to finish. Confirm the backend reports a healthy
-   service and request
-   `https://ai-study-tool-api-hvwr.onrender.com/health`; it must return
-   `{"status":"ok"}` through Render's public routing layer.
-7. Record the two service URLs, full deployed SHA, deployment date, and health
-   result without recording environment values. Keep this non-sensitive
-   deployment evidence current after later releases.
+   deployment is off, and the backend health path is `/health`.
+6. Configure the protected GitHub production environment described in the
+   [production deployment plan](production-deployment-plan.md), then use the
+   release workflow for the first and later commit-pinned deployments.
 
-Do not run `pnpm db:seed` in Render. Follow the manual migration gate in the
-[database migration and release safety plan](database-migration-release-plan.md),
-and do not invite users until the later hosted verification items are
-complete.
+Do not run `pnpm db:seed` in Render. Do not invite users until the later hosted
+verification items are complete.
+
+### Release production
+
+After an approved change is merged and its `checks` job succeeds:
+
+1. Review new SQL migrations and confirm the currently deployed backend will
+   remain compatible while the release runs.
+2. Open **Release production** in GitHub Actions and enter the full `main`
+   commit SHA.
+3. Enter `RELEASE PRODUCTION` as the confirmation and dispatch the workflow.
+4. Stop and investigate if validation, migration, either Render deployment, or
+   either health check fails. The workflow never rolls back automatically.
+5. Record the workflow run URL, commit SHA, date, and sanitized results.
+
+The workflow uses the GitHub `production` environment secret
+`MIGRATION_DATABASE_URL`, environment secret `RENDER_API_KEY`, and environment
+variables `RENDER_BACKEND_SERVICE_ID` and `RENDER_FRONTEND_SERVICE_ID`. Never
+copy their values into logs or documentation.
 
 After the MCP interface is introduced, the deployed `/mcp` endpoint should also be tested with a remote MCP client to confirm that transport and authentication work outside the local environment.
 
@@ -364,7 +381,7 @@ The expected workflow will be:
 1. Develop and test changes locally.
 2. Commit and push completed changes.
 3. Run automated checks.
-4. Deploy approved changes to the cloud.
+4. Manually dispatch the production release for an approved, verified commit.
 5. Verify important workflows in the hosted environment.
 
 Local and cloud environments should use the same application code, container image, database technology, and migrations. Only configuration and the location of managed services should differ.

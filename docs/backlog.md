@@ -84,8 +84,8 @@ Dashboard steps, and secret-rotation rules are recorded in the
 [hosted configuration and packaging plan](hosted-configuration-plan.md).
 Both Render services were deployed and verified on December 20, 2026, from
 commit `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87`.
-Automatic deployment remains off; backlog item 30 will define the CI-gated
-deployment trigger.
+Automatic deployment remains off; backlog item 30 defines the CI-gated manual
+release trigger.
 
 - [x] Inventory required backend and frontend environment variables and separate build-time frontend configuration from runtime secrets.
 - [x] Add production-safe configuration for the public API URL, database connection, attachment storage, trusted origins, and proxy behavior.
@@ -117,6 +117,14 @@ operation succeeded after redeployment.
 - [x] Test the migration process against a fresh hosted database before production opens to invited users.
 
 ### 30. Add production deployment automation
+
+The approved manual trigger, CI gate, migration ordering, scoped Render API
+credential, sequential deployment, smoke checks, and failure behavior are
+recorded in the
+[production deployment automation plan](production-deployment-plan.md).
+Repository implementation is complete pending protected environment setup and
+the first successful hosted release. Keep this item unchecked until that
+release verifies the complete workflow.
 
 - [ ] Keep the existing verification workflow as a required gate before deployment.
 - [ ] Deploy production from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
