@@ -159,7 +159,12 @@ The static site is named `ai-study-tool`, and the Docker web service is named
 `https://ai-study-tool-api-hvwr.onrender.com`. Both services were deployed from
 commit `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87`
 and publicly verified on December 20, 2026. Automatic deployment remains
-disabled; CI-gated deployment automation remains backlog item 30.
+disabled. Production releases use a manually dispatched, commit-pinned GitHub
+Actions workflow that requires the selected `main` commit's `checks` job to
+pass, applies its migrations, deploys the backend and frontend sequentially
+through Render's API, and verifies direct and rewritten health endpoints. The
+complete release boundary is documented in the
+[production deployment automation plan](production-deployment-plan.md).
 
 The browser will use the frontend's origin for both the site and API. The Render
 static site will rewrite `/api/*` to the backend service's public URL, removing

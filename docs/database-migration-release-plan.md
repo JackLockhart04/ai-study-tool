@@ -13,9 +13,9 @@ must be complete before production opens to invited users.
   pre-deploy command needed to make that a separate platform release phase.
 - Require the workflow operator to select an explicit Git commit. The workflow
   checks out that commit and applies only its versioned Drizzle migrations.
-- Keep migration execution separate from deployment until backlog item 30 adds
-  the CI-gated deployment trigger. For item 29, the owner runs the migration
-  workflow successfully and then manually deploys the same commit to Render.
+- Item 29 initially kept migration execution separate from deployment. Backlog
+  item 30 subsequently incorporated this gate into one CI-gated release
+  workflow so the migrated and deployed commit cannot diverge.
 - Do not add an advance-user notification or waiting period for data-changing
   migrations. Production access is limited to the owner and friends. The
   release procedure must still identify potentially destructive migrations so
@@ -49,9 +49,9 @@ Production migration configuration must reject a missing migration URL, a
 pooled `-pooler` endpoint, or a connection that does not require TLS. Local and
 CI migrations continue using their existing local `DATABASE_URL` behavior.
 
-## Manual Migration Workflow
+## Production Migration Gate
 
-Add a dedicated workflow with these properties:
+The item 29 migration-only workflow originally had these properties:
 
 1. Trigger only through `workflow_dispatch`.
 2. Accept the full release commit SHA and a production-confirmation input.
@@ -66,19 +66,22 @@ Add a dedicated workflow with these properties:
 6. Rely on Drizzle's migration journal to apply each pending versioned
    migration once. A safe rerun finds those migrations already recorded and
    performs no schema changes.
-7. Do not seed data, deploy either Render service, expose the connection URL,
-   or accept a database URL as a workflow input.
+7. Do not seed data, expose the connection URL, or accept a database URL as a
+   workflow input.
 
-Until item 30 automates deployment, a release follows this order:
+Backlog item 30 preserves those migration rules inside the unified workflow
+documented in the
+[production deployment automation plan](production-deployment-plan.md). A
+current production release follows this order:
 
 1. Merge and verify the intended release commit on `main`.
 2. Review every new SQL migration and note whether it removes or transforms
    data.
-3. Dispatch the migration workflow for the full release commit SHA.
+3. Dispatch the release workflow for the full release commit SHA.
 4. Stop if migration fails. The currently deployed backend remains live.
-5. After migration succeeds, manually deploy that same commit to the Render
-   backend and frontend.
-6. Verify the backend health endpoint and the frontend API rewrite.
+5. After migration succeeds, let the workflow deploy that same commit to the
+   backend, verify direct health, deploy the frontend, and verify the frontend
+   API rewrite.
 
 Database changes must remain compatible with the currently deployed backend
 during the interval between steps 3 and 5. A later schema change that cannot
@@ -139,7 +142,7 @@ as an application environment.
 The agent can implement and locally verify:
 
 - hosted migration configuration and validation;
-- the migration-only GitHub Actions workflow;
+- the protected production migration gate;
 - immediate hosted seed rejection and focused tests;
 - documentation and sanitized verification templates; and
 - the normal repository and hosted-artifact checks.
@@ -167,8 +170,9 @@ migration workflow succeeds, and the deployed backend remains healthy.
 Repository implementation was verified on December 20, 2026, at commit
 `2a876e4a4c7d834f0aa0834d4eef7f0092ea4b68ff5601cc437aa8c0a0686ba5`:
 
-- the manual production migration workflow is defined in
-  `.github/workflows/migrate-production.yml`;
+- the original manual production migration workflow was defined in
+  `.github/workflows/migrate-production.yml` before item 30 incorporated the
+  same gate into `.github/workflows/release-production.yml`;
 - hosted migration configuration requires a direct TLS
   `MIGRATION_DATABASE_URL` and rejects pooled connections;
 - production and `RENDER=true` seed attempts fail before a database connection;

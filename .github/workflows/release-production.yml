@@ -1,0 +1,274 @@
+name: Release production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_commit:
+        description: Full commit SHA from main to release
+        required: true
+        type: string
+      confirmation:
+        description: Type RELEASE PRODUCTION to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RELEASE_COMMIT: ${{ inputs.release_commit }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      release_commit: ${{ steps.validate.outputs.release_commit }}
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate confirmation, commit, and CI
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$CONFIRMATION" != "RELEASE PRODUCTION" ]]; then
+            echo "::error title=Invalid confirmation::Production release confirmation did not match."
+            exit 1
+          fi
+
+          if [[ ! "$RELEASE_COMMIT" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "::error title=Invalid release commit::Release commit must be a full lowercase SHA-1 or SHA-256 commit ID."
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main; then
+            echo "::error title=Commit is not on main::The selected release commit must belong to main."
+            exit 1
+          fi
+
+          check_conclusion="$(
+            gh api \
+              --method GET \
+              -H "Accept: application/vnd.github+json" \
+              "/repos/${GITHUB_REPOSITORY}/commits/${RELEASE_COMMIT}/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name == "checks")] | sort_by(.started_at) | last | .conclusion // ""'
+          )"
+
+          if [[ "$check_conclusion" != "success" ]]; then
+            echo "::error title=Required CI gate not satisfied::The selected commit's latest checks run must be completed successfully; found '${check_conclusion:-missing or pending}'."
+            exit 1
+          fi
+
+          echo "release_commit=$RELEASE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Validated release commit $RELEASE_COMMIT on main with a successful checks run."
+
+  release:
+    name: Migrate and deploy production
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: production
+    env:
+      RELEASE_COMMIT: ${{ needs.validate.outputs.release_commit }}
+      BACKEND_HEALTH_URL: https://ai-study-tool-api-hvwr.onrender.com/health
+      FRONTEND_HEALTH_URL: https://ai-study-tool-8u71.onrender.com/api/health
+
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.validate.outputs.release_commit }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.4.0
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply production migrations
+        run: pnpm db:migrate:hosted
+        env:
+          NODE_ENV: production
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+      - name: Deploy backend and frontend
+        shell: bash
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_BACKEND_SERVICE_ID: ${{ vars.RENDER_BACKEND_SERVICE_ID }}
+          RENDER_FRONTEND_SERVICE_ID: ${{ vars.RENDER_FRONTEND_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+
+          require_value() {
+            local name="$1"
+            local value="$2"
+            if [[ -z "$value" ]]; then
+              echo "::error title=Missing production configuration::$name is not configured in the production environment."
+              return 1
+            fi
+          }
+
+          deploy_service() {
+            local label="$1"
+            local service_id="$2"
+            local response
+            local deploy_id
+            local deployed_commit
+            local status
+            local deadline
+
+            echo "::group::Trigger $label deployment"
+            if ! response="$(
+              curl \
+                --silent \
+                --show-error \
+                --fail-with-body \
+                --request POST \
+                --url "https://api.render.com/v1/services/${service_id}/deploys" \
+                --header "Accept: application/json" \
+                --header "Authorization: Bearer ${RENDER_API_KEY}" \
+                --header "Content-Type: application/json" \
+                --data "$(jq -nc --arg commitId "$RELEASE_COMMIT" '{commitId: $commitId}')"
+            )"; then
+              echo "::endgroup::"
+              echo "::error title=$label deployment rejected::Render did not accept the deployment request."
+              return 1
+            fi
+
+            deploy_id="$(jq -r '.id // empty' <<< "$response")"
+            deployed_commit="$(jq -r '.commit.id // empty' <<< "$response")"
+            if [[ -z "$deploy_id" ]]; then
+              echo "::endgroup::"
+              echo "::error title=$label deployment response invalid::Render did not return a deployment ID."
+              return 1
+            fi
+            if [[ -n "$deployed_commit" && "$deployed_commit" != "$RELEASE_COMMIT" ]]; then
+              echo "::endgroup::"
+              echo "::error title=$label commit mismatch::Render accepted commit $deployed_commit instead of $RELEASE_COMMIT."
+              return 1
+            fi
+
+            echo "$label deployment ID: $deploy_id"
+            echo "::endgroup::"
+            echo "::group::Wait for $label deployment"
+            deadline=$((SECONDS + 1200))
+
+            while (( SECONDS < deadline )); do
+              if ! response="$(
+                curl \
+                  --silent \
+                  --show-error \
+                  --fail-with-body \
+                  --request GET \
+                  --url "https://api.render.com/v1/services/${service_id}/deploys/${deploy_id}" \
+                  --header "Accept: application/json" \
+                  --header "Authorization: Bearer ${RENDER_API_KEY}"
+              )"; then
+                echo "::endgroup::"
+                echo "::error title=$label status unavailable::Render deployment status could not be retrieved."
+                return 1
+              fi
+
+              status="$(jq -r '.status // "unknown"' <<< "$response")"
+              echo "$label deployment status: $status"
+
+              case "$status" in
+                live)
+                  echo "::endgroup::"
+                  return 0
+                  ;;
+                build_failed | update_failed | pre_deploy_failed | canceled | deactivated)
+                  echo "::endgroup::"
+                  echo "::error title=$label deployment failed::Render deployment $deploy_id finished with status '$status'."
+                  return 1
+                  ;;
+              esac
+
+              sleep 15
+            done
+
+            echo "::endgroup::"
+            echo "::error title=$label deployment timed out::Render deployment $deploy_id did not become live within 20 minutes."
+            return 1
+          }
+
+          check_health() {
+            local label="$1"
+            local url="$2"
+            local response
+
+            echo "::group::Check $label"
+            for attempt in {1..12}; do
+              if response="$(curl --silent --show-error --fail --max-time 30 "$url")" &&
+                jq -e '.status == "ok"' > /dev/null <<< "$response"; then
+                echo "$label passed on attempt $attempt."
+                echo "::endgroup::"
+                return 0
+              fi
+
+              if (( attempt < 12 )); then
+                sleep 10
+              fi
+            done
+
+            echo "::endgroup::"
+            echo "::error title=$label failed::The endpoint did not return a successful health response after 12 attempts."
+            return 1
+          }
+
+          require_value RENDER_API_KEY "$RENDER_API_KEY"
+          require_value RENDER_BACKEND_SERVICE_ID "$RENDER_BACKEND_SERVICE_ID"
+          require_value RENDER_FRONTEND_SERVICE_ID "$RENDER_FRONTEND_SERVICE_ID"
+
+          deploy_service "Backend" "$RENDER_BACKEND_SERVICE_ID"
+          check_health "Direct backend health check" "$BACKEND_HEALTH_URL"
+          deploy_service "Frontend" "$RENDER_FRONTEND_SERVICE_ID"
+          check_health "Frontend API rewrite health check" "$FRONTEND_HEALTH_URL"
+
+      - name: Record successful release
+        shell: bash
+        run: |
+          {
+            echo "### Production release succeeded"
+            echo
+            echo "- Commit: \`$RELEASE_COMMIT\`"
+            echo "- Production migrations: passed"
+            echo "- Backend deployment and direct health check: passed"
+            echo "- Frontend deployment and API rewrite health check: passed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report release failure
+        if: ${{ failure() }}
+        shell: bash
+        run: |
+          echo "::error title=Production release stopped::Review the first failed step. No automatic rollback was attempted."
+          {
+            echo "### Production release failed"
+            echo
+            echo "- Commit: \`$RELEASE_COMMIT\`"
+            echo "- Review the first failed step before retrying."
+            echo "- No automatic application or database rollback was attempted."
+          } >> "$GITHUB_STEP_SUMMARY"

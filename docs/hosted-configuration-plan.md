@@ -18,8 +18,9 @@ tracked by item 29 or the deployment automation tracked by item 30.
   `apps/server/Dockerfile` and the repository root as its Docker build context.
   Do not add a container registry or a separately published image.
 - Deploy a specific full Git commit SHA for the item 28 release. Keep Render
-  automatic deployment disabled for these services until item 30 defines the
-  approved deployment trigger and CI gate.
+  automatic deployment disabled. Backlog item 30 subsequently added the
+  manually dispatched, CI-gated release workflow documented in the
+  [production deployment plan](production-deployment-plan.md).
 - Keep browser API traffic same-origin. The frontend calls `/api`, and the
   static site rewrites `/api/*` to the public backend while removing the
   `/api` prefix. The API rewrite must appear before the React single-page
