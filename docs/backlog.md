@@ -122,15 +122,18 @@ The approved manual trigger, CI gate, migration ordering, scoped Render API
 credential, sequential deployment, smoke checks, and failure behavior are
 recorded in the
 [production deployment automation plan](production-deployment-plan.md).
-Repository implementation is complete pending protected environment setup and
-the first successful hosted release. Keep this item unchecked until that
-release verifies the complete workflow.
+Repository implementation, protected environment setup, and the complete
+workflow were verified on December 23, 2026, for merged commit
+`b72db087ee5d875fd77025c7637f804f51e7a874592f0abdac8b5e92f4dc8a51`.
+The required `checks` job, migration, both Render deployments, and both health
+checks succeeded in the
+[production release run](https://github.com/JackLockhart04/ai-study-tool/actions/runs/51263265776).
 
-- [ ] Keep the existing verification workflow as a required gate before deployment.
-- [ ] Deploy production from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
-- [ ] Store provider credentials in protected environment secrets and limit workflow permissions.
-- [ ] Prevent overlapping deployments and retain the prior deployable image when the free provider supports rollback.
-- [ ] Report migration, deployment, and post-deployment smoke-check failures clearly without exposing secrets.
+- [x] Keep the existing verification workflow as a required gate before deployment.
+- [x] Deploy production from approved changes to `main`, with an explicit approval or release trigger if the provider supports one.
+- [x] Store provider credentials in protected environment secrets and limit workflow permissions.
+- [x] Prevent overlapping deployments and retain the prior deployable image when the free provider supports rollback.
+- [x] Report migration, deployment, and post-deployment smoke-check failures clearly without exposing secrets.
 
 ### 31. Verify the production deployment
 

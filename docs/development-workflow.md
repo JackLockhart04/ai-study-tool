@@ -294,6 +294,13 @@ frontend and verifies the `/api/health` rewrite. See the
 [production deployment automation plan](production-deployment-plan.md) for
 protected configuration, failure behavior, and rollback limits.
 
+The first complete automated release succeeded on December 23, 2026, for
+merged commit
+`b72db087ee5d875fd77025c7637f804f51e7a874592f0abdac8b5e92f4dc8a51`.
+The workflow verified the required CI gate, production migration, sequential
+backend and frontend deployments, direct backend health, and the frontend API
+rewrite. Full authenticated production verification remains backlog item 31.
+
 ### Verify hosted artifacts locally
 
 Before pushing a hosted-packaging change, run the normal workspace checks and
