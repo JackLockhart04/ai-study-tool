@@ -161,9 +161,10 @@ The first commit-pinned Render deployment was verified on December 20, 2026:
 - the frontend `/api/health` rewrite returned the same successful response; and
 - automatic deployment remained disabled for both services.
 
-Authenticated rewrite behavior, 25 MiB uploads, hosted Clerk flows,
-cross-user isolation, and replacement persistence remain required hosted smoke
-checks under backlog item 31.
+The project owner subsequently completed the manual production checks in
+[backlog item 31](backlog.md#31-verify-the-production-deployment), including
+authenticated rewrites, hosted Clerk flows, attachment workflows, cross-user
+isolation, and persistence across a backend restart or replacement.
 
 ## Render Dashboard Procedure
 

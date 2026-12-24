@@ -12,6 +12,14 @@ Read only the documentation needed for the task:
 
 Do not scan the entire repository when the documentation and directly relevant files are sufficient.
 
+## Production Releases
+
+- Use the [production deployment plan](docs/production-deployment-plan.md) for
+  the manually dispatched, CI-gated release workflow.
+- Follow the [hosted verification guidance](docs/development-workflow.md#verify-production)
+  when testing the live deployment. Use non-sensitive test data and record
+  sanitized outcomes.
+
 ## Repository Layout
 
 - `apps/web` — React and Vite frontend.
@@ -41,7 +49,9 @@ Do not scan the entire repository when the documentation and directly relevant f
 - When deleting a named collection, delete notes exclusive to that collection and preserve notes that still belong to another collection.
 - Keep initial links directional and inline. Insert `[[note:<id>]]` tokens through a picker, resolve the current target title when rendering, and render missing targets as `Deleted note`.
 - Do not add nested collections, search, filtering, backlinks, related-note panels, bulk moves, rich-text editing, or collection metadata beyond the name unless a later backlog item brings them into scope.
-- The collection and note-type migration targets a clean local setup. The application has no production data requiring a compatibility backfill.
+- The original collection and note-type migration targeted a clean setup. For
+  future migrations, review compatibility with the live production database
+  and deployed application.
 - Add focused tests for stable data and authorization rules. Do not expand end-to-end coverage unless the existing end-to-end workflow breaks.
 
 ## Common Commands

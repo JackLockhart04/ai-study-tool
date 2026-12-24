@@ -264,8 +264,7 @@ and its branch-scoped credential were limited to `storage:read` and
 `storage:write`. A PDF uploaded through the backend API used a server-generated
 `attachments/<uuid>` key, downloaded with the same SHA-256 hash before and
 after the local backend container was replaced, and was removed when its note
-was deleted. The bucket was empty after cleanup. Repeat this replacement check
-after the Render backend is deployed as part of the production smoke test.
+was deleted. The bucket was empty after cleanup.
 
 ## Hosted Deployment Status
 
@@ -274,8 +273,8 @@ are provisioned. Both Render services were deployed from commit
 `ef4fb70a31f586fd00a112c7e14b7a525ad1a7fe61c9443cb12828b134eb9e87` on
 December 20, 2026. The frontend, direct backend health endpoint, and frontend
 health rewrite returned successful public responses. Backlog items 29 through
-32 track migration safety, deployment automation, full hosted verification,
-and production launch in that order.
+31 record migration safety, deployment automation, and manual production
+verification.
 
 Backlog item 29 established the manual workflow and separate `app_runtime` and
 migration credentials defined in the
@@ -299,7 +298,25 @@ merged commit
 `b72db087ee5d875fd77025c7637f804f51e7a874592f0abdac8b5e92f4dc8a51`.
 The workflow verified the required CI gate, production migration, sequential
 backend and frontend deployments, direct backend health, and the frontend API
-rewrite. Full authenticated production verification remains backlog item 31.
+rewrite.
+
+### Verify production
+
+The project owner manually verified the live production deployment and
+reported that all [item 31 checks](backlog.md#31-verify-the-production-deployment)
+passed. Those checks cover public routing, hosted Clerk authentication, note
+and collection workflows, two-user isolation, persistence across a backend
+restart or replacement, and application logs.
+
+Use the item 31 checklist for repeat hosted smoke tests. Start with the public
+frontend, direct backend `/health`, and frontend `/api/health` from outside
+Render. Use two authorized test identities and non-sensitive fixtures for
+authenticated workflow and isolation checks. For a persistence check, keep a
+test note and attachment through a backend restart or replacement, then
+retrieve the note and compare the downloaded attachment with the original.
+Remove test content when finished and record the release commit, date, and
+sanitized pass or fail results. Keep credentials, session data, and email codes
+out of verification records.
 
 ### Verify hosted artifacts locally
 
@@ -358,8 +375,8 @@ this sequence only when creating or restoring the services:
    [production deployment plan](production-deployment-plan.md), then use the
    release workflow for the first and later commit-pinned deployments.
 
-Do not run `pnpm db:seed` in Render. Do not invite users until the later hosted
-verification items are complete.
+Do not run `pnpm db:seed` in Render. After restoring the services, run the
+[hosted verification checks](#verify-production) before inviting users.
 
 ### Release production
 

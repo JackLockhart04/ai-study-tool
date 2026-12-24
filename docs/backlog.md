@@ -137,24 +137,17 @@ checks succeeded in the
 
 ### 31. Verify the production deployment
 
-- [ ] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, the `/api/*` rewrite with authenticated cookie forwarding, and the backend health endpoint from outside the hosting platform.
-- [ ] Verify the selected Clerk development instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
-- [ ] Verify collection creation, rename, deletion, and General collection invariants.
-- [ ] Verify manual-note creation and editing, inline links, attachment upload, browser viewing, download, and deletion.
-- [ ] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
-- [ ] Replace or restart the backend and confirm that database records and attachment contents persist.
-- [ ] Confirm application logs are useful, secrets and sensitive request data are not logged, and expected failures can be diagnosed.
-- [ ] Record production verification results and resolve every issue that blocks invited users from the required workflows.
+The project owner manually verified all checks below on the live production
+deployment and reported that they passed, with no blockers for invited users.
 
-### 32. Launch and operate production
-
-- [ ] Tell invited users that production has no uptime, backup, retention, or recovery guarantee and that deletion requests are handled manually.
-- [ ] Define a minimal way to notice backend health and deployment failures using only free capabilities.
-- [ ] Document production deployment, rollback, secret rotation, and known data-recovery limitations.
-- [ ] Complete the production deployment through the approved release path.
-- [ ] Run the hosted smoke checklist using non-sensitive test data.
-- [ ] Confirm every required service and URL remains at $0 and record the free-tier limits that would block additional users.
-- [ ] Update the architecture, workflow, and backlog documentation with the final production configuration and verified release date.
+- [x] Confirm HTTPS, the provider-assigned URL, frontend routing, API routing, the `/api/*` rewrite with authenticated cookie forwarding, and the backend health endpoint from outside the hosting platform.
+- [x] Verify the selected Clerk development instance's invitation and email-code flow, sign-in, sign-out, session expiration, unauthenticated behavior, and backend authorized-party configuration.
+- [x] Verify collection creation, rename, deletion, and General collection invariants.
+- [x] Verify manual-note creation and editing, inline links, attachment upload, browser viewing, download, and deletion.
+- [x] Prove that one authenticated user cannot access another user's collections, notes, or attachment contents.
+- [x] Replace or restart the backend and confirm that database records and attachment contents persist.
+- [x] Confirm application logs are useful, secrets and sensitive request data are not logged, and expected failures can be diagnosed.
+- [x] Record production verification results and resolve every issue that blocks invited users from the required workflows.
 
 ## Future Work — Not Yet Authorized
 
