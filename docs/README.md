@@ -34,7 +34,8 @@ The backlog is the source of truth for current implementation status. The other 
 - **Hosted authentication work:** Read backlog item 26, the hosted authentication plan, and the authentication section of the architecture plan.
 - **Hosted packaging work:** Read backlog item 28, the hosted configuration plan, and the deployment section of the architecture plan.
 - **Hosted migration work:** Read backlog item 29, the database migration plan, and the hosted deployment section of the development workflow.
-- **Production deployment work:** Read backlog item 30, the production deployment plan, and the hosted deployment section of the development workflow.
+- **Production releases:** Read the production deployment plan and the hosted deployment section of the development workflow.
+- **Hosted verification:** Read [backlog item 31](backlog.md#31-verify-the-production-deployment) and the [hosted verification guidance](development-workflow.md#verify-production).
 - **MCP work:** Read the MCP sections of the architecture plan, technology stack, and development workflow. Detailed MCP tools and authentication remain deferred until added to the backlog.
 - **Review or verification:** Read the relevant backlog acceptance items and run the checks listed in the root `AGENTS.md`.
 
@@ -49,8 +50,9 @@ The backlog is the source of truth for current implementation status. The other 
 - Directional inline note links use stable note IDs and may cross collection boundaries.
 - Local development uses persistent filesystem attachment storage, while the production configuration requires private S3-compatible storage.
 - The production Neon project, Object Storage bucket, Render static site,
-  and Render API are provisioned. Both Render services use the same verified
-  commit with automatic deployment disabled.
+  and Render API are provisioned. The release workflow deploys the same
+  verified commit to both Render services with automatic deployment disabled.
+  Manual production verification is complete.
 - The REST API and future MCP interface reuse the same backend application logic.
 - Clerk is selected for production browser authentication. Current invite-only
   access uses a Clerk development instance on the provider domain;

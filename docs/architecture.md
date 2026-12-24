@@ -170,10 +170,9 @@ The browser will use the frontend's origin for both the site and API. The Render
 static site will rewrite `/api/*` to the backend service's public URL, removing
 the `/api` prefix, before applying the React single-page application fallback.
 This keeps the existing frontend API base URL, avoids cross-origin browser
-requests, and leaves the backend independently deployable. Direct backend
-health and unauthenticated `/api/health` rewrite requests are verified.
-Authenticated requests and the configured 25 MiB attachment limit remain part
-of the hosted smoke checks before inviting users.
+requests, and leaves the backend independently deployable. The project owner
+verified direct and rewritten API routing, including authenticated cookie
+forwarding, under [backlog item 31](backlog.md#31-verify-the-production-deployment).
 
 The backend filesystem remains ephemeral. Attachment contents will use Neon's
 S3-compatible object-storage interface rather than a Render disk, while
@@ -200,8 +199,8 @@ endpoint, and region. The Neon project named `ai-study-tool`, its `production`
 branch, and its private `attachments` bucket are provisioned in AWS US East
 (N. Virginia). Persistence is verified during implementation by retrieving an
 uploaded attachment after the local backend container is replaced while it
-uses Neon Object Storage. The same check must be repeated after the Render
-backend is deployed.
+uses Neon Object Storage. The project owner also verified database and
+attachment persistence across a Render backend restart or replacement.
 
 The selected services cost $0 only while their free limits are respected. The
 Render account must have no payment method so exhausted bandwidth or build

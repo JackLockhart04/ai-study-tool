@@ -40,11 +40,12 @@ The goal is for the AI to act as an active study partner: it should use the stud
 6. Connect the AI agent through an MCP server.
 7. Use quiz performance to update the knowledge map and recommend future study sessions.
 
-The foundation and collection-based notes phase is complete. Production
-deployment work is in progress; hosted authentication and durable attachment
-storage are implemented and locally verified against their selected providers.
-See the project backlog for current implementation status, future work, and
-acceptance criteria.
+The notes and collections workflow is deployed on Render, with Clerk
+invite-only sign-in and durable PostgreSQL and attachment storage on Neon.
+The project owner completed manual production verification, including
+two-user isolation and persistence across a backend restart or replacement.
+See the [project backlog](docs/backlog.md) for current scope and acceptance
+criteria.
 
 ## Agent Quick Start
 

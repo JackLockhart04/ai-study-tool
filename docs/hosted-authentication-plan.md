@@ -2,8 +2,9 @@
 
 This plan records the completed implementation decisions for backlog item 26.
 The core schema, backend, frontend, configuration, Clerk development-instance
-flow, and focused automated tests have been verified. Hosted Clerk and Render
-verification remains part of backlog item 31.
+flow, and focused automated tests have been verified. The project owner also
+verified hosted authentication on Render under
+[backlog item 31](backlog.md#31-verify-the-production-deployment).
 
 ## Selected Approach
 
@@ -131,7 +132,7 @@ not call Clerk's live service from the regular unit or integration suite. Only
 update the existing end-to-end workflow if the authentication integration
 breaks it.
 
-Backlog item 31 tracks the remaining hosted-only verification of the selected
+The hosted verification covered the selected
 Clerk development instance, invitation and email-code flow, seven-day
 expiration behavior, sign-out, Render rewrite cookie forwarding, and backend
 authorized-party configuration.

@@ -1,9 +1,8 @@
 # Production Deployment Automation Plan
 
 This plan records the approved design and repository implementation for
-backlog item 30. Hosted configuration and the first successful automated
-release remain owner verification steps before the backlog item can be marked
-complete.
+backlog item 30. The hosted configuration and first automated release were
+verified as described below.
 
 ## Approved Decisions
 
@@ -22,7 +21,8 @@ complete.
 - Stop on every migration, deployment, or smoke-check failure. Do not
   automatically roll back either application service or the database.
 - Keep item 30 smoke checks unauthenticated and non-mutating. Authenticated
-  workflows and user-isolation checks remain part of backlog item 31.
+  workflows and user-isolation checks are covered by the completed
+  [production verification](backlog.md#31-verify-the-production-deployment).
 
 ## Release Workflow
 
